@@ -1,8 +1,11 @@
+import * as dotenv from 'dotenv';
+dotenv.config();
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-// import * as basicAuth from 'express-basic-auth';
+import basicAuth from 'express-basic-auth';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -19,7 +22,6 @@ async function bootstrap() {
   //   throw new Error('SWAGGER_PASSWORD não definida');
   // }
   // app.use(['/api'], basicAuth({ challenge: true, users: { 'admin': password } }))
-  // Configurações da documentação Swagger
   const config = new DocumentBuilder()
     .setTitle('Documentação da API do PIAC')
     .setDescription('')
