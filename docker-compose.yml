@@ -1,0 +1,28 @@
+services:
+
+  PIAC:
+    image: postgres
+    container_name: PIAC
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+     - "5433:5432" #o primeiro se refere a dentro do container e o segundo a que esta fora.
+
+  api:
+    build:
+     context: .
+     dockerfile: Dockerfile.api 
+    container_name: PIAC_api
+    env_file: .env
+    ports:
+      - "${API_PORT}:${API_PORT}"
+         #{lado de dentro} #{lado de fora(onde vai realmente acessar apartir do pc)}
+    depends_on:
+      - PIAC
+    environment:
+       DATABASE_URL: ${DATABASE_URL_CONTAINER}
+    command: sh -c "npx prisma migrate deploy && npm run start:prod"
+
+    
