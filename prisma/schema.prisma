@@ -7,3 +7,21 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum valueUser {
+  COMUM
+  ADMINISTRADOR
+  AVALIADOR
+  GESTOR
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  phone     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  typeUser  valueUser 
+
+}
+
