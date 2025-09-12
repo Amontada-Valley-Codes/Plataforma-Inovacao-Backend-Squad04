@@ -7,3 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ChallengeVisibility {
+  PUBLIC
+  INTERNAL
+}
+
+model Challenge {
+  id              String                @id @default(uuid())
+  name            String
+  startDate       DateTime
+  endDate         DateTime
+  area            String
+  description     String
+  visibility      ChallengeVisibility
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+}
