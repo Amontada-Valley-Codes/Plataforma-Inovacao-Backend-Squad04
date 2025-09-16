@@ -25,3 +25,34 @@ model User {
 
 }
 
+model Enterprise {
+  id String @id @default(uuid())
+  name String
+  cnpj String @unique
+  setor  SetorEmpresa
+  descricao String
+  endereco String
+  
+}
+
+enum SetorEmpresa {
+  ADMINISTRATIVO
+  FINANCEIRO
+  CONTABILIDADE
+  JURIDICO
+  RECURSOS_HUMANOS
+  MARKETING
+  COMERCIAL
+  VENDAS
+  SUPRIMENTOS
+  LOGISTICA
+  PRODUCAO
+  TECNOLOGIA
+  ENGENHARIA
+  ATENDIMENTO
+  QUALIDADE
+  PESQUISA_DESENVOLVIMENTO
+  SAUDE_SEGURANCA
+  OUTRO
+}
+
