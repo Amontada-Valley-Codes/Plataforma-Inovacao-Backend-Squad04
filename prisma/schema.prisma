@@ -22,7 +22,6 @@ model User {
   password  String
   createdAt DateTime   @default(now())
   typeUser  valueUser 
-
 }
 
 enum ChallengeVisibility {
