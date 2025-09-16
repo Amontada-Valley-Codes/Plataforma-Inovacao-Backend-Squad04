@@ -30,6 +30,14 @@ enum ChallengeVisibility {
   INTERNAL
 }
 
+enum statusChallenge {
+  GERACAO
+  PRE_TRIAGEM
+  IDEACAO
+  TRIAGEM_DETALHADA
+  EXPERIMENTACAO
+}
+
 model Challenge {
   id              String                @id @default(uuid())
   name            String
@@ -38,6 +46,7 @@ model Challenge {
   area            String
   description     String
   visibility      ChallengeVisibility
+  status statusChallenge @default(GERACAO)
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
 }
