@@ -5,7 +5,7 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { JwtStrategy } from "./jwt.strategy";
-import { MailerService } from "./seedEmail";
+import { MailerService } from "./MailerService";
 
 @Module({
     imports: [JwtModule.register({

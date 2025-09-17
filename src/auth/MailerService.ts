@@ -17,10 +17,10 @@ export class MailerService {
     });
   }
 
-  async sendRegistrationLink(emailDestinatario: string) {
+  async sendRegistrationLink(emailDestinatario: string, empresaName:string) {
 
     const mailOptions = {
-      from: `"Minha App" <${process.env.EMAIL}>`,
+      from: `${empresaName} <${process.env.EMAIL}>`,
       to: emailDestinatario,
       subject: 'Convite para se registrar',
       html: `

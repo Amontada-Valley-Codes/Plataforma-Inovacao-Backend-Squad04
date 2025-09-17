@@ -4,8 +4,9 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
-import { MailerService } from './seedEmail';
+import { MailerService } from './MailerService';
 import { GenerateInviteDto } from './dto/generate-invite.dto';
+import { error } from 'console';
 
 @Injectable()
 export class AuthService {
@@ -46,7 +47,9 @@ export class AuthService {
                 type_user: dto.type_user,
             },
         });
-        await this.email.sendRegistrationLink(invite.email);
+        const name = await this.prisma.enterprise.findUnique({ where: { id: invite.enterpriseId }, select: { name: true } })
+        if (!name) throw new error("empresa não encontrada!")
+        await this.email.sendRegistrationLink(invite.email, name.name);
         return invite
     }
 
