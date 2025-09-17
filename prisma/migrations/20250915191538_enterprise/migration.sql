@@ -1,0 +1,14 @@
+-- CreateEnum
+CREATE TYPE "public"."SetorEmpresa" AS ENUM ('ADMINISTRATIVO', 'FINANCEIRO', 'CONTABILIDADE', 'JURIDICO', 'RECURSOS_HUMANOS', 'MARKETING', 'COMERCIAL', 'VENDAS', 'SUPRIMENTOS', 'LOGISTICA', 'PRODUCAO', 'TECNOLOGIA', 'ENGENHARIA', 'ATENDIMENTO', 'QUALIDADE', 'PESQUISA_DESENVOLVIMENTO', 'SAUDE_SEGURANCA', 'OUTRO');
+
+-- CreateTable
+CREATE TABLE "public"."Enterprise" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "cnpj" TEXT NOT NULL,
+    "setor" "public"."SetorEmpresa" NOT NULL,
+    "descricao" TEXT NOT NULL,
+    "endereco" TEXT NOT NULL,
+
+    CONSTRAINT "Enterprise_pkey" PRIMARY KEY ("id")
+);

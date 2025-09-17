@@ -7,3 +7,90 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum typeUser {
+  COMUM
+  ADMINISTRADOR
+  AVALIADOR
+  GESTOR
+}
+
+model Users {
+  id           String      @id @default(uuid())
+  name         String
+  email        String      @unique
+  phone        String?
+  password     String?
+  googleId     String?     @unique
+  lastAccessAt String?
+  type_user    typeUser    @default(COMUM)
+  createdAt    DateTime    @default(now())
+  Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id])
+  enterpriseId String?
+}
+
+model Enterprise {
+  id        String       @id @default(uuid())
+  name      String
+  cnpj      String       @unique
+  setor     SetorEmpresa
+  descricao String
+  endereco  String
+  Convite   Convite[]
+  Users     Users[]
+}
+
+enum SetorEmpresa {
+  ADMINISTRATIVO
+  FINANCEIRO
+  CONTABILIDADE
+  JURIDICO
+  RECURSOS_HUMANOS
+  MARKETING
+  COMERCIAL
+  VENDAS
+  SUPRIMENTOS
+  LOGISTICA
+  PRODUCAO
+  TECNOLOGIA
+  ENGENHARIA
+  ATENDIMENTO
+  QUALIDADE
+  PESQUISA_DESENVOLVIMENTO
+  SAUDE_SEGURANCA
+  OUTRO
+}
+
+enum ChallengeVisibility {
+  PUBLIC
+  INTERNAL
+}
+
+enum statusChallenge {
+  GERACAO
+  PRE_TRIAGEM
+  IDEACAO
+  TRIAGEM_DETALHADA
+  EXPERIMENTACAO
+}
+
+model Challenge {
+  id          String              @id @default(uuid())
+  name        String
+  startDate   DateTime
+  endDate     DateTime
+  area        String
+  description String
+  visibility  ChallengeVisibility
+  status      statusChallenge     @default(GERACAO)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model Convite {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id])
+  enterpriseId String
+  createdAt    DateTime   @default(now())
+  type_user    typeUser   @default(COMUM)
+}
