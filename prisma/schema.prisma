@@ -94,3 +94,33 @@ model Convite {
   createdAt    DateTime   @default(now())
   type_user    typeUser   @default(COMUM)
 }
+model Startup {
+  id                String   @id @default(uuid())
+  name              String
+  cnpj              String   @unique
+  industry_segment  segment
+  problems_solved   String[]
+  technologies_used String[]
+  maturity_stage    maturity
+  location          String
+  founders          String[]
+  pitch             String
+  useful_links      Json
+}
+
+enum segment {
+  TECNOLOGIA
+  FINANCAS
+  SAUDE
+  ADMINISTRATIVO
+  TURISMO
+  SEGURANCA
+  EDUCACAO
+}
+
+enum maturity {
+  IDEACAO
+  OPERACAO
+  TRACAO
+  ESCALA
+}
