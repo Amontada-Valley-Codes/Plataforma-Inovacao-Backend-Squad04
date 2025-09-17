@@ -1,26 +1,8 @@
 -- CreateEnum
-CREATE TYPE "public"."ChallengeVisibility" AS ENUM ('PUBLIC', 'INTERNAL');
-
--- CreateEnum
 CREATE TYPE "public"."segment" AS ENUM ('TECNOLOGIA', 'FINANCAS', 'SAUDE', 'ADMINISTRATIVO', 'TURISMO', 'SEGURANCA', 'EDUCACAO');
 
 -- CreateEnum
 CREATE TYPE "public"."maturity" AS ENUM ('IDEACAO', 'OPERACAO', 'TRACAO', 'ESCALA');
-
--- CreateTable
-CREATE TABLE "public"."Challenge" (
-    "id" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
-    "startDate" TIMESTAMP(3) NOT NULL,
-    "endDate" TIMESTAMP(3) NOT NULL,
-    "area" TEXT NOT NULL,
-    "description" TEXT NOT NULL,
-    "visibility" "public"."ChallengeVisibility" NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "Challenge_pkey" PRIMARY KEY ("id")
-);
 
 -- CreateTable
 CREATE TABLE "public"."Startup" (

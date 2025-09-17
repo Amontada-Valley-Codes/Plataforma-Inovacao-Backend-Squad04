@@ -8,7 +8,7 @@ export class ServiceStartup {
   constructor(private prisma: PrismaService) {}
 
  async seedStartups() {
-    const filePath = path.join(process.cwd(), 'src','seeds', 'startups_20.json'); //rota do documento
+    const filePath = path.join(process.cwd(), 'src','startup', 'startups_20.json'); //rota do documento
     const data = fs.readFileSync(filePath, 'utf-8');
     const startups = JSON.parse(data);
 

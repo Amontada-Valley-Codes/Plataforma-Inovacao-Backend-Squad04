@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { EnterpriseModule } from './enterprise/enterprise.module';
 import { AuthModule } from './auth/auth.module';
 import { ChallengeModule } from './challenge/challenge.module';
-import { startupModule } from './seeds/staturp.module';
+import { startupModule } from './startup/staturp.module';
 
 @Module({
   controllers: [],
