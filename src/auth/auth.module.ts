@@ -9,12 +9,12 @@ import { MailerService } from "./seedEmail";
 
 @Module({
     imports: [JwtModule.register({
-        secret:'meu_segredo',
+        secret: 'meu_segredo',
         signOptions: { expiresIn: '1h' }
     }),],
     controllers: [AuthController],
-    providers: [AuthService,PrismaService,JwtStrategy,MailerService],
+    providers: [AuthService, PrismaService, JwtStrategy, MailerService],
     exports: []
 })
 
-export class AuthModule {}
+export class AuthModule { }

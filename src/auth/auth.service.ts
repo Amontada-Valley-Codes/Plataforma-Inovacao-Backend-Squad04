@@ -7,7 +7,6 @@ import { RegisterUserDto } from './dto/register-user.dto';
 import { MailerService } from './seedEmail';
 import { GenerateInviteDto } from './dto/generate-invite.dto';
 
-
 @Injectable()
 export class AuthService {
     constructor(private jwt: JwtService, private prisma: PrismaService, private email: MailerService) { }
@@ -31,7 +30,7 @@ export class AuthService {
             sub: user.id, //id dele
             typeUser: user.type_user, //tipo de usuario
             email: user.email,
-            enterpriseId: user.enterpriseId  //!
+            enterpriseId: user.enterpriseId
         };
 
         return {
@@ -47,7 +46,7 @@ export class AuthService {
                 type_user: dto.type_user,
             },
         });
-        // await this.email.sendRegistrationLink(invite.email);
+        await this.email.sendRegistrationLink(invite.email);
         return invite
     }
 
@@ -92,7 +91,7 @@ export class AuthService {
                 },
             });
 
-            // opcional: deleta o convite depois de usar
+            //deleta o convite depois de usar
             await this.prisma.convite.delete({ where: { id: convite.id } });
         } else {
             throw new NotFoundException("email de usuario sem vinculo com empresa, por favor fale com seu gestor.")
