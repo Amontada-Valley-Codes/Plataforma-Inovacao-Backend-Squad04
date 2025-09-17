@@ -35,4 +35,5 @@ export class ChallengeController {
         return this.challengeService.deleteChallenge(id)
     }
 
+    
 }
