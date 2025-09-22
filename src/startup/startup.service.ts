@@ -34,5 +34,4 @@ export class ServiceStartup {
     return await this.prisma.startup.findMany()
   }
 
-
 }

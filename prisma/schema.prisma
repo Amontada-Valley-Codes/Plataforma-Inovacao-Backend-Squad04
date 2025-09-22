@@ -82,6 +82,8 @@ model Challenge {
   description String
   visibility  ChallengeVisibility
   status      statusChallenge     @default(GERACAO)
+  enterpriseId String
+  
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
 }

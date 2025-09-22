@@ -8,3 +8,4 @@ import { PrismaService } from 'src/prisma/prisma.service';
   controllers: [ChallengeController]
 })
 export class ChallengeModule {}
+

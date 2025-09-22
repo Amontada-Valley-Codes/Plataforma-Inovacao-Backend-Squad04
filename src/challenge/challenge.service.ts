@@ -14,6 +14,18 @@ export class ChallengeService {
         })
     }
 
+    
+    async chellengePublic() {
+        return await this.prisma.challenge.findMany({ where:{ visibility: 'PUBLIC'},
+            select: {
+                id:true,
+                name: true,
+                endDate: true,
+                status: true
+            }
+        })
+    }
+
     async findAll() {
         return await this.prisma.challenge.findMany({
             select: {
@@ -24,6 +36,7 @@ export class ChallengeService {
             }
         })
     }
+
 
     async findChallenge(id: string) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
@@ -47,6 +60,5 @@ export class ChallengeService {
             }
         })
     }
-
 
 }
