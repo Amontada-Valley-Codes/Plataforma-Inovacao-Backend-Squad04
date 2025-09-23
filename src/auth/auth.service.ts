@@ -50,7 +50,7 @@ export class AuthService {
                 phone: dto.phone,
                 email: dto.email,
                 password: hashedPassword,
-                typeUser: 'ADMINISTRADOR',
+                typeUser: 'ADMINISTRATOR',
             },
             select: {
                 id: true,
@@ -78,7 +78,7 @@ export class AuthService {
                 phone: dto.phone,
                 email: dto.email,
                 password: hashedPassword,
-                typeUser: 'AVALIADOR',
+                typeUser: 'EVALUATOR',
             },
             select: {
                 id: true,
@@ -106,7 +106,7 @@ export class AuthService {
                 phone: dto.phone,
                 email: dto.email,
                 password: hashedPassword,
-                typeUser: 'GESTOR',
+                typeUser: 'MANAGER',
             },
             select: {
                 id: true,
@@ -134,7 +134,7 @@ export class AuthService {
                 phone: dto.phone,
                 email: dto.email,
                 password: hashedPassword,
-                typeUser: 'COMUM',
+                typeUser: 'COMMON',
             },
             select: {
                 id: true,

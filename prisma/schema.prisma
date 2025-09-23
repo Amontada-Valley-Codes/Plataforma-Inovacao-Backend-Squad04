@@ -8,21 +8,20 @@ datasource db {
 }
 
 enum valueUser {
-  COMUM
-  ADMINISTRADOR
-  AVALIADOR
-  GESTOR
+  COMMON
+  ADMINISTRATOR
+  EVALUATOR
+  MANAGER
 }
 
 model User {
-  id        String     @id @default(uuid())
+  id        String    @id @default(uuid())
   name      String
-  email     String     @unique
-  phone     String     @unique
+  email     String    @unique
+  phone     String    @unique
   password  String
-  createdAt DateTime   @default(now())
-  typeUser  valueUser 
-
+  createdAt DateTime  @default(now())
+  typeUser  valueUser
 }
 
 enum ChallengeVisibility {
@@ -31,16 +30,17 @@ enum ChallengeVisibility {
 }
 
 model Challenge {
-  id              String                @id @default(uuid())
-  name            String
-  startDate       DateTime
-  endDate         DateTime
-  area            String
-  description     String
-  visibility      ChallengeVisibility
-  createdAt       DateTime              @default(now())
-  updatedAt       DateTime              @updatedAt
+  id          String              @id @default(uuid())
+  name        String
+  startDate   DateTime
+  endDate     DateTime
+  area        String
+  description String
+  visibility  ChallengeVisibility
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
 }
+
 model Startup {
   id                String   @id @default(uuid())
   name              String
@@ -56,18 +56,18 @@ model Startup {
 }
 
 enum segment {
-  TECNOLOGIA
-  FINANCAS
-  SAUDE
-  ADMINISTRATIVO
-  TURISMO
-  SEGURANCA
-  EDUCACAO
+  TECHNOLOGY
+  FINANCE
+  HEALTH
+  ADMINISTRATIVE
+  TOURISM
+  SECURITY
+  EDUCATION
 }
 
 enum maturity {
-  IDEACAO
-  OPERACAO
-  TRACAO
-  ESCALA
+  IDEATION
+  OPERATION
+  TRACTION
+  SCALE
 }
