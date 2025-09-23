@@ -49,7 +49,7 @@ export class AuthService {
         });
         const name = await this.prisma.enterprise.findUnique({ where: { id: invite.enterpriseId }, select: { name: true } })
         if (!name) throw new error("empresa não encontrada!")
-        await this.email.sendRegistrationLink(invite.email, name.name);
+        // await this.email.sendRegistrationLink(invite.email, name.name);
         return invite
     }
 
