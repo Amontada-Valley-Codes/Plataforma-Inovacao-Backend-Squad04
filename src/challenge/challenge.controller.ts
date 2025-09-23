@@ -1,10 +1,16 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBody, ApiOperation } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
+import { CurrentUser } from './dto/current-user.decorator';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { statusChallenge, typeUser } from '@prisma/client';
+import { JwtAuthGuard } from 'src/auth/jwt.guard';
+import { Roles } from 'src/auth/roles.decorator';
+import { UpdateStatusDto } from './dto/update_status.dto';
 
-@Controller('challenge')
+@Controller('challenges')
 export class ChallengeController {
     constructor(private readonly challengeService: ChallengeService) { }
 
@@ -28,16 +34,61 @@ export class ChallengeController {
     }
 
     @Put(':id')
-    @ApiOperation({ summary: 'Atualizar um desafio'})
+    @ApiOperation({ summary: 'Atualizar um desafio' })
     async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto) {
         return this.challengeService.updateChallege(id, data)
     }
 
-    @Delete(':id')
-    @ApiOperation({ summary: 'Deletar um desafio' })
-    async deleteChallenge(@Param('id') id: string) {
-        return this.challengeService.deleteChallenge(id)
+    // @Delete(':id')
+    // @ApiOperation({ summary: 'Deletar um desafio' })
+    // async deleteChallenge(@Param('id') id: string) {
+    //     return this.challengeService.deleteChallenge(id)
+    // }
+
+
+    //necessario id do usuario para funcionar(extraido atraves de token)
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.COMUM)
+    @ApiOperation({ summary: 'Adicionar comentário em um desafio' })
+    @Post('comments/:id')
+    @ApiBody({
+        description: 'Criar comentário',
+        schema: {
+            type: 'object',
+            properties: {
+                comments: { type: 'string', example: 'Praça Central' },
+            },
+        },
+    })
+    async comments(
+        @CurrentUser() user: { userId: string },
+        @Body('comments') comments: string,
+        @Param('id') id: string,
+    ) {
+        return this.challengeService.comments(user.userId, comments, id);
     }
 
+
+    @Get('/:id/comments')
+    @ApiOperation({ summary: 'Listar desafios com comentários e informações do usuário' })
+    async comments1(
+        @Param('id') id: string,
+    ) {
+        return this.challengeService.returnChallengeAndUser(id);
+    }
+
+    @Get('search/:status')
+    @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })
+    async statusChallenge(@Param('status') status: statusChallenge) {
+        return this.challengeService.returnChallengeStatus(status)
+    }
+
+    @Patch('/:id/status')
+    @ApiOperation({ summary: 'Atualizar apenas o status de um desafio' })
+    async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto
+    ) {
+        return this.challengeService.putStatus(id, status)
+    }
 
 }

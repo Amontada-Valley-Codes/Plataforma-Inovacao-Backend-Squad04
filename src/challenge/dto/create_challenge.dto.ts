@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ChallengeVisibility } from '@prisma/client';
+import { ChallengeVisibility, statusChallenge } from '@prisma/client';
 import { IsString, IsNotEmpty, IsDateString, IsEnum, IsUUID } from 'class-validator';
 
-export class createChallengeDto{
+export class createChallengeDto {
   @ApiProperty({
     example: 'Desafio de Inovação em IA',
     description: 'O nome do desafio.',
