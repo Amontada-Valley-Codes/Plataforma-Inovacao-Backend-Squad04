@@ -8,9 +8,4 @@ export class startupController {
     async findAll() {
         return await this.service.findAll()
     }
-
-    @Get(':problem')
-    async findProblem(@Param('problem') problem: string[]) {
-        return await this.service.filterProblem(problem)
-    }
 }
