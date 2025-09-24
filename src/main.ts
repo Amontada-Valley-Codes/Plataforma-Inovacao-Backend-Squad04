@@ -6,6 +6,7 @@ import { AppModule } from './app.module';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import basicAuth from 'express-basic-auth';
+import { error } from 'console';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -37,7 +38,8 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
-  const porta = 3002
+  const porta = process.env.PORT_API
+  if (!porta) throw new Error('variavel ausente.')
   await app.listen(porta);
   Logger.log(`http://localhost:${porta}/api`)
 }
