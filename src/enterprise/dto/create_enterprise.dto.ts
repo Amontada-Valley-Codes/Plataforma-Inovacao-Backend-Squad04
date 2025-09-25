@@ -4,7 +4,7 @@ import { ApiProperty } from "@nestjs/swagger";
 
 export class CreateEnterpriseDto {
 
-   @ApiProperty({
+  @ApiProperty({
     example: "Tech Solutions LTDA",
     description: "Nome da empresa",
   })
@@ -43,4 +43,20 @@ export class CreateEnterpriseDto {
   @IsString()
   @IsNotEmpty()
   endereco: string;
+
+  @ApiProperty({
+    example: "empresaX@gmail.com",
+    description: "email da empresa",
+  })
+  @IsString()
+  @IsNotEmpty()
+  email: string;
+
+  @ApiProperty({
+    example: "gestorX@gmail.com",
+    description: "email do gestor",
+  })
+  @IsString()
+  @IsNotEmpty()
+  gestorEmail: string
 }

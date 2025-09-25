@@ -36,6 +36,7 @@ model Enterprise {
   setor     SetorEmpresa
   descricao String
   endereco  String
+  email String
   Convite   Convite[]
   Users     Users[]
 }
