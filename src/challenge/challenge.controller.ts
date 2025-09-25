@@ -3,11 +3,11 @@ import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
-import { CurrentUser } from './dto/current-user.decorator';
+import { CurrentUser } from '../decorators/current-user.decorator';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { statusChallenge, typeUser } from '@prisma/client';
 import { JwtAuthGuard } from 'src/auth/jwt.guard';
-import { Roles } from 'src/auth/roles.decorator';
+import { Roles } from 'src/decorators/roles.decorator';
 import { UpdateStatusDto } from './dto/update_status.dto';
 
 @Controller('challenges')
@@ -89,6 +89,12 @@ export class ChallengeController {
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto
     ) {
         return this.challengeService.putStatus(id, status)
+    }
+
+    @Post(':id/vote')
+    @ApiOperation({ summary: 'Atualizar apenas o status de um desafio' })
+    async createVote(@Param('id') id: string) {
+        return this.challengeService.vote(id)
     }
 
 }

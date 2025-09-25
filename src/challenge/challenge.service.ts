@@ -44,14 +44,18 @@ export class ChallengeService {
         })
     }
 
-    //retornar os desafio e os comentarios
+    //retornar os desafio e os comentarios/votes
     async returnChallengeAndUser(challengeId: string) {
-        return await this.prisma.comment.findMany({
-            where: { challengeId },
+        return await this.prisma.challenge.findUnique({
+            where: { id: challengeId }, //retorna todas as informações daquele desafio
             include: {
-                users: { select: { name: true } }, // nome do usuário
-            }
-        })
+                Comment: {
+                    include: {
+                        users: { select: { name: true } }, // pega o nome do usuário que comentou
+                    },
+                },
+            },
+        });
     }
 
     async findChallenge(id: string) {
@@ -60,11 +64,11 @@ export class ChallengeService {
         return exist
     }
 
-    async deleteChallenge(id: string) {
-        const exist = await this.prisma.challenge.findUnique({ where: { id } })
-        if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
-        return await this.prisma.challenge.delete({ where: { id } })
-    }
+    // async deleteChallenge(id: string) {
+    //     const exist = await this.prisma.challenge.findUnique({ where: { id } })
+    //     if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
+    //     return await this.prisma.challenge.delete({ where: { id } })
+    // }
 
     async updateChallege(id: string, data: UpdateChallengeDto) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
@@ -93,4 +97,12 @@ export class ChallengeService {
             }
         })
     }
+
+    async vote(id: string) {
+        return this.prisma.challenge.update({
+            where: { id },
+            data: { votes: { increment: 1 } },
+        });
+    }
+
 }
