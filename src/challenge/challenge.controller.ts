@@ -6,7 +6,7 @@ import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { statusChallenge, typeUser } from '@prisma/client';
-import { JwtAuthGuard } from 'src/auth/jwt.guard';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { UpdateStatusDto } from './dto/update_status.dto';
 

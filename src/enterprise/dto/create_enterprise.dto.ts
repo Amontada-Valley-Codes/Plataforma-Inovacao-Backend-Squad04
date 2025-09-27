@@ -52,11 +52,11 @@ export class CreateEnterpriseDto {
   @IsNotEmpty()
   email: string;
 
-  @ApiProperty({
-    example: "gestorX@gmail.com",
-    description: "email do gestor",
-  })
-  @IsString()
-  @IsNotEmpty()
-  gestorEmail: string
+  // @ApiProperty({
+  //   example: "gestorX@gmail.com",
+  //   description: "email do gestor",
+  // })
+  // @IsString()
+  // @IsNotEmpty()
+  // gestorEmail: string
 }

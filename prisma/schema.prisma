@@ -108,6 +108,7 @@ model Convite {
   enterpriseId String
   createdAt    DateTime   @default(now())
   type_user    typeUser   @default(COMUM)
+  token String @unique
 }
 
 model Startup {

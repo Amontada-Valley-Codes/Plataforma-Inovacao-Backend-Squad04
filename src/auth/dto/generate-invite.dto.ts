@@ -9,7 +9,7 @@ export class GenerateInviteDto {
 
   @ApiProperty({ example: 'uuid-da-empresa' })
   @IsUUID()
-  empresaId: string;
+  enterpriseId?: string;
 
   @ApiProperty({ enum: typeUser, example: typeUser.GESTOR })
   @IsEnum(typeUser)

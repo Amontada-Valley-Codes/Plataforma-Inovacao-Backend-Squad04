@@ -9,6 +9,9 @@ import { AuthService } from 'src/auth/auth.service';
 export class EnterpriseService {
     constructor(private readonly prisma: PrismaService, private invite: AuthService) { }
 
+
+
+
     async createEnterprise(data: CreateEnterpriseDto) {
         // Verifica se já existe empresa com o mesmo CNPJ
         const existing = await this.prisma.enterprise.findUnique({
@@ -30,13 +33,13 @@ export class EnterpriseService {
         });
 
         // ✅ Cria o convite usando o método que envia e-mail
-        const invite = await this.invite.invite({
-            email: data.gestorEmail,
-            empresaId: enterprise.id,
-            type_user: 'GESTOR',
-        });
+        // const invite = await this.invite.invite({
+        //     email: data.gestorEmail,
+        //     empresaId: enterprise.id,
+        //     type_user: 'GESTOR',
+        // });
 
-        return { enterprise, invite };
+        return enterprise
     }
 
     async findMany() { return await this.prisma.enterprise.findMany() }
