@@ -8,6 +8,6 @@ import { IdeiaModule } from './ideia/ideia.module';
 @Module({
   controllers: [],
   providers: [],
-  imports: [AuthModule, ChallengeModule,EnterpriseModule,startupModule, IdeiaModule],
+  imports: [AuthModule, ChallengeModule,IdeiaModule,EnterpriseModule,startupModule],
 })
 export class AppModule {}
