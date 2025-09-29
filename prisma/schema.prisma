@@ -24,42 +24,43 @@ model Users {
   lastAccessAt String?
   type_user    typeUser    @default(COMUM)
   createdAt    DateTime    @default(now())
-  Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id])
+  Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
-  Comment      Comment[]
+  ideia      Ideia[]
+  IdeaLike     IdeaLike[]
 }
 
 model Enterprise {
-  id        String       @id @default(uuid())
+  id        String        @id @default(uuid())
   name      String
-  cnpj      String       @unique
-  setor     SetorEmpresa
+  cnpj      String        @unique
+  setor     CompanySector
   descricao String
   endereco  String
-  email String
+  email     String
   Convite   Convite[]
   Users     Users[]
 }
 
-enum SetorEmpresa {
-  ADMINISTRATIVO
-  FINANCEIRO
-  CONTABILIDADE
-  JURIDICO
-  RECURSOS_HUMANOS
+enum CompanySector {
+  ADMINISTRATIVE
+  FINANCIAL
+  ACCOUNTING
+  LEGAL
+  HUMAN_RESOURCES
   MARKETING
-  COMERCIAL
-  VENDAS
-  SUPRIMENTOS
-  LOGISTICA
-  PRODUCAO
-  TECNOLOGIA
-  ENGENHARIA
-  ATENDIMENTO
-  QUALIDADE
-  PESQUISA_DESENVOLVIMENTO
-  SAUDE_SEGURANCA
-  OUTRO
+  SALES
+  COMMERCIAL
+  SUPPLY
+  LOGISTICS
+  PRODUCTION
+  TECHNOLOGY
+  ENGINEERING
+  CUSTOMER_SERVICE
+  QUALITY
+  RESEARCH_DEVELOPMENT
+  HEALTH_SAFETY
+  OTHER
 }
 
 enum ChallengeVisibility {
@@ -67,44 +68,70 @@ enum ChallengeVisibility {
   INTERNAL
 }
 
-enum statusChallenge {
-  GERACAO
-  PRE_TRIAGEM
-  IDEACAO
-  TRIAGEM_DETALHADA
-  EXPERIMENTACAO
+enum ChallengeStatus {
+  GENERATION
+  PRE_SCREENING
+  IDEATION
+  DETAILED_SCREENING
+  EXPERIMENTATION
+}
+
+enum ChallengeArea {
+  TECHNOLOGY
+  HEALTH
+  EDUCATION
+  ENVIRONMENT
+  BUSINESS
+  SOCIAL
+  ENGINEERING
+  AGRICULTURE
+  DESIGN
+  OTHER
 }
 
 model Challenge {
-  id          String              @id @default(uuid())
-  name        String
-  startDate   DateTime
-  endDate     DateTime
-  area        String
-  description String
-  visibility  ChallengeVisibility
-  status      statusChallenge     @default(GERACAO)
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  Comment     Comment[]
-  votes       Int                 @default(0)
-
+  id                   String              @id @default(uuid())
+  name                 String //titulo do desafio
+  startDate            DateTime //data de inicio
+  endDate              DateTime //data de fim
+  area                 ChallengeArea //area do desafio
+  description          String
+  visibility           ChallengeVisibility //visibilidade do desafio
+  status               ChallengeStatus     @default(GENERATION)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  Ideia              Ideia[]
+  strategic_alignment  String? //alinhamento estrategico
+  innovative_potential String? //potencial inovador
+  business_relevance   String? //relevancia para o negocio
 }
 
-model Comment {
-  id          String    @id @default(uuid())
-  comment     String
-  createdAt   DateTime  @default(now())
+model Ideia {
+  id          String     @id @default(uuid())
+  ideia       String
+  createdAt   DateTime   @default(now())
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge  @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   userId      String
-  users       Users     @relation(fields: [userId], references: [id])
+  users       Users      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  IdeaLike    IdeaLike[]
+}
+
+model IdeaLike {
+  id        String   @id @default(uuid())
+  Users     Users    @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId   String
+  Ideia     Ideia    @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  ideaId    String
+  createdAt DateTime @default(now())
+
+  @@unique([usersId, ideaId])
 }
 
 model Convite {
   id           String     @id @default(uuid())
   email        String     @unique
-  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id])
+  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String
   createdAt    DateTime   @default(now())
   type_user    typeUser   @default(COMUM)

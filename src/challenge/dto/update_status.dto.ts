@@ -1,13 +1,13 @@
 import { IsEnum } from 'class-validator';
-import { statusChallenge } from '@prisma/client';
+import { ChallengeStatus } from '@prisma/client';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateStatusDto {
     @ApiProperty({
         example: 'GERACAO',
-        enum: statusChallenge,
+        enum: ChallengeStatus,
         description: 'A visibilidade do desafio (PÚBLICO ou INTERNO).',
     })
-    @IsEnum(statusChallenge)
-    status: statusChallenge;
+    @IsEnum(ChallengeStatus)
+    status: ChallengeStatus;
 }

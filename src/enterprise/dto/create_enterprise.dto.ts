@@ -1,5 +1,5 @@
 import { IsString, IsUUID, IsNotEmpty, IsOptional } from "class-validator";
-import { SetorEmpresa } from "@prisma/client";
+import { CompanySector } from "@prisma/client";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class CreateEnterpriseDto {
@@ -22,11 +22,11 @@ export class CreateEnterpriseDto {
 
   @ApiProperty({
     example: "TECNOLOGIA",
-    enum: SetorEmpresa,
+    enum: CompanySector,
     description: "Setor da empresa",
   })
   @IsNotEmpty()
-  setor: SetorEmpresa;
+  setor: CompanySector;
 
   @ApiProperty({
     example: "Empresa especializada em soluções digitais",

@@ -5,7 +5,7 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger'
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { statusChallenge, typeUser } from '@prisma/client';
+import { ChallengeStatus, typeUser } from '@prisma/client';
 import { JwtAuthGuard } from 'src/auth/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -71,16 +71,16 @@ export class ChallengeController {
 
 
     @Get('/:id/comments')
-    @ApiOperation({ summary: 'Listar desafios com comentários e informações do usuário' })
+    @ApiOperation({ summary: 'Listar desafios com ideias,curtidas e informações do usuário' })
     async comments1(
         @Param('id') id: string,
     ) {
-        return this.challengeService.returnChallengeAndUser(id);
+        return this.challengeService.returnChallengeWithIdeasAndSortedLikes(id);
     }
 
     @Get('search/:status')
     @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })
-    async statusChallenge(@Param('status') status: statusChallenge) {
+    async statusChallenge(@Param('status') status: ChallengeStatus) {
         return this.challengeService.returnChallengeStatus(status)
     }
 
@@ -91,10 +91,13 @@ export class ChallengeController {
         return this.challengeService.putStatus(id, status)
     }
 
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
     @Post(':id/vote')
-    @ApiOperation({ summary: 'Atualizar apenas o status de um desafio' })
-    async createVote(@Param('id') id: string) {
-        return this.challengeService.vote(id)
+    @ApiOperation({ summary: 'dar like em uma ideia' })
+    async createVote(@CurrentUser() user: { userId: string }, @Param('id') id: string) {
+        return this.challengeService.toggleLike(user.userId, id);
     }
+
 
 }
