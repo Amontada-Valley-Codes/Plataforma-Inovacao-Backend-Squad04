@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
-import { statusChallenge } from '@prisma/client';
+import { ChallengeStatus } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
 
 @Injectable()
@@ -82,7 +82,7 @@ export class ChallengeService {
     }
 
     //retorna por status do kaban/funil
-    async returnChallengeStatus(status: statusChallenge) {
+    async returnChallengeStatus(status: ChallengeStatus) {
         return await this.prisma.challenge.findMany({ where: { status } })
     }
 
@@ -98,11 +98,11 @@ export class ChallengeService {
         })
     }
 
-    async vote(id: string) {
-        return this.prisma.challenge.update({
-            where: { id },
-            data: { votes: { increment: 1 } },
-        });
-    }
+    // async vote(id: string) {
+    //     return this.prisma.challenge.update({
+    //         where: { id },
+    //         data: { votes: { increment: 1 } },
+    //     });
+    // }
 
 }

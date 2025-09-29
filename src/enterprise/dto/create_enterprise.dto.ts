@@ -1,5 +1,5 @@
-import { IsString, IsUUID, IsNotEmpty, IsOptional } from "class-validator";
-import { SetorEmpresa } from "@prisma/client";
+import { IsString, IsNotEmpty, IsEnum } from "class-validator";
+import { CompanySector } from "@prisma/client";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class CreateEnterpriseDto {
@@ -21,12 +21,13 @@ export class CreateEnterpriseDto {
   cnpj: string;
 
   @ApiProperty({
-    example: "TECNOLOGIA",
-    enum: SetorEmpresa,
+    example: "TECHNOLOGY",
+    enum: CompanySector,
     description: "Setor da empresa",
   })
   @IsNotEmpty()
-  setor: SetorEmpresa;
+  @IsEnum(CompanySector)
+  sector: CompanySector;
 
   @ApiProperty({
     example: "Empresa especializada em soluções digitais",
@@ -34,7 +35,7 @@ export class CreateEnterpriseDto {
   })
   @IsString()
   @IsNotEmpty()
-  descricao: string;
+  description: string;
 
   @ApiProperty({
     example: "Av. Paulista, 1000 - São Paulo/SP",
@@ -42,7 +43,7 @@ export class CreateEnterpriseDto {
   })
   @IsString()
   @IsNotEmpty()
-  endereco: string;
+  address: string;
 
   @ApiProperty({
     example: "empresaX@gmail.com",

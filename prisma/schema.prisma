@@ -7,11 +7,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum typeUser {
-  COMUM
-  ADMINISTRADOR
-  AVALIADOR
-  GESTOR
+enum UserType {
+  COMMON
+  ADMINISTRATOR
+  EVALUATOR
+  MANAGER
 }
 
 model Users {
@@ -22,44 +22,54 @@ model Users {
   password     String?
   googleId     String?     @unique
   lastAccessAt String?
-  type_user    typeUser    @default(COMUM)
+  user_type    UserType    @default(COMMON)
   createdAt    DateTime    @default(now())
-  Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id])
+  enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id])
   enterpriseId String?
-  Comment      Comment[]
+  comments     Comment[]
 }
 
-model Enterprise {
-  id        String       @id @default(uuid())
-  name      String
-  cnpj      String       @unique
-  setor     SetorEmpresa
-  descricao String
-  endereco  String
-  email String
-  Convite   Convite[]
-  Users     Users[]
+model Enterprise { //corporação
+  id          String        @id @default(uuid())
+  name        String
+  cnpj        String        @unique
+  sector      CompanySector
+  description String
+  address     String
+  email       String
+  invitations Invitation[]
+  users       Users[]
 }
 
-enum SetorEmpresa {
-  ADMINISTRATIVO
-  FINANCEIRO
-  CONTABILIDADE
-  JURIDICO
-  RECURSOS_HUMANOS
+model Invitation { //convite
+  id           String     @id @default(uuid())
+  email        String     @unique
+  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id])
+  enterpriseId String
+  createdAt    DateTime   @default(now())
+  user_type    UserType   @default(COMMON)
+  token        String     @unique
+}
+
+enum CompanySector {
+  ADMINISTRATIVE
+  FINANCIAL
+  ACCOUNTING
+  LEGAL
+  HUMAN_RESOURCES
   MARKETING
-  COMERCIAL
-  VENDAS
-  SUPRIMENTOS
-  LOGISTICA
-  PRODUCAO
-  TECNOLOGIA
-  ENGENHARIA
-  ATENDIMENTO
-  QUALIDADE
-  PESQUISA_DESENVOLVIMENTO
-  SAUDE_SEGURANCA
-  OUTRO
+  SALES
+  COMMERCIAL
+  SUPPLY
+  LOGISTICS
+  PRODUCTION
+  TECHNOLOGY
+  ENGINEERING
+  CUSTOMER_SERVICE
+  QUALITY
+  RESEARCH_DEVELOPMENT
+  HEALTH_SAFETY
+  OTHER
 }
 
 enum ChallengeVisibility {
@@ -67,28 +77,42 @@ enum ChallengeVisibility {
   INTERNAL
 }
 
-enum statusChallenge {
-  GERACAO
-  PRE_TRIAGEM
-  IDEACAO
-  TRIAGEM_DETALHADA
-  EXPERIMENTACAO
+enum ChallengeStatus {
+  GENERATION
+  PRE_SCREENING
+  IDEATION
+  DETAILED_SCREENING
+  EXPERIMENTATION
 }
 
 model Challenge {
-  id          String              @id @default(uuid())
-  name        String
-  startDate   DateTime
-  endDate     DateTime
-  area        String
-  description String
-  visibility  ChallengeVisibility
-  status      statusChallenge     @default(GERACAO)
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-  Comment     Comment[]
-  votes       Int                 @default(0)
+  id                   String              @id @default(uuid())
+  name                 String //titulo do desafio
+  startDate            DateTime //data de inicio
+  endDate              DateTime //data de fim
+  area                 ChallengeArea //area do desafio
+  description          String
+  visibility           ChallengeVisibility //visibilidade do desafio
+  status               ChallengeStatus     @default(GENERATION)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  Comment              Comment[]
+  strategic_alignment  String? //alinhamento estrategico
+  innovative_potential String? //potencial inovador
+  business_relevance   String? //relevancia para o negocio
+}
 
+enum ChallengeArea {
+  TECHNOLOGY
+  HEALTH
+  EDUCATION
+  ENVIRONMENT
+  BUSINESS
+  SOCIAL
+  ENGINEERING
+  AGRICULTURE
+  DESIGN
+  OTHER
 }
 
 model Comment {
@@ -101,23 +125,14 @@ model Comment {
   users       Users     @relation(fields: [userId], references: [id])
 }
 
-model Convite {
-  id           String     @id @default(uuid())
-  email        String     @unique
-  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id])
-  enterpriseId String
-  createdAt    DateTime   @default(now())
-  type_user    typeUser   @default(COMUM)
-  token String @unique
-}
-
 model Startup {
-  id                String   @id @default(uuid())
+  id                String       @id @default(uuid())
   name              String
-  cnpj              String   @unique
-  industry_segment  segment
+  cnpj              String       @unique
+  email             String
+  industry_segment  segment //setor
   problems_solved   String[]
-  technologies_used String[]
+  technologies_used Technology[]
   maturity_stage    maturity
   location          String
   founders          String[]
@@ -126,18 +141,34 @@ model Startup {
 }
 
 enum segment {
-  TECNOLOGIA
-  FINANCAS
-  SAUDE
-  ADMINISTRATIVO
-  TURISMO
-  SEGURANCA
-  EDUCACAO
+  TECHNOLOGY
+  FINANCE
+  HEALTH
+  ADMINISTRATIVE
+  TOURISM
+  SECURITY
+  EDUCATION
 }
 
 enum maturity {
-  IDEACAO
-  OPERACAO
-  TRACAO
-  ESCALA
+  IDEATION
+  OPERATION
+  TRACTION
+  SCALE
+}
+
+enum Technology {
+  AI
+  BLOCKCHAIN
+  CLOUD_COMPUTING
+  IOT
+  BIG_DATA
+  MACHINE_LEARNING
+  VR_AR
+  BIOTECH
+  ROBOTICS
+  SAAS
+  MOBILE
+  WEB
+  OTHER
 }

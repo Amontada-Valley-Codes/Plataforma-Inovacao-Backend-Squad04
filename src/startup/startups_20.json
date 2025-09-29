@@ -1,520 +1,262 @@
 [
   {
-    "name": "AgroTech Solutions",
-    "cnpj": "58.606.169/0001-54",
-    "industry_segment": "TURISMO",
-    "problems_solved": [
-      "Resolve problemas de gestão de processos internos.",
-      "Promove sustentabilidade e redução de custos."
-    ],
-    "technologies_used": [
-      "OCR",
-      "Cloud",
-      "EAD"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Thiago Costa",
-      "Renata Martins"
-    ],
-    "pitch": "Pitch da startup AgroTech Solutions com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://agrotechsolutions.com",
-      "pitch_deck": "https://agrotechsolutions.com/pitch",
-      "demo": "https://agrotechsolutions.com/demo"
-    }
+    "name": "TechNova Solutions",
+    "cnpj": "12.345.678/0001-01",
+    "email": "contact1@technova.com",
+    "industry_segment": "TECHNOLOGY",
+    "problems_solved": ["Automação de processos empresariais", "Integração de sistemas legados"],
+    "technologies_used": ["AI", "CLOUD_COMPUTING"],
+    "maturity_stage": "OPERATION",
+    "location": "São Paulo, SP",
+    "founders": ["Lucas Andrade", "Marina Costa"],
+    "pitch": "Automatizamos fluxos empresariais usando IA e nuvem.",
+    "useful_links": {"website": "https://technova.com", "linkedin": "https://linkedin.com/company/technova"}
+  },
+  {
+    "name": "FinSmart",
+    "cnpj": "23.456.789/0001-02",
+    "email": "contact2@finsmart.io",
+    "industry_segment": "FINANCE",
+    "problems_solved": ["Gestão financeira para PMEs", "Automação de relatórios contábeis"],
+    "technologies_used": ["MACHINE_LEARNING", "BIG_DATA"],
+    "maturity_stage": "TRACTION",
+    "location": "Belo Horizonte, MG",
+    "founders": ["Juliana Mendes", "Rafael Lima"],
+    "pitch": "Plataforma que controla finanças com inteligência de dados.",
+    "useful_links": {"website": "https://finsmart.io", "linkedin": "https://linkedin.com/company/finsmart"}
   },
   {
     "name": "HealthTrack",
-    "cnpj": "88.962.293/0001-16",
-    "industry_segment": "SAUDE",
-    "problems_solved": [
-      "Promove sustentabilidade e redução de custos."
-    ],
-    "technologies_used": [
-      "EAD",
-      "Chatbot",
-      "IA"
-    ],
-    "maturity_stage": "OPERACAO",
-    "location": "Rio de Janeiro - RJ",
-    "founders": [
-      "Mariana Gomes",
-      "Thiago Costa"
-    ],
-    "pitch": "Pitch da startup HealthTrack com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://healthtrack.com",
-      "pitch_deck": "https://healthtrack.com/pitch",
-      "demo": "https://healthtrack.com/demo"
-    }
+    "cnpj": "34.567.890/0001-03",
+    "email": "contact3@healthtrack.com",
+    "industry_segment": "HEALTH",
+    "problems_solved": ["Monitoramento remoto de pacientes", "Análise preditiva de doenças"],
+    "technologies_used": ["IOT", "AI"],
+    "maturity_stage": "IDEATION",
+    "location": "Curitiba, PR",
+    "founders": ["Renata Souza", "Diego Martins"],
+    "pitch": "Conecta pacientes e profissionais de saúde com dispositivos inteligentes.",
+    "useful_links": {"website": "https://healthtrack.com", "linkedin": "https://linkedin.com/company/healthtrack"}
   },
   {
-    "name": "EducaMais",
-    "cnpj": "83.741.134/0001-57",
-    "industry_segment": "FINANCAS",
-    "problems_solved": [
-      "Melhora produtividade com tecnologia digital.",
-      "Resolve problemas de gestão de processos internos."
-    ],
-    "technologies_used": [
-      "Cloud",
-      "Chatbot",
-      "IA"
-    ],
-    "maturity_stage": "ESCALA",
-    "location": "Porto Alegre - RS",
-    "founders": [
-      "Mariana Oliveira",
-      "João Rocha"
-    ],
-    "pitch": "Pitch da startup EducaMais com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://educamais.com",
-      "pitch_deck": "https://educamais.com/pitch",
-      "demo": "https://educamais.com/demo"
-    }
+    "name": "AdminFlow",
+    "cnpj": "45.678.901/0001-04",
+    "email": "contact4@adminflow.io",
+    "industry_segment": "ADMINISTRATIVE",
+    "problems_solved": ["Gestão documental automatizada", "Fluxo de aprovação inteligente"],
+    "technologies_used": ["SAAS", "WEB"],
+    "maturity_stage": "SCALE",
+    "location": "Porto Alegre, RS",
+    "founders": ["Pedro Oliveira", "Camila Nunes"],
+    "pitch": "Sistema SaaS que otimiza processos administrativos.",
+    "useful_links": {"website": "https://adminflow.io", "linkedin": "https://linkedin.com/company/adminflow"}
   },
   {
-    "name": "FinAI",
-    "cnpj": "40.330.787/0001-15",
-    "industry_segment": "TURISMO",
-    "problems_solved": [
-      "Resolve problemas de gestão de processos internos."
-    ],
-    "technologies_used": [
-      "Big Data",
-      "Chatbot",
-      "IA"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Rio de Janeiro - RJ",
-    "founders": [
-      "Rafael Mendes",
-      "Fernanda Rocha"
-    ],
-    "pitch": "Pitch da startup FinAI com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://finai.com",
-      "pitch_deck": "https://finai.com/pitch",
-      "demo": "https://finai.com/demo"
-    }
+    "name": "Turisfy",
+    "cnpj": "56.789.012/0001-05",
+    "email": "contact5@turisfy.com",
+    "industry_segment": "TOURISM",
+    "problems_solved": ["Planejamento de viagens personalizado", "Gestão de pacotes turísticos"],
+    "technologies_used": ["MOBILE", "AI"],
+    "maturity_stage": "TRACTION",
+    "location": "Fortaleza, CE",
+    "founders": ["Fernanda Carvalho", "Igor Santos"],
+    "pitch": "IA cria experiências de viagem sob medida.",
+    "useful_links": {"website": "https://turisfy.com", "linkedin": "https://linkedin.com/company/turisfy"}
   },
   {
-    "name": "EcoMove",
-    "cnpj": "42.760.818/0001-73",
-    "industry_segment": "ADMINISTRATIVO",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos."
-    ],
-    "technologies_used": [
-      "App Mobile",
-      "Chatbot",
-      "Big Data"
-    ],
-    "maturity_stage": "ESCALA",
-    "location": "Florianópolis - SC",
-    "founders": [
-      "João Rocha",
-      "João Alves"
-    ],
-    "pitch": "Pitch da startup EcoMove com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://ecomove.com",
-      "pitch_deck": "https://ecomove.com/pitch",
-      "demo": "https://ecomove.com/demo"
-    }
+    "name": "SafeCity",
+    "cnpj": "67.890.123/0001-06",
+    "email": "contact6@safecity.io",
+    "industry_segment": "SECURITY",
+    "problems_solved": ["Monitoramento urbano em tempo real", "Detecção preditiva de incidentes"],
+    "technologies_used": ["IOT", "BIG_DATA"],
+    "maturity_stage": "OPERATION",
+    "location": "Rio de Janeiro, RJ",
+    "founders": ["André Freitas", "Clara Gomes"],
+    "pitch": "Sensores urbanos para cidades mais seguras.",
+    "useful_links": {"website": "https://safecity.io", "linkedin": "https://linkedin.com/company/safecity"}
   },
   {
-    "name": "MedBot",
-    "cnpj": "59.705.346/0001-53",
-    "industry_segment": "TECNOLOGIA",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos."
-    ],
-    "technologies_used": [
-      "Cloud",
-      "Big Data",
-      "OCR"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Thiago Souza",
-      "Carla Alves"
-    ],
-    "pitch": "Pitch da startup MedBot com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://medbot.com",
-      "pitch_deck": "https://medbot.com/pitch",
-      "demo": "https://medbot.com/demo"
-    }
+    "name": "EduAI",
+    "cnpj": "78.901.234/0001-07",
+    "email": "contact7@eduai.tech",
+    "industry_segment": "EDUCATION",
+    "problems_solved": ["Personalização de aprendizado", "Análise de desempenho escolar"],
+    "technologies_used": ["AI", "MACHINE_LEARNING"],
+    "maturity_stage": "IDEATION",
+    "location": "Salvador, BA",
+    "founders": ["Luiza Rocha", "Daniel Figueiredo"],
+    "pitch": "Adapta o conteúdo de ensino ao estilo de cada aluno.",
+    "useful_links": {"website": "https://eduai.tech", "linkedin": "https://linkedin.com/company/eduai"}
   },
   {
-    "name": "Shoply",
-    "cnpj": "49.207.198/0001-40",
-    "industry_segment": "TECNOLOGIA",
-    "problems_solved": [
-      "Aumenta eficiência em operações financeiras.",
-      "Facilita integração de sistemas complexos.",
-      "Melhora produtividade com tecnologia digital."
-    ],
-    "technologies_used": [
-      "OCR",
-      "EAD",
-      "Gamificação"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Fernanda Alves",
-      "Pedro Torres"
-    ],
-    "pitch": "Pitch da startup Shoply com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://shoply.com",
-      "pitch_deck": "https://shoply.com/pitch",
-      "demo": "https://shoply.com/demo"
-    }
+    "name": "MedChain",
+    "cnpj": "89.012.345/0001-08",
+    "email": "contact8@medchain.io",
+    "industry_segment": "HEALTH",
+    "problems_solved": ["Rastreamento de suprimentos médicos", "Garantia de autenticidade de medicamentos"],
+    "technologies_used": ["BLOCKCHAIN", "IOT"],
+    "maturity_stage": "OPERATION",
+    "location": "Campinas, SP",
+    "founders": ["Carla Lima", "Eduardo Vieira"],
+    "pitch": "Transparência na cadeia de suprimentos médicos com blockchain.",
+    "useful_links": {"website": "https://medchain.io", "linkedin": "https://linkedin.com/company/medchain"}
   },
   {
-    "name": "SmartLegal",
-    "cnpj": "48.327.385/0001-95",
-    "industry_segment": "SEGURANCA",
-    "problems_solved": [
-      "Melhora produtividade com tecnologia digital."
-    ],
-    "technologies_used": [
-      "IoT",
-      "Blockchain",
-      "EAD"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Salvador - BA",
-    "founders": [
-      "Fernanda Gomes",
-      "Pedro Gomes"
-    ],
-    "pitch": "Pitch da startup SmartLegal com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://smartlegal.com",
-      "pitch_deck": "https://smartlegal.com/pitch",
-      "demo": "https://smartlegal.com/demo"
-    }
+    "name": "CloudBank",
+    "cnpj": "90.123.456/0001-09",
+    "email": "contact9@cloudbank.com",
+    "industry_segment": "FINANCE",
+    "problems_solved": ["Bancos digitais sem tarifas", "Gestão inteligente de investimentos"],
+    "technologies_used": ["CLOUD_COMPUTING", "AI"],
+    "maturity_stage": "SCALE",
+    "location": "São Paulo, SP",
+    "founders": ["Rafaela Silva", "Thiago Gomes"],
+    "pitch": "Banco digital com análise inteligente de finanças.",
+    "useful_links": {"website": "https://cloudbank.com", "linkedin": "https://linkedin.com/company/cloudbank"}
   },
   {
-    "name": "FoodNow",
-    "cnpj": "58.319.292/0001-43",
-    "industry_segment": "EDUCACAO",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos.",
-      "Promove sustentabilidade e redução de custos.",
-      "Resolve problemas de gestão de processos internos."
-    ],
-    "technologies_used": [
-      "IA",
-      "OCR",
-      "Chatbot"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Curitiba - PR",
-    "founders": [
-      "Rafael Oliveira",
-      "Mariana Costa"
-    ],
-    "pitch": "Pitch da startup FoodNow com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://foodnow.com",
-      "pitch_deck": "https://foodnow.com/pitch",
-      "demo": "https://foodnow.com/demo"
-    }
+    "name": "RoboTech",
+    "cnpj": "91.234.567/0001-10",
+    "email": "contact10@robotech.ai",
+    "industry_segment": "TECHNOLOGY",
+    "problems_solved": ["Automação industrial", "Monitoramento de produção em tempo real"],
+    "technologies_used": ["ROBOTICS", "IOT"],
+    "maturity_stage": "TRACTION",
+    "location": "Joinville, SC",
+    "founders": ["Felipe Mendes", "Isabela Prado"],
+    "pitch": "Automatiza linhas de produção com robôs inteligentes.",
+    "useful_links": {"website": "https://robotech.ai", "linkedin": "https://linkedin.com/company/robotech"}
   },
   {
-    "name": "BuildAR",
-    "cnpj": "50.999.414/0001-18",
-    "industry_segment": "TURISMO",
-    "problems_solved": [
-      "Aumenta eficiência em operações financeiras."
-    ],
-    "technologies_used": [
-      "App Mobile",
-      "Blockchain",
-      "IoT"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Salvador - BA",
-    "founders": [
-      "Rafael Alves",
-      "Rafael Oliveira"
-    ],
-    "pitch": "Pitch da startup BuildAR com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://buildar.com",
-      "pitch_deck": "https://buildar.com/pitch",
-      "demo": "https://buildar.com/demo"
-    }
+    "name": "BioFuture",
+    "cnpj": "92.345.678/0001-11",
+    "email": "contact11@biofuture.com",
+    "industry_segment": "HEALTH",
+    "problems_solved": ["Terapias personalizadas", "Diagnósticos rápidos"],
+    "technologies_used": ["BIOTECH", "AI"],
+    "maturity_stage": "IDEATION",
+    "location": "Recife, PE",
+    "founders": ["Ana Paula", "Gustavo Lima"],
+    "pitch": "Soluções biotecnológicas para diagnósticos e terapias.",
+    "useful_links": {"website": "https://biofuture.com", "linkedin": "https://linkedin.com/company/biofuture"}
   },
   {
-    "name": "CleanWater",
-    "cnpj": "24.137.206/0001-40",
-    "industry_segment": "FINANCAS",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos."
-    ],
-    "technologies_used": [
-      "OCR",
-      "Big Data",
-      "App Mobile"
-    ],
-    "maturity_stage": "OPERACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Pedro Oliveira",
-      "Pedro Alves"
-    ],
-    "pitch": "Pitch da startup CleanWater com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://cleanwater.com",
-      "pitch_deck": "https://cleanwater.com/pitch",
-      "demo": "https://cleanwater.com/demo"
-    }
+    "name": "VRClass",
+    "cnpj": "93.456.789/0001-12",
+    "email": "contact12@vrclass.com",
+    "industry_segment": "EDUCATION",
+    "problems_solved": ["Aulas imersivas", "Treinamento profissional"],
+    "technologies_used": ["VR_AR", "AI"],
+    "maturity_stage": "TRACTION",
+    "location": "Florianópolis, SC",
+    "founders": ["Bruno Souza", "Carolina Dias"],
+    "pitch": "Ensino imersivo em realidade virtual para escolas e empresas.",
+    "useful_links": {"website": "https://vrclass.com", "linkedin": "https://linkedin.com/company/vrclass"}
   },
   {
-    "name": "MindCare",
-    "cnpj": "10.337.957/0001-62",
-    "industry_segment": "SEGURANCA",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos.",
-      "Resolve problemas de gestão de processos internos.",
-      "Aumenta eficiência em operações financeiras."
-    ],
-    "technologies_used": [
-      "IA",
-      "Cloud",
-      "IoT"
-    ],
-    "maturity_stage": "OPERACAO",
-    "location": "Curitiba - PR",
-    "founders": [
-      "Fernanda Silva",
-      "Pedro Silva"
-    ],
-    "pitch": "Pitch da startup MindCare com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://mindcare.com",
-      "pitch_deck": "https://mindcare.com/pitch",
-      "demo": "https://mindcare.com/demo"
-    }
+    "name": "IoTHome",
+    "cnpj": "94.567.890/0001-13",
+    "email": "contact13@iothome.io",
+    "industry_segment": "TECHNOLOGY",
+    "problems_solved": ["Automação residencial", "Segurança doméstica inteligente"],
+    "technologies_used": ["IOT", "CLOUD_COMPUTING"],
+    "maturity_stage": "OPERATION",
+    "location": "Curitiba, PR",
+    "founders": ["Marcelo Silva", "Patrícia Santos"],
+    "pitch": "Casa conectada e segura com tecnologia IoT.",
+    "useful_links": {"website": "https://iothome.io", "linkedin": "https://linkedin.com/company/iothome"}
   },
   {
-    "name": "FitZone",
-    "cnpj": "58.157.484/0001-39",
-    "industry_segment": "ADMINISTRATIVO",
-    "problems_solved": [
-      "Melhora produtividade com tecnologia digital."
-    ],
-    "technologies_used": [
-      "Gamificação",
-      "App Mobile",
-      "Blockchain"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Rafael Souza",
-      "Juliana Martins"
-    ],
-    "pitch": "Pitch da startup FitZone com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://fitzone.com",
-      "pitch_deck": "https://fitzone.com/pitch",
-      "demo": "https://fitzone.com/demo"
-    }
+    "name": "BigData Analytics",
+    "cnpj": "95.678.901/0001-14",
+    "email": "contact14@bigdataanalytics.com",
+    "industry_segment": "FINANCE",
+    "problems_solved": ["Análise de grandes volumes de dados", "Insights estratégicos"],
+    "technologies_used": ["BIG_DATA", "AI"],
+    "maturity_stage": "SCALE",
+    "location": "São Paulo, SP",
+    "founders": ["Renato Costa", "Lívia Martins"],
+    "pitch": "Insights estratégicos para empresas usando Big Data.",
+    "useful_links": {"website": "https://bigdataanalytics.com", "linkedin": "https://linkedin.com/company/bigdataanalytics"}
   },
   {
-    "name": "TravelX",
-    "cnpj": "40.186.142/0001-78",
-    "industry_segment": "SAUDE",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos."
-    ],
-    "technologies_used": [
-      "Gamificação",
-      "OCR",
-      "Blockchain"
-    ],
-    "maturity_stage": "OPERACAO",
-    "location": "São Paulo - SP",
-    "founders": [
-      "João Souza",
-      "Lucas Alves"
-    ],
-    "pitch": "Pitch da startup TravelX com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://travelx.com",
-      "pitch_deck": "https://travelx.com/pitch",
-      "demo": "https://travelx.com/demo"
-    }
+    "name": "TravelAI",
+    "cnpj": "96.789.012/0001-15",
+    "email": "contact15@travelai.com",
+    "industry_segment": "TOURISM",
+    "problems_solved": ["Recomendações personalizadas", "Planejamento inteligente de viagens"],
+    "technologies_used": ["AI", "MOBILE"],
+    "maturity_stage": "TRACTION",
+    "location": "Rio de Janeiro, RJ",
+    "founders": ["Marcos Pereira", "Juliana Rocha"],
+    "pitch": "Planejamento de viagens personalizado com IA.",
+    "useful_links": {"website": "https://travelai.com", "linkedin": "https://linkedin.com/company/travelai"}
   },
   {
-    "name": "EnergyNow",
-    "cnpj": "50.985.276/0001-42",
-    "industry_segment": "FINANCAS",
-    "problems_solved": [
-      "Promove sustentabilidade e redução de custos.",
-      "Melhora produtividade com tecnologia digital.",
-      "Facilita integração de sistemas complexos."
-    ],
-    "technologies_used": [
-      "IoT",
-      "Blockchain",
-      "IA"
-    ],
-    "maturity_stage": "OPERACAO",
-    "location": "São Paulo - SP",
-    "founders": [
-      "Renata Martins",
-      "Renata Torres"
-    ],
-    "pitch": "Pitch da startup EnergyNow com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://energynow.com",
-      "pitch_deck": "https://energynow.com/pitch",
-      "demo": "https://energynow.com/demo"
-    }
+    "name": "EduRobotics",
+    "cnpj": "97.890.123/0001-16",
+    "email": "contact16@edurobotics.com",
+    "industry_segment": "EDUCATION",
+    "problems_solved": ["Ensino de robótica", "Programação para crianças"],
+    "technologies_used": ["ROBOTICS", "AI"],
+    "maturity_stage": "IDEATION",
+    "location": "Campinas, SP",
+    "founders": ["Gabriel Souza", "Isabela Lima"],
+    "pitch": "Robótica educacional para crianças e jovens.",
+    "useful_links": {"website": "https://edurobotics.com", "linkedin": "https://linkedin.com/company/edurobotics"}
   },
   {
-    "name": "SafePay",
-    "cnpj": "17.107.240/0001-47",
-    "industry_segment": "SEGURANCA",
-    "problems_solved": [
-      "Resolve problemas de gestão de processos internos."
-    ],
-    "technologies_used": [
-      "OCR",
-      "Chatbot",
-      "EAD"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Fortaleza - CE",
-    "founders": [
-      "Mariana Martins",
-      "Carla Martins"
-    ],
-    "pitch": "Pitch da startup SafePay com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://safepay.com",
-      "pitch_deck": "https://safepay.com/pitch",
-      "demo": "https://safepay.com/demo"
-    }
+    "name": "CyberShield",
+    "cnpj": "98.901.234/0001-17",
+    "email": "contact17@cybershield.io",
+    "industry_segment": "SECURITY",
+    "problems_solved": ["Proteção contra ataques cibernéticos", "Monitoramento contínuo"],
+    "technologies_used": ["AI", "BIG_DATA"],
+    "maturity_stage": "OPERATION",
+    "location": "São Paulo, SP",
+    "founders": ["Ricardo Almeida", "Camila Souza"],
+    "pitch": "Proteção e monitoramento cibernético para empresas.",
+    "useful_links": {"website": "https://cybershield.io", "linkedin": "https://linkedin.com/company/cybershield"}
   },
   {
-    "name": "PetConnect",
-    "cnpj": "46.670.938/0001-74",
-    "industry_segment": "FINANCAS",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos.",
-      "Promove sustentabilidade e redução de custos.",
-      "Melhora produtividade com tecnologia digital."
-    ],
-    "technologies_used": [
-      "IoT",
-      "Chatbot",
-      "Gamificação"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Belo Horizonte - MG",
-    "founders": [
-      "Renata Costa",
-      "Pedro Alves"
-    ],
-    "pitch": "Pitch da startup PetConnect com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://petconnect.com",
-      "pitch_deck": "https://petconnect.com/pitch",
-      "demo": "https://petconnect.com/demo"
-    }
+    "name": "VRMed",
+    "cnpj": "99.012.345/0001-18",
+    "email": "contact18@vrmed.io",
+    "industry_segment": "HEALTH",
+    "problems_solved": ["Treinamento médico imersivo", "Simulação de cirurgias"],
+    "technologies_used": ["VR_AR", "AI"],
+    "maturity_stage": "TRACTION",
+    "location": "Porto Alegre, RS",
+    "founders": ["Leonardo Costa", "Mariana Pires"],
+    "pitch": "Simulações médicas imersivas para treinamento profissional.",
+    "useful_links": {"website": "https://vrmed.io", "linkedin": "https://linkedin.com/company/vrmed"}
   },
   {
-    "name": "LearnAI",
-    "cnpj": "62.182.756/0001-73",
-    "industry_segment": "TURISMO",
-    "problems_solved": [
-      "Resolve problemas de gestão de processos internos.",
-      "Aumenta eficiência em operações financeiras.",
-      "Melhora produtividade com tecnologia digital."
-    ],
-    "technologies_used": [
-      "Big Data",
-      "Cloud",
-      "Blockchain"
-    ],
-    "maturity_stage": "OPERACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Carla Rocha",
-      "Rafael Martins"
-    ],
-    "pitch": "Pitch da startup LearnAI com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://learnai.com",
-      "pitch_deck": "https://learnai.com/pitch",
-      "demo": "https://learnai.com/demo"
-    }
+    "name": "CloudEdu",
+    "cnpj": "10.123.456/0001-19",
+    "email": "contact19@cloudedu.com",
+    "industry_segment": "EDUCATION",
+    "problems_solved": ["Plataforma de ensino online", "Gerenciamento de cursos"],
+    "technologies_used": ["WEB", "SAAS"],
+    "maturity_stage": "SCALE",
+    "location": "Brasília, DF",
+    "founders": ["Felipe Gomes", "Larissa Mendes"],
+    "pitch": "Educação online acessível e gerenciável via SaaS.",
+    "useful_links": {"website": "https://cloudedu.com", "linkedin": "https://linkedin.com/company/cloudedu"}
   },
   {
-    "name": "GreenPack",
-    "cnpj": "32.748.879/0001-95",
-    "industry_segment": "EDUCACAO",
-    "problems_solved": [
-      "Facilita integração de sistemas complexos.",
-      "Promove sustentabilidade e redução de custos.",
-      "Melhora produtividade com tecnologia digital."
-    ],
-    "technologies_used": [
-      "Big Data",
-      "IoT",
-      "Chatbot"
-    ],
-    "maturity_stage": "TRACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Carla Rocha",
-      "Fernanda Silva"
-    ],
-    "pitch": "Pitch da startup GreenPack com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://greenpack.com",
-      "pitch_deck": "https://greenpack.com/pitch",
-      "demo": "https://greenpack.com/demo"
-    }
-  },
-  {
-    "name": "TechNova",
-    "cnpj": "78.432.801/0001-84",
-    "industry_segment": "SAUDE",
-    "problems_solved": [
-      "Melhora produtividade com tecnologia digital.",
-      "Facilita integração de sistemas complexos.",
-      "Resolve problemas de gestão de processos internos."
-    ],
-    "technologies_used": [
-      "OCR",
-      "Cloud",
-      "Gamificação"
-    ],
-    "maturity_stage": "IDEACAO",
-    "location": "Recife - PE",
-    "founders": [
-      "Fernanda Mendes",
-      "Fernanda Costa"
-    ],
-    "pitch": "Pitch da startup TechNova com foco em inovação e soluções tecnológicas.",
-    "useful_links": {
-      "site": "https://technova.com",
-      "pitch_deck": "https://technova.com/pitch",
-      "demo": "https://technova.com/demo"
-    }
+    "name": "SmartTour",
+    "cnpj": "11.234.567/0001-20",
+    "email": "contact20@smarttour.io",
+    "industry_segment": "TOURISM",
+    "problems_solved": ["Planejamento de roteiros", "Sugestões de atrações"],
+    "technologies_used": ["AI", "MOBILE"],
+    "maturity_stage": "OPERATION",
+    "location": "Recife, PE",
+    "founders": ["Paulo Henrique", "Ana Beatriz"],
+    "pitch": "Roteiros de viagem inteligentes personalizados.",
+    "useful_links": {"website": "https://smarttour.io", "linkedin": "https://linkedin.com/company/smarttour"}
   }
 ]

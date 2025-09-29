@@ -25,18 +25,18 @@ export class EnterpriseService {
             data: {
                 name: data.name,
                 cnpj: data.cnpj,
-                setor: data.setor,
-                descricao: data.descricao,
-                endereco: data.endereco,
+                sector: data.sector,
+                description: data.description,
+                address: data.address,
                 email: data.email,
             },
         });
 
         // ✅ Cria o convite usando o método que envia e-mail
-        // const invite = await this.invite.invite({
+        // const invite = await this.invite.Invitation({
         //     email: data.gestorEmail,
-        //     empresaId: enterprise.id,
-        //     type_user: 'GESTOR',
+        //     enterpriseId: enterprise.id,
+        //     user_type: 'EVALUATOR',
         // });
 
         return enterprise

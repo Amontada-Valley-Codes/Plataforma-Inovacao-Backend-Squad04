@@ -1,11 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { CurrentUser } from '../decorators/current-user.decorator';
-import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { statusChallenge, typeUser } from '@prisma/client';
+import { ChallengeStatus, UserType } from '@prisma/client';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -49,7 +48,7 @@ export class ChallengeController {
     //necessario id do usuario para funcionar(extraido atraves de token)
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.COMUM)
+    @Roles(UserType.COMMON)
     @ApiOperation({ summary: 'Adicionar comentário em um desafio' })
     @Post('comments/:id')
     @ApiBody({
@@ -80,7 +79,7 @@ export class ChallengeController {
 
     @Get('search/:status')
     @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })
-    async statusChallenge(@Param('status') status: statusChallenge) {
+    async statusChallenge(@Param('status') status: ChallengeStatus) {
         return this.challengeService.returnChallengeStatus(status)
     }
 
@@ -91,10 +90,10 @@ export class ChallengeController {
         return this.challengeService.putStatus(id, status)
     }
 
-    @Post(':id/vote')
-    @ApiOperation({ summary: 'Atualizar apenas o status de um desafio' })
-    async createVote(@Param('id') id: string) {
-        return this.challengeService.vote(id)
-    }
+    // @Post(':id/vote')
+    // @ApiOperation({ summary: 'Atualizar apenas o status de um desafio' })
+    // async createVote(@Param('id') id: string) {
+    //     return this.challengeService.vote(id)
+    // }
 
 }

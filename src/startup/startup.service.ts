@@ -29,6 +29,7 @@ export class ServiceStartup {
     await this.seedStartups();
   }
 
+  
 
   async findAll() {
     return await this.prisma.startup.findMany()

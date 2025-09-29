@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ChallengeVisibility, statusChallenge } from '@prisma/client';
-import { IsString, IsNotEmpty, IsDateString, IsEnum, IsUUID } from 'class-validator';
+import { ChallengeArea, ChallengeVisibility } from '@prisma/client';
+import { IsString, IsNotEmpty, IsDateString, IsEnum, IsOptional } from 'class-validator';
 
 export class createChallengeDto {
   @ApiProperty({
@@ -28,12 +28,13 @@ export class createChallengeDto {
   endDate: string;
 
   @ApiProperty({
-    example: 'Tecnologia',
-    description: 'A área temática do desafio.',
+    example: 'TECHNOLOGY',
+    enum: ChallengeArea,
+    description: 'Area do desafio.',
   })
-  @IsString()
+  @IsEnum(ChallengeArea)
   @IsNotEmpty()
-  area: string;
+  area: ChallengeArea;
 
   @ApiProperty({
     example: 'Crie uma solução inovadora para otimizar processos de logística usando inteligência artificial.',
@@ -51,4 +52,13 @@ export class createChallengeDto {
   @IsEnum(ChallengeVisibility)
   @IsNotEmpty()
   visibility: ChallengeVisibility;
+
+  @IsOptional()
+  strategic_alignment?: string
+
+  @IsOptional()
+  innovative_potential?: string
+
+  @IsOptional()
+  business_relevance?: string
 }
