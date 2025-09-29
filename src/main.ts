@@ -37,7 +37,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
-  const porta = 3002
+  const porta = 3001
   await app.listen(porta);
   Logger.log(`http://localhost:${porta}/api`)
 }
