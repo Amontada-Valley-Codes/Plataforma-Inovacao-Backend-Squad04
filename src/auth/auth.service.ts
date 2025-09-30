@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -10,8 +10,44 @@ import { error } from 'console';
 import { typeUser } from '@prisma/client';
 import * as crypto from 'crypto';
 @Injectable()
-export class AuthService {
-    constructor(private jwt: JwtService, private prisma: PrismaService,) { }
+export class AuthService implements OnModuleInit {
+    private readonly logger = new Logger(AuthService.name)
+    constructor(private jwt: JwtService, private prisma: PrismaService) { }
+
+    //* Seed de admin
+    async onModuleInit() {
+        const adminEmail = process.env.ADMIN_EMAIL;
+        const adminPassword = process.env.ADMIN_PASSWORD;
+        const admiName = process.env.ADMIN_NAME;
+
+        const existingUser = await this.prisma.users.findUnique({
+            where: { email: adminEmail },
+        });
+
+
+        if (existingUser) {
+            this.logger.log('[seedAdmin] Já existe. Nenhum novo usuário foi criado.');
+            return;
+        }
+
+        if (!adminEmail || !adminPassword || !admiName) {
+            this.logger.error('[seedAdmin] Variável de ambiente indefinida. Abortando seed.');
+            return;
+        }
+
+        const hashedPassword = await bcrypt.hash(adminPassword, 10);
+
+        await this.prisma.users.create({
+            data: {
+                name: admiName,
+                email: adminEmail,
+                password: hashedPassword,
+                type_user: 'ADMINISTRATOR',
+            },
+        });
+
+        this.logger.log('[SeedAdmin] Admin criado com sucesso!');
+    }
 
     async validateUser(email: string, password: string) {
         const user = await this.prisma.users.findUnique({ where: { email } });
