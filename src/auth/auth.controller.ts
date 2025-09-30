@@ -94,6 +94,7 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Registrar usuarios' })
+  @ApiBody({ description: 'Cadastro do usuário, coloque aqui o token gerado na rota de auth/invite', type: RegisterUserDto })
   @ApiCreatedResponse({ description: 'Usuário registrado com sucesso.' })
   @ApiConflictResponse({ description: 'Email já está em uso.' })
   @ApiBadRequestResponse({ description: 'Dados inválidos.' })

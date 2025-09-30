@@ -21,7 +21,7 @@ export class CreateEnterpriseDto {
   cnpj: string;
 
   @ApiProperty({
-    example: "TECNOLOGIA",
+    example: "ACCOUNTING",
     enum: CompanySector,
     description: "Setor da empresa",
   })
@@ -52,11 +52,11 @@ export class CreateEnterpriseDto {
   @IsNotEmpty()
   email: string;
 
-  // @ApiProperty({
-  //   example: "gestorX@gmail.com",
-  //   description: "email do gestor",
-  // })
-  // @IsString()
-  // @IsNotEmpty()
-  // gestorEmail: string
+  @ApiProperty({
+    example: "gestorX@gmail.com",
+    description: "email do gestor",
+  })
+  @IsString()
+  @IsNotEmpty()
+  gestorEmail: string
 }

@@ -4,10 +4,11 @@ import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
 import { Enterprise } from '@prisma/client';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { AuthService } from 'src/auth/auth.service';
+import { MailerService } from 'src/mail/MailerService.service';
 
 @Injectable()
 export class EnterpriseService {
-    constructor(private readonly prisma: PrismaService, private invite: AuthService) { }
+    constructor(private readonly prisma: PrismaService, private authService: AuthService, private email: MailerService) { }
 
     async createEnterprise(data: CreateEnterpriseDto) {
         // Verifica se já existe empresa com o mesmo CNPJ
@@ -29,15 +30,32 @@ export class EnterpriseService {
             },
         });
 
-        // ✅ Cria o convite usando o método que envia e-mail
-        // const invite = await this.invite.invite({
-        //     email: data.gestorEmail,
-        //     empresaId: enterprise.id,
-        //     type_user: 'MANAGER',
-        // });
+        //Gera convite para o gestor
+        const token = this.authService.generateInviteToken({
+            email: data.gestorEmail,
+            enterpriseId: enterprise.id,
+            type_user: 'MANAGER', // sempre manager para o gestor
+        });
 
-        // return { enterprise, invite };
-        return enterprise
+        //Salva convite no banco
+        await this.prisma.convite.create({
+            data: {
+                email: data.gestorEmail,
+                enterpriseId: enterprise.id,
+                type_user: 'MANAGER',
+                token,
+            },
+        });
+
+        //  Envia e-mail com link de cadastro
+        await this.email.sendRegistrationLink(
+            data.gestorEmail,
+            enterprise.name,
+            token
+        );
+
+        return enterprise;
+        // return enterprise
     }
 
     async findMany() { return await this.prisma.enterprise.findMany() }
