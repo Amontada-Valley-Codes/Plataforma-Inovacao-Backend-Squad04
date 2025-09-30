@@ -1,6 +1,6 @@
 import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
 import { ServiceStartup } from './startup.service';
-import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 
 @Controller('startup')
@@ -10,27 +10,9 @@ export class startupController {
     async findAll() {
         return await this.service.findAll()
     }
-    //     @Get('filter')
-    // async findull(
-    //   @Query('segment') segment?: string,
-    //   @Query('problem') problem?: string,
-    //   @Query('technology') technology?: string,
-    // ) {
-    //   return this.service.findoll({ segment, problem, technology });
-    // }
-
-    // startup.controller.ts
-    // @Get('search')
-    // async search(
-    //     @Query('segment') segment?: string,
-    //     @Query('problem') problem?: string,
-    //     @Query('technology') technology?: string,
-    // ) {
-    //     return this.service.findoll({ segment, problem, technology, });
-    // }
 
     // Filtrar por segmento
-    @Get('filter/segment/:segment')
+    @Get('filter/segment')
     @ApiOperation({ summary: 'Filtrar startups por segmento' })
     @ApiParam({ name: 'segment', enum: segment })
     async getBySegment(@Param('segment') segmentParam: segment) {

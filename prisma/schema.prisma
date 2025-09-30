@@ -31,15 +31,15 @@ model Users {
 }
 
 model Enterprise {
-  id        String        @id @default(uuid())
-  name      String
-  cnpj      String        @unique
-  sector     CompanySector
+  id          String        @id @default(uuid())
+  name        String
+  cnpj        String        @unique
+  sector      CompanySector
   description String
-  address  String
-  email     String
-  Convite   Convite[]
-  Users     Users[]
+  address     String
+  email       String
+  Convite     Convite[]
+  Users       Users[]
 }
 
 enum CompanySector {
@@ -137,7 +137,6 @@ model Convite {
   type_user    typeUser   @default(COMMON)
   token        String     @unique
 }
-
 
 model Startup {
   id                String           @id @default(uuid())
