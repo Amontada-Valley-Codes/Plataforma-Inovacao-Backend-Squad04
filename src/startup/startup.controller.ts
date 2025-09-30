@@ -10,7 +10,6 @@ export class startupController {
     async findAll() {
         return await this.service.findAll()
     }
-
     // Filtrar por segmento
     @Get('filter/segment')
     @ApiOperation({ summary: 'Filtrar startups por segmento' })

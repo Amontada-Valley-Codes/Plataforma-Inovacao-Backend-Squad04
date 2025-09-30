@@ -1,21 +1,16 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleInit, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
-// import { MailerService } from '../mail/MailerService';
-import { GenerateInviteDto } from './dto/generate-invite.dto';
-import { error } from 'console';
-import { typeUser } from '@prisma/client';
-import * as crypto from 'crypto';
 @Injectable()
-export class AuthService implements OnModuleInit {
+export class AuthService {
     private readonly logger = new Logger(AuthService.name)
     constructor(private jwt: JwtService, private prisma: PrismaService) { }
 
     //* Seed de admin
-    async onModuleInit() {
+    async seedAdmin() {
         const adminEmail = process.env.ADMIN_EMAIL;
         const adminPassword = process.env.ADMIN_PASSWORD;
         const admiName = process.env.ADMIN_NAME;
@@ -25,14 +20,11 @@ export class AuthService implements OnModuleInit {
         });
 
 
-        if (existingUser) {
-            this.logger.log('[seedAdmin] Já existe. Nenhum novo usuário foi criado.');
-            return;
-        }
+        if (existingUser) return this.logger.log('[seedAdmin] Já existe. Nenhum novo usuário foi criado.');
+        
 
         if (!adminEmail || !adminPassword || !admiName) {
-            this.logger.error('[seedAdmin] Variável de ambiente indefinida. Abortando seed.');
-            return;
+            return this.logger.error('[seedAdmin] Variável de ambiente indefinida. Abortando seed.');
         }
 
         const hashedPassword = await bcrypt.hash(adminPassword, 10);
@@ -47,6 +39,10 @@ export class AuthService implements OnModuleInit {
         });
 
         this.logger.log('[SeedAdmin] Admin criado com sucesso!');
+    }
+
+    async onModuleInit(){
+        await this.seedAdmin()
     }
 
     async validateUser(email: string, password: string) {
