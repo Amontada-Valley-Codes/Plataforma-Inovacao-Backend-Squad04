@@ -1,16 +1,17 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
-import { MailerService } from './MailerService';
+// import { MailerService } from '../mail/MailerService';
 import { GenerateInviteDto } from './dto/generate-invite.dto';
 import { error } from 'console';
-
+import { typeUser } from '@prisma/client';
+import * as crypto from 'crypto';
 @Injectable()
 export class AuthService {
-    constructor(private jwt: JwtService, private prisma: PrismaService, private email: MailerService) { }
+    constructor(private jwt: JwtService, private prisma: PrismaService,) { }
 
     async validateUser(email: string, password: string) {
         const user = await this.prisma.users.findUnique({ where: { email } });
@@ -29,7 +30,7 @@ export class AuthService {
 
         const payload = { // define o que vai ser retornado no token 
             sub: user.id, //id dele
-            typeUser: user.type_user, //tipo de usuario
+            type_user: user.type_user, //tipo de usuario
             email: user.email,
             enterpriseId: user.enterpriseId
         };
@@ -39,67 +40,42 @@ export class AuthService {
         };
     }
 
-    async invite(dto: GenerateInviteDto) {
-        const invite = await this.prisma.convite.create({
-            data: {
-                email: dto.email,
-                enterpriseId: dto.empresaId,
-                type_user: dto.type_user,
-            },
-        });
-        const name = await this.prisma.enterprise.findUnique({ where: { id: invite.enterpriseId }, select: { name: true } })
-        if (!name) throw new error("empresa não encontrada!")
-        // await this.email.sendRegistrationLink(invite.email, name.name);
-        return invite
+      generateInviteToken(payload: { email: string; type_user: string; enterpriseId: string }) : string{
+      
+        return this.jwt.sign(payload); // usa config do módulo
     }
+    // ...
+    // AJUSTE NO MÉTODO REGISTER
+    // async register(dto: RegisterUserDto) {
+    //     // 1. ... (Seu código de verificação de usuário existente)
 
-    async register(dto: RegisterUserDto) {
-        // 1. verifica se já existe um usuario com aquele email
-        const userExists = await this.prisma.users.findUnique({
-            where: { email: dto.email },
-        });
-        if (userExists) {
-            throw new ConflictException('Credenciais inválidas: email já cadastrado');
-        }
+    //     // 2. ... (Seu código de hash de senha)
 
-        // 2. gera hash da senha
-        const hashedPassword = await bcrypt.hash(dto.password, 10);
-        if (!hashedPassword) {
-            throw new UnauthorizedException('Erro ao processar senha');
-        }
+    //     // 3. Procura convite e valida o token. O RegisterUserDto precisa ter o campo 'token'.
+    //     const convite = await this.prisma.convite.findUnique({
+    //         where: {
+    //             email: dto.email,
+    //             token: dto.token, // Valida apenas se o email E o token corresponderem
+    //         },
+    //     });
 
-        // 3. procura convite
-        const convite = await this.prisma.convite.findUnique({
-            where: { email: dto.email },
-        });
+    //     if (!convite) {
+    //         throw new NotFoundException("Token de convite inválido ou expirado. Por favor, utilize o link de cadastro fornecido.");
+    //     }
 
-        let user
-        if (convite) {
-            // cria usuário com empresa + tipo definidos pelo convite
-            user = await this.prisma.users.create({
-                data: {
-                    name: dto.name,
-                    phone: dto.phone,
-                    email: dto.email,
-                    password: hashedPassword,
-                    enterpriseId: convite.enterpriseId,
-                    type_user: convite.type_user,
-                },
-                select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                    type_user: true,
-                    enterpriseId: true,
-                },
-            });
+    //     // 4. Se o convite for válido, cria o usuário
+    //     let user = await this.prisma.users.create({
+    //         data: {
+    //             // ... (dados do usuário)
+    //             enterpriseId: convite.enterpriseId, // Usa o enterpriseId do convite
+    //             type_user: convite.type_user,       // Usa o type_user do convite
+    //         },
+    //         // ... (select)
+    //     });
 
-            //deleta o convite depois de usar
-            await this.prisma.convite.delete({ where: { id: convite.id } });
-        } else {
-            throw new NotFoundException("email de usuario sem vinculo com empresa, por favor fale com seu gestor.")
-        }
+    //     // 5. Deleta o convite
+    //     await this.prisma.convite.delete({ where: { id: convite.id } });
 
-        return user;
-    }
+    //     return user;
+    // }
 }

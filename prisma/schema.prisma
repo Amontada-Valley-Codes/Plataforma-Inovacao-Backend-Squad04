@@ -8,10 +8,10 @@ datasource db {
 }
 
 enum typeUser {
-  COMUM
-  ADMINISTRADOR
-  AVALIADOR
-  GESTOR
+  COMMON
+  ADMINISTRATOR
+  EVALUATOR
+  MANAGER
 }
 
 model Users {
@@ -22,11 +22,11 @@ model Users {
   password     String?
   googleId     String?     @unique
   lastAccessAt String?
-  type_user    typeUser    @default(COMUM)
+  type_user    typeUser    @default(COMMON)
   createdAt    DateTime    @default(now())
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
-  ideia      Ideia[]
+  ideia        Ideia[]
   IdeaLike     IdeaLike[]
 }
 
@@ -100,7 +100,7 @@ model Challenge {
   status               ChallengeStatus     @default(GENERATION)
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt
-  Ideia              Ideia[]
+  Ideia                Ideia[]
   strategic_alignment  String? //alinhamento estrategico
   innovative_potential String? //potencial inovador
   business_relevance   String? //relevancia para o negocio
@@ -134,7 +134,8 @@ model Convite {
   enterprise   Enterprise @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String
   createdAt    DateTime   @default(now())
-  type_user    typeUser   @default(COMUM)
+  type_user    typeUser   @default(COMMON)
+  token        String     @unique
 }
 
 model Startup {

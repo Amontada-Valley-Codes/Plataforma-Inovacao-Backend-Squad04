@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "public"."typeUser" AS ENUM ('COMUM', 'ADMINISTRADOR', 'AVALIADOR', 'GESTOR');
+CREATE TYPE "public"."typeUser" AS ENUM ('COMMON', 'ADMINISTRATOR', 'EVALUATOR', 'MANAGER');
 
 -- CreateEnum
 CREATE TYPE "public"."CompanySector" AS ENUM ('ADMINISTRATIVE', 'FINANCIAL', 'ACCOUNTING', 'LEGAL', 'HUMAN_RESOURCES', 'MARKETING', 'SALES', 'COMMERCIAL', 'SUPPLY', 'LOGISTICS', 'PRODUCTION', 'TECHNOLOGY', 'ENGINEERING', 'CUSTOMER_SERVICE', 'QUALITY', 'RESEARCH_DEVELOPMENT', 'HEALTH_SAFETY', 'OTHER');
@@ -28,7 +28,7 @@ CREATE TABLE "public"."Users" (
     "password" TEXT,
     "googleId" TEXT,
     "lastAccessAt" TEXT,
-    "type_user" "public"."typeUser" NOT NULL DEFAULT 'COMUM',
+    "type_user" "public"."typeUser" NOT NULL DEFAULT 'COMMON',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "enterpriseId" TEXT,
 
@@ -68,14 +68,24 @@ CREATE TABLE "public"."Challenge" (
 );
 
 -- CreateTable
-CREATE TABLE "public"."Comment" (
+CREATE TABLE "public"."Ideia" (
     "id" TEXT NOT NULL,
-    "comment" TEXT NOT NULL,
+    "ideia" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "challengeId" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
 
-    CONSTRAINT "Comment_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "Ideia_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "public"."IdeaLike" (
+    "id" TEXT NOT NULL,
+    "usersId" TEXT NOT NULL,
+    "ideaId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "IdeaLike_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -84,7 +94,7 @@ CREATE TABLE "public"."Convite" (
     "email" TEXT NOT NULL,
     "enterpriseId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "type_user" "public"."typeUser" NOT NULL DEFAULT 'COMUM',
+    "type_user" "public"."typeUser" NOT NULL DEFAULT 'COMMON',
 
     CONSTRAINT "Convite_pkey" PRIMARY KEY ("id")
 );
@@ -116,19 +126,28 @@ CREATE UNIQUE INDEX "Users_googleId_key" ON "public"."Users"("googleId");
 CREATE UNIQUE INDEX "Enterprise_cnpj_key" ON "public"."Enterprise"("cnpj");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "IdeaLike_usersId_ideaId_key" ON "public"."IdeaLike"("usersId", "ideaId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Convite_email_key" ON "public"."Convite"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Startup_cnpj_key" ON "public"."Startup"("cnpj");
 
 -- AddForeignKey
-ALTER TABLE "public"."Users" ADD CONSTRAINT "Users_enterpriseId_fkey" FOREIGN KEY ("enterpriseId") REFERENCES "public"."Enterprise"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "public"."Users" ADD CONSTRAINT "Users_enterpriseId_fkey" FOREIGN KEY ("enterpriseId") REFERENCES "public"."Enterprise"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "public"."Comment" ADD CONSTRAINT "Comment_challengeId_fkey" FOREIGN KEY ("challengeId") REFERENCES "public"."Challenge"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "public"."Ideia" ADD CONSTRAINT "Ideia_challengeId_fkey" FOREIGN KEY ("challengeId") REFERENCES "public"."Challenge"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "public"."Comment" ADD CONSTRAINT "Comment_userId_fkey" FOREIGN KEY ("userId") REFERENCES "public"."Users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "public"."Ideia" ADD CONSTRAINT "Ideia_userId_fkey" FOREIGN KEY ("userId") REFERENCES "public"."Users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "public"."Convite" ADD CONSTRAINT "Convite_enterpriseId_fkey" FOREIGN KEY ("enterpriseId") REFERENCES "public"."Enterprise"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "public"."IdeaLike" ADD CONSTRAINT "IdeaLike_usersId_fkey" FOREIGN KEY ("usersId") REFERENCES "public"."Users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."IdeaLike" ADD CONSTRAINT "IdeaLike_ideaId_fkey" FOREIGN KEY ("ideaId") REFERENCES "public"."Ideia"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."Convite" ADD CONSTRAINT "Convite_enterpriseId_fkey" FOREIGN KEY ("enterpriseId") REFERENCES "public"."Enterprise"("id") ON DELETE CASCADE ON UPDATE CASCADE;

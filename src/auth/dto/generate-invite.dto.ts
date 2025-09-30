@@ -1,4 +1,4 @@
-import { IsEnum, IsString, IsNotEmpty, IsOptional, IsEmail, IsUUID } from 'class-validator';
+import { IsEnum, IsEmail } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { typeUser } from '@prisma/client';
 
@@ -7,11 +7,7 @@ export class GenerateInviteDto {
   @IsEmail()
   email: string;
 
-  @ApiProperty({ example: 'uuid-da-empresa' })
-  @IsUUID()
-  empresaId: string;
-
-  @ApiProperty({ enum: typeUser, example: typeUser.GESTOR })
+  @ApiProperty({ enum: typeUser, example: typeUser.MANAGER })
   @IsEnum(typeUser)
   type_user: typeUser;
 }

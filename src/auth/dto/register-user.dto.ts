@@ -37,4 +37,8 @@ export class RegisterUserDto {
     @IsString()
     @MinLength(6, { message: 'A senha deve ter ao menos 6 caracteres.' })
     password: string;
+
+    @ApiProperty({ example: 'egwew3regtergsdss', description: 'token do usuario' })
+    @IsString()
+    token: string
 }

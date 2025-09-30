@@ -5,7 +5,8 @@ import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { JwtStrategy } from "./jwt.strategy";
-import { MailerService } from "./MailerService";
+import { MailerService } from "src/mail/MailerService.service";
+// import { MailerService } from "../mail/MailerService";
 
 @Module({
     imports: [JwtModule.register({
@@ -13,7 +14,7 @@ import { MailerService } from "./MailerService";
         signOptions: { expiresIn: '1h' }
     }),],
     controllers: [AuthController],
-    providers: [AuthService, PrismaService, JwtStrategy, MailerService],
+    providers: [AuthService, PrismaService, JwtStrategy,MailerService],
     exports: []
 })
 
