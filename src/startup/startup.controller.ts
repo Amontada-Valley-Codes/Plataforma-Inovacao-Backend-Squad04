@@ -1,83 +1,255 @@
-import { Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
+import { 
+  Controller, Get, Post, Put, Delete,
+  Body, Param, Query, NotFoundException 
+} from '@nestjs/common';
 import { ServiceStartup } from './startup.service';
-import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { 
+  ApiOperation, ApiParam, ApiQuery, 
+  ApiResponse, ApiTags, ApiBody 
+} from '@nestjs/swagger';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
+import { CreateStartupDto } from './dto/create-startup.dto';
+import { UpdateStartupDto } from './dto/update-startup.dto';
 
+@ApiTags('startups')
 @Controller('startup')
-export class startupController {
-    constructor(private readonly service: ServiceStartup) { }
-    @Get()
-    async findAll() {
-        return await this.service.findAll()
-    }
-    //     @Get('filter')
-    // async findull(
-    //   @Query('segment') segment?: string,
-    //   @Query('problem') problem?: string,
-    //   @Query('technology') technology?: string,
-    // ) {
-    //   return this.service.findoll({ segment, problem, technology });
-    // }
+export class StartupController {
+  constructor(private readonly service: ServiceStartup) {}
 
-    // startup.controller.ts
-    // @Get('search')
-    // async search(
-    //     @Query('segment') segment?: string,
-    //     @Query('problem') problem?: string,
-    //     @Query('technology') technology?: string,
-    // ) {
-    //     return this.service.findoll({ segment, problem, technology, });
-    // }
+  // =====================
+  // CRUD
+  // =====================
 
-    // Filtrar por segmento
-    @Get('filter/segment/:segment')
-    @ApiOperation({ summary: 'Filtrar startups por segmento' })
-    @ApiParam({ name: 'segment', enum: segment })
-    async getBySegment(@Param('segment') segmentParam: segment) {
-        return this.service.segmentFilter(segmentParam);
-    }
+  @Post()
+@ApiOperation({
+  summary: 'Criar nova startup',
+  description: 'Cria uma nova startup no sistema a partir dos dados fornecidos.',
+})
+@ApiBody({
+  description: 'Objeto com os dados necessários para cadastrar uma startup.',
+  required: true,
+  type: CreateStartupDto,
+  examples: {
+    exemplo1: {
+      summary: 'Startup de saúde',
+      value: {
+        name: 'HealthTrack',
+        description: 'Plataforma de monitoramento de saúde por IA',
+        segment: 'HEALTH',
+        technologies: ['AI', 'IOT'],
+        problemsSolved: ['HEALTHCARE'],
+      },
+    },
+    exemplo2: {
+      summary: 'Startup de educação',
+      value: {
+        name: 'EduTech',
+        description: 'Plataforma de cursos com realidade aumentada',
+        segment: 'EDUCATION',
+        technologies: ['VR', 'CLOUD'],
+        problemsSolved: ['EDUCATION'],
+      },
+    },
+  },
+})
+@ApiResponse({
+  status: 201,
+  description: 'Startup criada com sucesso.',
+  schema: {
+    example: {
+      id: '1',
+      name: 'HealthTrack',
+      description: 'Plataforma de monitoramento de saúde por IA',
+      segment: 'HEALTH',
+      technologies: ['AI', 'IOT'],
+      problemsSolved: ['HEALTHCARE'],
+      createdAt: '2025-09-30T14:35:00.000Z',
+      updatedAt: '2025-09-30T14:35:00.000Z',
+    },
+  },
+})
+@ApiResponse({
+  status: 400,
+  description: 'Dados inválidos. O payload enviado não segue o formato esperado.',
+})
+create(@Body() dto: CreateStartupDto) {
+  return this.service.create(dto);
+}
 
-    // Filtrar por tecnologias (query: tech=AI&tech=CLOUD)
-    @Get('filter/technology')
-    @ApiOperation({ summary: 'Filtrar startups por tecnologias usadas' })
-    @ApiQuery({
-        name: 'tech',
-        required: true,
-        description: 'Array de tecnologias',
-        enum: TechnologyUsed, // 🔑 gera drop-down com valores do enum Prisma
-        isArray: true,
-        example: ['AI', 'IOT'], // ⚠ use IOT, não IoT
-    })
-    async getByTechnology(@Query('tech') tech: string | string[]) {
-        const techArray = Array.isArray(tech) ? tech : [tech];
 
-        // Validar e converter para enum
-        const techEnum: TechnologyUsed[] = techArray
-            .map(t => t.toUpperCase() as TechnologyUsed)
-            .filter(t => Object.values(TechnologyUsed).includes(t));
+  @Get()
+  @ApiOperation({ summary: 'Listar todas as startups' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de startups retornada com sucesso.',
+    schema: {
+      example: [
+        {
+          id: '1',
+          name: 'HealthTrack',
+          segment: 'HEALTH',
+          technologies: ['AI', 'IOT'],
+          problemsSolved: ['HEALTHCARE'],
+        },
+        {
+          id: '2',
+          name: 'EduTech',
+          segment: 'EDUCATION',
+          technologies: ['VR', 'CLOUD'],
+          problemsSolved: ['EDUCATION'],
+        },
+      ],
+    },
+  })
+  async findAll() {
+    return await this.service.findAll();
+  }
 
-        if (techEnum.length === 0)
-            throw new NotFoundException('Nenhuma tecnologia válida fornecida');
+  @Get(':id')
+  @ApiOperation({ summary: 'Buscar startup por ID' })
+  @ApiParam({ name: 'id', description: 'ID da startup' })
+  @ApiResponse({
+    status: 200,
+    description: 'Startup encontrada.',
+    schema: {
+      example: {
+        id: '1',
+        name: 'HealthTrack',
+        description: 'Plataforma de monitoramento de saúde por IA',
+        segment: 'HEALTH',
+        technologies: ['AI', 'IOT'],
+        problemsSolved: ['HEALTHCARE'],
+      },
+    },
+  })
+  @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
+  findOne(@Param('id') id: string) {
+    return this.service.findOne(id);
+  }
 
-        return this.service.technologyFilter(techEnum);
-    }
+  @Put(':id')
+  @ApiOperation({ summary: 'Atualizar startup por ID' })
+  @ApiParam({ name: 'id', description: 'ID da startup' })
+  @ApiBody({
+    description: 'Dados para atualização da startup',
+    type: UpdateStartupDto,
+    examples: {
+      exemploAtualizacao: {
+        summary: 'Atualizar descrição e tecnologias',
+        value: {
+          description: 'Nova descrição atualizada da startup',
+          technologies: ['AI', 'BLOCKCHAIN'],
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Startup atualizada com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
+  update(@Param('id') id: string, @Body() dto: UpdateStartupDto) {
+    return this.service.update(id, dto);
+  }
 
-    @Get('filter/problem')
-    @ApiOperation({
-        summary: 'Filtrar startups por problema resolvido',
-        description:
-            'Retorna todas as startups que resolvem o problema informado.',
-    })
-    @ApiQuery({
-        name: 'problem',
-        enum: ProblemSolved, // dropdown
-        required: true,
-        description:
-            'Selecione um problema para filtrar as startups. Será retornado quem resolver este problema.',
-        example: 'HEALTHCARE',
-    })
-    async getByProblem(@Query('problem') problem: ProblemSolved) {
-        return this.service.problemFilter([problem]); // coloca em array para manter a lógica
-    }
+  @Delete(':id')
+  @ApiOperation({ summary: 'Remover startup por ID' })
+  @ApiParam({ name: 'id', description: 'ID da startup' })
+  @ApiResponse({ status: 200, description: 'Startup removida com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
+  remove(@Param('id') id: string) {
+    return this.service.remove(id);
+  }
 
+  // =====================
+  // FILTROS
+  // =====================
+
+  @Get('filter/segment/:segment')
+  @ApiOperation({ summary: 'Filtrar startups por segmento' })
+  @ApiParam({ name: 'segment', enum: segment })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de startups no segmento informado.',
+    schema: {
+      example: [
+        {
+          id: '1',
+          name: 'AgroTech',
+          segment: 'AGRICULTURE',
+          technologies: ['IOT'],
+          problemsSolved: ['FOOD_SECURITY'],
+        },
+      ],
+    },
+  })
+  async getBySegment(@Param('segment') segmentParam: segment) {
+    return this.service.segmentFilter(segmentParam);
+  }
+
+  @Get('filter/technology')
+  @ApiOperation({ summary: 'Filtrar startups por tecnologias usadas' })
+  @ApiQuery({
+    name: 'tech',
+    required: true,
+    description: 'Array de tecnologias (ex.: AI, IOT, CLOUD)',
+    enum: TechnologyUsed,
+    isArray: true,
+    example: ['AI', 'IOT'],
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de startups que utilizam as tecnologias informadas.',
+    schema: {
+      example: [
+        {
+          id: '1',
+          name: 'HealthTrack',
+          segment: 'HEALTH',
+          technologies: ['AI', 'IOT'],
+          problemsSolved: ['HEALTHCARE'],
+        },
+      ],
+    },
+  })
+  async getByTechnology(@Query('tech') tech: string | string[]) {
+    const techArray = Array.isArray(tech) ? tech : [tech];
+
+    const techEnum: TechnologyUsed[] = techArray
+      .map(t => t.toUpperCase() as TechnologyUsed)
+      .filter(t => Object.values(TechnologyUsed).includes(t));
+
+    if (techEnum.length === 0)
+      throw new NotFoundException('Nenhuma tecnologia válida fornecida');
+
+    return this.service.technologyFilter(techEnum);
+  }
+
+  @Get('filter/problem')
+  @ApiOperation({
+    summary: 'Filtrar startups por problema resolvido',
+    description: 'Retorna todas as startups que resolvem o problema informado.',
+  })
+  @ApiQuery({
+    name: 'problem',
+    enum: ProblemSolved,
+    required: true,
+    description: 'Selecione um problema para filtrar as startups.',
+    example: 'HEALTHCARE',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de startups que resolvem o problema informado.',
+    schema: {
+      example: [
+        {
+          id: '1',
+          name: 'HealthTrack',
+          segment: 'HEALTH',
+          technologies: ['AI', 'IOT'],
+          problemsSolved: ['HEALTHCARE'],
+        },
+      ],
+    },
+  })
+  async getByProblem(@Query('problem') problem: ProblemSolved) {
+    return this.service.problemFilter([problem]);
+  }
 }

@@ -1,54 +1,66 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import * as fs from 'fs';
 import path from "path";
 import { PrismaService } from "src/prisma/prisma.service";
+import { CreateStartupDto } from './dto/create-startup.dto';
+import { UpdateStartupDto } from './dto/update-startup.dto';
 
 @Injectable()
 export class ServiceStartup {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async seedStartups() {
-    const filePath = path.join(process.cwd(), 'src', 'startup', 'startups_20.json'); //rota do documento
+    const filePath = path.join(process.cwd(), 'src', 'startup', 'startups_20.json');
     const data = fs.readFileSync(filePath, 'utf-8');
     const startups = JSON.parse(data);
 
     // for (const startup of startups) {
-    //   // Upsert evita duplicados (usa CNPJ como chave única)
     //   await this.prisma.startup.upsert({
     //     where: { cnpj: startup.cnpj },
     //     update: { ...startup },
-    //     create: {
-    //       ...startup
-    //     },
+    //     create: { ...startup },
     //   });
     // }
 
-    // this.logger.log(${startups.length} startups criadas com sucesso! ✅);
+    // console.log(`${startups.length} startups criadas com sucesso! ✅`);
   }
+
   async onModuleInit() {
     await this.seedStartups();
   }
 
-  // async findoll(filters: {
-  //   segment?: string;
-  //   problem?: string;
-  //   technology?: string;
-  // }) {
-  //   return this.prisma.startup.findMany({
-  //     where: {
-  //       industry_segment: filters.segment ? filters.segment as any : undefined,
-  //       problems_solved: filters.problem ? { has: filters.problem } : undefined,
-  //       technologies_used: filters.technology ? { has: filters.technology } : undefined,
-  //     },
-  //   });
-  // }
+  // ======================
+  // CRUD STARTUPS
+  // ======================
 
-
+  async create(data: CreateStartupDto) {
+    return this.prisma.startup.create({ data });
+  }
 
   async findAll() {
-    return await this.prisma.startup.findMany()
+    return this.prisma.startup.findMany();
   }
+
+  async findOne(id: string) {
+    const startup = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startup) throw new NotFoundException(`Startup ${id} não encontrada`);
+    return startup;
+  }
+
+  async update(id: string, data: UpdateStartupDto) {
+    await this.findOne(id); // valida se existe
+    return this.prisma.startup.update({ where: { id }, data });
+  }
+
+  async remove(id: string) {
+    await this.findOne(id); // valida se existe
+    return this.prisma.startup.delete({ where: { id } });
+  }
+
+  // ======================
+  // FILTROS PERSONALIZADOS
+  // ======================
 
   // Filtrar por segmento (enum único)
   async segmentFilter(segment: segment) {
@@ -70,7 +82,4 @@ export class ServiceStartup {
       where: { problems_solved: { hasSome: problems } },
     });
   }
-
 }
-
-
