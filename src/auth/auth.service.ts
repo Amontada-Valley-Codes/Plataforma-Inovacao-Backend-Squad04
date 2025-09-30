@@ -44,38 +44,50 @@ export class AuthService {
       
         return this.jwt.sign(payload); // usa config do módulo
     }
-    // ...
+
     // AJUSTE NO MÉTODO REGISTER
-    // async register(dto: RegisterUserDto) {
-    //     // 1. ... (Seu código de verificação de usuário existente)
 
-    //     // 2. ... (Seu código de hash de senha)
+           async register(dto: RegisterUserDto) {
+        let payload;
+        try {
+            payload = this.jwt.verify(dto.token, { secret: process.env.JWT_SECRET }) as any;
+        } catch {
+            throw new UnauthorizedException('Token inválido ou expirado');
+        }
 
-    //     // 3. Procura convite e valida o token. O RegisterUserDto precisa ter o campo 'token'.
-    //     const convite = await this.prisma.convite.findUnique({
-    //         where: {
-    //             email: dto.email,
-    //             token: dto.token, // Valida apenas se o email E o token corresponderem
-    //         },
-    //     });
+        // Checar email
+        if (dto.email !== payload.email) {
+            throw new UnauthorizedException('Email não confere com o convite');
+        }
 
-    //     if (!convite) {
-    //         throw new NotFoundException("Token de convite inválido ou expirado. Por favor, utilize o link de cadastro fornecido.");
-    //     }
+        const userExists = await this.prisma.users.findUnique({ where: { email: dto.email } });
+        if (userExists) throw new ConflictException('Email já cadastrado');
 
-    //     // 4. Se o convite for válido, cria o usuário
-    //     let user = await this.prisma.users.create({
-    //         data: {
-    //             // ... (dados do usuário)
-    //             enterpriseId: convite.enterpriseId, // Usa o enterpriseId do convite
-    //             type_user: convite.type_user,       // Usa o type_user do convite
-    //         },
-    //         // ... (select)
-    //     });
+        const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-    //     // 5. Deleta o convite
-    //     await this.prisma.convite.delete({ where: { id: convite.id } });
+        const user = await this.prisma.users.create({
+            data: {
+                name: dto.name,
+                phone: dto.phone,
+                email: dto.email,
+                password: hashedPassword,
+                type_user: payload.type_user,
+                enterpriseId: payload.enterpriseId,
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                type_user: true,
+                enterpriseId: true,
+            },
+        });
 
-    //     return user;
-    // }
+        await this.prisma.convite.delete({
+            where: { email: dto.email },
+        });
+
+        return user;
+    }
+
 }
