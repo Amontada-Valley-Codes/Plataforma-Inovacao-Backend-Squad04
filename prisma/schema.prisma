@@ -34,9 +34,9 @@ model Enterprise {
   id        String        @id @default(uuid())
   name      String
   cnpj      String        @unique
-  setor     CompanySector
-  descricao String
-  endereco  String
+  sector     CompanySector
+  description String
+  address  String
   email     String
   Convite   Convite[]
   Users     Users[]
@@ -153,18 +153,18 @@ model Startup {
 }
 
 enum segment {
-  TECNOLOGIA
-  FINANCAS
-  SAUDE
-  ADMINISTRATIVO
-  TURISMO
-  SEGURANCA
-  EDUCACAO
+  TECHNOLOGY
+  FINANCE
+  HEALTH
+  ADMINISTRATIVE
+  TOURISM
+  SECURITY
+  EDUCATION
 }
 
 enum maturity {
-  IDEACAO
-  OPERACAO
-  TRACAO
-  ESCALA
+  IDEATION
+  OPERATION
+  TRACTION
+  SCALE
 }

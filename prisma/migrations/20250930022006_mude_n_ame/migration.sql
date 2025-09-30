@@ -14,10 +14,10 @@ CREATE TYPE "public"."ChallengeStatus" AS ENUM ('GENERATION', 'PRE_SCREENING', '
 CREATE TYPE "public"."ChallengeArea" AS ENUM ('TECHNOLOGY', 'HEALTH', 'EDUCATION', 'ENVIRONMENT', 'BUSINESS', 'SOCIAL', 'ENGINEERING', 'AGRICULTURE', 'DESIGN', 'OTHER');
 
 -- CreateEnum
-CREATE TYPE "public"."segment" AS ENUM ('TECNOLOGIA', 'FINANCAS', 'SAUDE', 'ADMINISTRATIVO', 'TURISMO', 'SEGURANCA', 'EDUCACAO');
+CREATE TYPE "public"."segment" AS ENUM ('TECHNOLOGY', 'FINANCE', 'HEALTH', 'ADMINISTRATIVE', 'TOURISM', 'SECURITY', 'EDUCATION');
 
 -- CreateEnum
-CREATE TYPE "public"."maturity" AS ENUM ('IDEACAO', 'OPERACAO', 'TRACAO', 'ESCALA');
+CREATE TYPE "public"."maturity" AS ENUM ('IDEATION', 'OPERATION', 'TRACTION', 'SCALE');
 
 -- CreateTable
 CREATE TABLE "public"."Users" (
@@ -40,9 +40,9 @@ CREATE TABLE "public"."Enterprise" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "cnpj" TEXT NOT NULL,
-    "setor" "public"."CompanySector" NOT NULL,
-    "descricao" TEXT NOT NULL,
-    "endereco" TEXT NOT NULL,
+    "sector" "public"."CompanySector" NOT NULL,
+    "description" TEXT NOT NULL,
+    "address" TEXT NOT NULL,
     "email" TEXT NOT NULL,
 
     CONSTRAINT "Enterprise_pkey" PRIMARY KEY ("id")
@@ -95,6 +95,7 @@ CREATE TABLE "public"."Convite" (
     "enterpriseId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "type_user" "public"."typeUser" NOT NULL DEFAULT 'COMMON',
+    "token" TEXT NOT NULL,
 
     CONSTRAINT "Convite_pkey" PRIMARY KEY ("id")
 );
@@ -130,6 +131,9 @@ CREATE UNIQUE INDEX "IdeaLike_usersId_ideaId_key" ON "public"."IdeaLike"("usersI
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Convite_email_key" ON "public"."Convite"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Convite_token_key" ON "public"."Convite"("token");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Startup_cnpj_key" ON "public"."Startup"("cnpj");

@@ -26,7 +26,7 @@ export class CreateEnterpriseDto {
     description: "Setor da empresa",
   })
   @IsNotEmpty()
-  setor: CompanySector;
+  sector: CompanySector;
 
   @ApiProperty({
     example: "Empresa especializada em soluções digitais",
@@ -34,7 +34,7 @@ export class CreateEnterpriseDto {
   })
   @IsString()
   @IsNotEmpty()
-  descricao: string;
+  description: string;
 
   @ApiProperty({
     example: "Av. Paulista, 1000 - São Paulo/SP",
@@ -42,7 +42,7 @@ export class CreateEnterpriseDto {
   })
   @IsString()
   @IsNotEmpty()
-  endereco: string;
+  address: string;
 
   @ApiProperty({
     example: "empresaX@gmail.com",

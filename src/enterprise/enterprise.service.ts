@@ -23,9 +23,9 @@ export class EnterpriseService {
             data: {
                 name: data.name,
                 cnpj: data.cnpj,
-                setor: data.setor,
-                descricao: data.descricao,
-                endereco: data.endereco,
+                sector: data.sector,
+                description: data.description,
+                address: data.address,
                 email: data.email,
             },
         });
