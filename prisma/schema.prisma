@@ -138,13 +138,14 @@ model Convite {
   token        String     @unique
 }
 
+
 model Startup {
-  id                String   @id @default(uuid())
+  id                String           @id @default(uuid())
   name              String
-  cnpj              String   @unique
+  cnpj              String           @unique
   industry_segment  segment
-  problems_solved   String[]
-  technologies_used String[]
+  problems_solved   ProblemSolved[]
+  technologies_used TechnologyUsed[]
   maturity_stage    maturity
   location          String
   founders          String[]
@@ -167,4 +168,23 @@ enum maturity {
   OPERATION
   TRACTION
   SCALE
+}
+
+enum ProblemSolved {
+  EDUCATION
+  HEALTHCARE
+  FINANCE
+  ENVIRONMENT
+  TRANSPORT
+  OTHER
+}
+
+enum TechnologyUsed {
+  AI
+  BLOCKCHAIN
+  IOT
+  CLOUD
+  BIG_DATA
+  BIOTECH
+  OTHER
 }

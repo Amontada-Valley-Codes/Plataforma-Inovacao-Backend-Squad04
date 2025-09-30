@@ -6,7 +6,7 @@ import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { ChallengeStatus } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
 
-@Controller('challenges')
+@Controller('challenge')
 export class ChallengeController {
     constructor(private readonly challengeService: ChallengeService) { }
 
@@ -15,6 +15,12 @@ export class ChallengeController {
     @ApiOperation({ summary: 'Criar novo desafio' })
     async createChallenge(@Body() data: createChallengeDto) {
         return this.challengeService.createChallenge(data)
+    }
+
+    @ApiOperation({ summary: 'Listar todos os desafios somente publicos' })
+    @Get()
+    async chePublic() {
+        return this.challengeService.chellengePublic()
     }
 
     @ApiOperation({ summary: 'Listar todos os desafios' })
@@ -31,10 +37,10 @@ export class ChallengeController {
 
     @Put(':id')
     @ApiOperation({ summary: 'Atualizar um desafio' })
+    @ApiOperation({ summary: 'Atualizar um desafio' })
     async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto) {
         return this.challengeService.updateChallege(id, data)
     }
-
 
     @Get('search/:status')
     @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })

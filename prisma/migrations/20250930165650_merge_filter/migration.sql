@@ -19,6 +19,12 @@ CREATE TYPE "public"."segment" AS ENUM ('TECHNOLOGY', 'FINANCE', 'HEALTH', 'ADMI
 -- CreateEnum
 CREATE TYPE "public"."maturity" AS ENUM ('IDEATION', 'OPERATION', 'TRACTION', 'SCALE');
 
+-- CreateEnum
+CREATE TYPE "public"."ProblemSolved" AS ENUM ('EDUCATION', 'HEALTHCARE', 'FINANCE', 'ENVIRONMENT', 'TRANSPORT', 'OTHER');
+
+-- CreateEnum
+CREATE TYPE "public"."TechnologyUsed" AS ENUM ('AI', 'BLOCKCHAIN', 'IOT', 'CLOUD', 'BIG_DATA', 'BIOTECH', 'OTHER');
+
 -- CreateTable
 CREATE TABLE "public"."Users" (
     "id" TEXT NOT NULL,
@@ -106,8 +112,8 @@ CREATE TABLE "public"."Startup" (
     "name" TEXT NOT NULL,
     "cnpj" TEXT NOT NULL,
     "industry_segment" "public"."segment" NOT NULL,
-    "problems_solved" TEXT[],
-    "technologies_used" TEXT[],
+    "problems_solved" "public"."ProblemSolved"[],
+    "technologies_used" "public"."TechnologyUsed"[],
     "maturity_stage" "public"."maturity" NOT NULL,
     "location" TEXT NOT NULL,
     "founders" TEXT[],
