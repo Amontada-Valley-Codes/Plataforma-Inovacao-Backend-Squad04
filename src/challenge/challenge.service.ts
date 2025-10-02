@@ -9,7 +9,7 @@ import { ChallengeStatus } from '@prisma/client';
 export class ChallengeService {
     constructor(private readonly prisma: PrismaService) { }
 
-    //cria um novo desafio
+    //*cria um novo desafio
     async createChallenge(data: createChallengeDto) {
         return this.prisma.challenge.create({
             data:
@@ -17,11 +17,12 @@ export class ChallengeService {
         })
     }
 
-    
+    //*retorna só os desafios com visibilidade PUBLIC
     async chellengePublic() {
-        return await this.prisma.challenge.findMany({ where:{ visibility: 'PUBLIC'},
+        return await this.prisma.challenge.findMany({
+            where: { visibility: 'PUBLIC' },
             select: {
-                id:true,
+                id: true,
                 name: true,
                 endDate: true,
                 status: true
@@ -29,7 +30,7 @@ export class ChallengeService {
         })
     }
 
-    //retorna todos os desafios
+    //*retorna todos os desafios
     async findAll() {
         return await this.prisma.challenge.findMany({
             select: {
@@ -42,13 +43,14 @@ export class ChallengeService {
     }
 
 
-
+    //*Retorna um desafio pelo ID
     async findChallenge(id: string) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
         if (exist === null) throw new NotFoundException('detalhes de desafio não foram encontrados!')
         return exist
     }
 
+    //*atualiza um desafio
     async updateChallege(id: string, data: UpdateChallengeDto) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
         if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
@@ -60,12 +62,12 @@ export class ChallengeService {
         })
     }
 
-    //retorna por status do kaban/funil
+    //*retorna por status do kaban/funil
     async returnChallengeStatus(status: ChallengeStatus) {
         return await this.prisma.challenge.findMany({ where: { status } })
     }
 
-    //atualizar o status (quando o user arrastar o card)
+    //*atualizar o status (quando o user arrastar o card)
     async putStatus(id: string, updateStatusDto: UpdateStatusDto) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
         if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')

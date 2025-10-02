@@ -36,60 +36,8 @@ export class AuthController {
     @CurrentUser() user: any
   ): Promise<{ link: string }> {
     const { type_user, email } = body;
-
-    let finalEnterpriseId: string | null = null;
-
-    console.log(user);
-    // Regras por tipo de usuário
-    if (user.type_user === typeUser.MANAGER) {
-      if (!user.enterpriseId) {
-        throw new ForbiddenException('Gestor não vinculado a uma empresa.');
-      }
-      finalEnterpriseId = user.enterpriseId;
-
-      if (type_user !== typeUser.EVALUATOR && type_user !== typeUser.COMMON && type_user !== typeUser.MANAGER) {
-        throw new ForbiddenException(
-          'Gestores só podem convidar avaliadores ou usuários comuns.'
-        );
-      }
-    }
-
-    // Garante que finalEnterpriseId está definido
-    if (!finalEnterpriseId) {
-      throw new ForbiddenException('Usuário não tem permissão para gerar convite.');
-    }
-
-    // Busca empresa no banco
-    const enterprise = await this.prisma.enterprise.findUnique({
-      where: { id: finalEnterpriseId },
-    });
-    if (!enterprise) {
-      throw new ForbiddenException('Empresa não encontrada.');
-    }
-
-    const emails = await this.prisma.users.findUnique({ where: { email } })
-    if (emails) throw new ConflictException('usuario já cadastrado')
-    // Gera token de convite
-    const token = this.authService.generateInviteToken({
-      email,                  // email do convidado
-      type_user,              // tipo do usuário
-      enterpriseId: finalEnterpriseId, // empresa final
-    });
-
-    await this.prisma.convite.create({
-      data: {
-        email,
-        enterpriseId: finalEnterpriseId,
-        type_user,
-        token
-      },
-    });
-    //Envia e-mail
-    await this.mail.sendRegistrationLink(email, enterprise.name, token);
-
-    // Retorna link para referência
-    const inviteLink = `${process.env.APP_URL}/register?token=${token}`;
-    return { link: inviteLink };
+    const link = await this.authService.createInvite(email, type_user, user);
+    return { link };
   }
 
   @Post('register')

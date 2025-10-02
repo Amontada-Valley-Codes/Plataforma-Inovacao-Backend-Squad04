@@ -8,9 +8,36 @@ import { PrismaService } from "src/prisma/prisma.service";
 export class ServiceStartup {
   constructor(private prisma: PrismaService) { }
   private readonly logger = new Logger(ServiceStartup.name)
-  async seedStartups() {
 
-    const filePath = path.join(process.cwd(), 'src', 'startup','seed', 'startups_20.json'); //rota do documento
+  //*retorna todas as startups
+  async findAll() {
+    return await this.prisma.startup.findMany()
+  }
+
+  //*Filtrar por segmento (enum único)
+  async segmentFilter(segment: segment) {
+    return this.prisma.startup.findMany({
+      where: { industry_segment: segment },
+    });
+  }
+
+  //*Filtrar por tecnologias (ao menos uma)
+  async technologyFilter(tech: TechnologyUsed[]) {
+    return this.prisma.startup.findMany({
+      where: { technologies_used: { hasSome: tech } },
+    });
+  }
+
+  //*Filtrar por problemas resolvidos (ao menos um)
+  async problemFilter(problems: ProblemSolved[]) {
+    return this.prisma.startup.findMany({
+      where: { problems_solved: { hasSome: problems } },
+    });
+  }
+
+  //*seed de startups
+  async seedStartups() {
+    const filePath = path.join(process.cwd(), 'src', 'startup', 'seed', 'startups_20.json'); //rota do documento
     const data = fs.readFileSync(filePath, 'utf-8');
     const startups = JSON.parse(data);
 
@@ -29,31 +56,6 @@ export class ServiceStartup {
   }
   async onModuleInit() {
     await this.seedStartups();
-  }
-
-  async findAll() {
-    return await this.prisma.startup.findMany()
-  }
-
-  // Filtrar por segmento (enum único)
-  async segmentFilter(segment: segment) {
-    return this.prisma.startup.findMany({
-      where: { industry_segment: segment },
-    });
-  }
-
-  // Filtrar por tecnologias (ao menos uma)
-  async technologyFilter(tech: TechnologyUsed[]) {
-    return this.prisma.startup.findMany({
-      where: { technologies_used: { hasSome: tech } },
-    });
-  }
-
-  // Filtrar por problemas resolvidos (ao menos um)
-  async problemFilter(problems: ProblemSolved[]) {
-    return this.prisma.startup.findMany({
-      where: { problems_solved: { hasSome: problems } },
-    });
   }
 
 }

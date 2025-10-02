@@ -4,11 +4,10 @@ import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
 import { Enterprise } from '@prisma/client';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { AuthService } from 'src/auth/auth.service';
-import { MailerService } from 'src/mail/MailerService.service';
 
 @Injectable()
 export class EnterpriseService {
-    constructor(private readonly prisma: PrismaService, private authService: AuthService, private email: MailerService) { }
+    constructor(private readonly prisma: PrismaService, private authService: AuthService) { }
 
     async createEnterprise(data: CreateEnterpriseDto) {
         // Verifica se já existe empresa com o mesmo CNPJ
@@ -19,7 +18,7 @@ export class EnterpriseService {
         if (existing) throw new ConflictException('Empresa já cadastrada!');
 
         // Cria a empresa
-        const enterprise = await this.prisma.enterprise.create({
+        const enterprises = await this.prisma.enterprise.create({
             data: {
                 name: data.name,
                 cnpj: data.cnpj,
@@ -30,36 +29,16 @@ export class EnterpriseService {
             },
         });
 
-        //Gera convite para o gestor
-        const token = this.authService.generateInviteToken({
-            email: data.gestorEmail,
-            enterpriseId: enterprise.id,
-            type_user: 'MANAGER', // sempre manager para o gestor
-        });
+        //! envia convite/email para email do gestor
+        await this.authService.InviteGestor(enterprises.id,data.gestorEmail,enterprises.name)
 
-        //Salva convite no banco
-        await this.prisma.convite.create({
-            data: {
-                email: data.gestorEmail,
-                enterpriseId: enterprise.id,
-                type_user: 'MANAGER',
-                token,
-            },
-        });
-
-        //  Envia e-mail com link de cadastro
-        await this.email.sendRegistrationLink(
-            data.gestorEmail,
-            enterprise.name,
-            token
-        );
-
-        return enterprise;
-        // return enterprise
+        return enterprises;
     }
 
+    //*retorna todas as empresas
     async findMany() { return await this.prisma.enterprise.findMany() }
 
+    //*retorna uma empresa pelo ID
     async findOne(id: string): Promise<Enterprise | null> {
         const foundUser = await this.prisma.enterprise.findUnique(
             { where: { id } }
@@ -71,6 +50,7 @@ export class EnterpriseService {
         return foundUser
     }
 
+    //*atualiza em empresa
     async update(id: string, data: UpdateEnterpriseDto): Promise<Enterprise | null> {
         const foundId = await this.prisma.enterprise.findUnique({ where: { id } })
 
@@ -81,8 +61,8 @@ export class EnterpriseService {
 
     }
 
+    //*remove uma empresa
     async remove(id: string): Promise<Enterprise | null> {
-
         try {
             return await this.prisma.enterprise.delete({ where: { id } })
         } catch {

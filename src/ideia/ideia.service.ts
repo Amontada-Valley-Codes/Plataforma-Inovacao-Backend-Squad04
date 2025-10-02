@@ -4,7 +4,8 @@ import { PrismaService } from 'src/prisma/prisma.service';
 @Injectable()
 export class IdeiaService {
     constructor(private readonly prisma: PrismaService) { }
-    //rota para criar comentario e incluir da tabela user o nome do usuario
+
+    //*rota para criar comentario e incluir da tabela user o nome do usuario
     async comments(idUser: string, ideia: string, challengeIds: string) {
         return await this.prisma.ideia.create({
             data: {
@@ -18,6 +19,7 @@ export class IdeiaService {
         })
     }
 
+    //*curtir/discurtir ideia
     async toggleLike(userId: string, ideiaId: string) {
         const existing = await this.prisma.ideaLike.findUnique({
             where: { usersId_ideaId: { usersId: userId, ideaId: ideiaId } },
@@ -37,43 +39,44 @@ export class IdeiaService {
         return { curtida: true, message: 'curtida adicionada' };
     }
 
-        async returnChallengeWithIdeasAndSortedLikes(challengeId: string) {
-            // Busca o desafio com as ideias e o contador de likes de cada ideia
-            const challenge = await this.prisma.challenge.findUnique({
-                where: { id: challengeId },
-                include: {
-                    Ideia: {
-                        include: {
-                            users: { select: { name: true } }, // usuário que criou a ideia
-                            _count: { select: { IdeaLike: true } }, // conta quantos likes cada ideia tem
-                        },
+    //*retorna o desafio e suas informações referente a etapa de (ideação)
+    async returnChallengeWithIdeasAndSortedLikes(challengeId: string) {
+        // Busca o desafio com as ideias e o contador de likes de cada ideia
+        const challenge = await this.prisma.challenge.findUnique({
+            where: { id: challengeId },
+            include: {
+                Ideia: {
+                    include: {
+                        users: { select: { name: true } }, // usuário que criou a ideia
+                        _count: { select: { IdeaLike: true } }, // conta quantos likes cada ideia tem
                     },
                 },
-            });
-    
-            if (!challenge) throw new NotFoundException('Desafio não encontrado');
-    
-            // mapeia para um formato mais enxuto e ordena pelo número de likes
-            const ideasSorted = challenge.Ideia
-                .map((i) => ({
-                    id: i.id,
-                    ideia: i.ideia,
-                    userName: i.users.name,
-                    likesCount: i._count.IdeaLike,
-                }))
-                .sort((a, b) => b.likesCount - a.likesCount); // do maior para o menor
-    
-            return {
-                id: challenge.id,
-                name: challenge.name,
-                startDate: challenge.startDate,
-                endDate: challenge.endDate,
-                area: challenge.area,
-                description: challenge.description,
-                visibility: challenge.visibility,
-                status: challenge.status,
-                ideas: ideasSorted,
-            };
-        }
+            },
+        });
+
+        if (!challenge) throw new NotFoundException('Desafio não encontrado');
+
+        // mapeia para um formato mais enxuto e ordena pelo número de likes
+        const ideasSorted = challenge.Ideia
+            .map((i) => ({
+                id: i.id,
+                ideia: i.ideia,
+                userName: i.users.name,
+                likesCount: i._count.IdeaLike,
+            }))
+            .sort((a, b) => b.likesCount - a.likesCount); // do maior para o menor
+
+        return {
+            id: challenge.id,
+            name: challenge.name,
+            startDate: challenge.startDate,
+            endDate: challenge.endDate,
+            area: challenge.area,
+            description: challenge.description,
+            visibility: challenge.visibility,
+            status: challenge.status,
+            ideas: ideasSorted,
+        };
+    }
 
 }
