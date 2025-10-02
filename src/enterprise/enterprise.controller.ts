@@ -7,7 +7,7 @@ import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 @Controller('enterprise')
 export class EnterpriseController {
     constructor(private readonly enterpriseService: EnterpriseService) { }
-    
+
     @Post()
     @ApiOperation({ summary: 'Cria uma nova empresa' })
     @ApiBody({ type: CreateEnterpriseDto })

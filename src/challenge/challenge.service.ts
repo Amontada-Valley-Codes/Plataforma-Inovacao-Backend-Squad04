@@ -2,14 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
-import { statusChallenge } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
+import { ChallengeStatus } from '@prisma/client';
 
 @Injectable()
 export class ChallengeService {
     constructor(private readonly prisma: PrismaService) { }
 
-    //cria um novo desafio
+    //*cria um novo desafio
     async createChallenge(data: createChallengeDto) {
         return this.prisma.challenge.create({
             data:
@@ -17,7 +17,20 @@ export class ChallengeService {
         })
     }
 
-    //retorna todos os desafios
+    //*retorna só os desafios com visibilidade PUBLIC
+    async chellengePublic() {
+        return await this.prisma.challenge.findMany({
+            where: { visibility: 'PUBLIC' },
+            select: {
+                id: true,
+                name: true,
+                endDate: true,
+                status: true
+            }
+        })
+    }
+
+    //*retorna todos os desafios
     async findAll() {
         return await this.prisma.challenge.findMany({
             select: {
@@ -30,42 +43,14 @@ export class ChallengeService {
     }
 
 
-    //rota para criar comentario e incluir da tabela user o nome do usuario
-    async comments(idUser: string, comments: string, challengeIds: string) {
-        return await this.prisma.comment.create({
-            data: {
-                comment: comments,
-                userId: idUser,
-                challengeId: challengeIds,
-            },
-            include: {
-                users: { select: { name: true } }
-            }
-        })
-    }
-
-    //retornar os desafio e os comentarios
-    async returnChallengeAndUser(challengeId: string) {
-        return await this.prisma.comment.findMany({
-            where: { challengeId },
-            include: {
-                users: { select: { name: true } }, // nome do usuário
-            }
-        })
-    }
-
+    //*Retorna um desafio pelo ID
     async findChallenge(id: string) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
         if (exist === null) throw new NotFoundException('detalhes de desafio não foram encontrados!')
         return exist
     }
 
-    async deleteChallenge(id: string) {
-        const exist = await this.prisma.challenge.findUnique({ where: { id } })
-        if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
-        return await this.prisma.challenge.delete({ where: { id } })
-    }
-
+    //*atualiza um desafio
     async updateChallege(id: string, data: UpdateChallengeDto) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
         if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
@@ -77,12 +62,12 @@ export class ChallengeService {
         })
     }
 
-    //retorna por status do kaban/funil
-    async returnChallengeStatus(status: statusChallenge) {
+    //*retorna por status do kaban/funil
+    async returnChallengeStatus(status: ChallengeStatus) {
         return await this.prisma.challenge.findMany({ where: { status } })
     }
 
-    //atualizar o status (quando o user arrastar o card)
+    //*atualizar o status (quando o user arrastar o card)
     async putStatus(id: string, updateStatusDto: UpdateStatusDto) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
         if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
@@ -93,4 +78,5 @@ export class ChallengeService {
             }
         })
     }
+
 }

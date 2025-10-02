@@ -17,7 +17,8 @@ export class MailerService {
     });
   }
 
-  async sendRegistrationLink(emailDestinatario: string, empresaName:string) {
+  async sendRegistrationLink(emailDestinatario: string, empresaName: string, token: string) {
+    const inviteLink = `${process.env.APP_URL}/register?token=${token}`;
 
     const mailOptions = {
       from: `${empresaName} <${process.env.EMAIL}>`,
@@ -27,13 +28,13 @@ export class MailerService {
         <center>
           <h2>Olá!</h2>
           <p>Você foi convidado(a) a se registrar na nossa plataforma.</p>
-          <a href="http://localhost:3002/api#/auth/AuthController_register"
+          <a href="${inviteLink}"
              style="display:inline-block;padding:10px 20px;
                     background:#007bff;color:#fff;
                     text-decoration:none;border-radius:5px">
              Registrar-se
           </a>
-          <p>Ou copie e cole este link no navegador: http://localhost:3002/api#/auth/AuthController_register</p>
+          <p>Ou copie e cole este link no navegador: ${inviteLink}</p>
         </center>
       `,
     };

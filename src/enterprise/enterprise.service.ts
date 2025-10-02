@@ -1,20 +1,44 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
-import { Enterprise, Prisma } from '@prisma/client';
+import { Enterprise } from '@prisma/client';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
+import { AuthService } from 'src/auth/auth.service';
 
 @Injectable()
 export class EnterpriseService {
-    constructor(private readonly prisma: PrismaService){}
-    async createEnterprise (data: CreateEnterpriseDto){
-        const cnpj = await this.prisma.enterprise.findUnique({where:{cnpj:data.cnpj}})
-        if(cnpj) throw new ConflictException("empresa ja cadastrada!")
-            return await this.prisma.enterprise.create({data})
+    constructor(private readonly prisma: PrismaService, private authService: AuthService) { }
+
+    async createEnterprise(data: CreateEnterpriseDto) {
+        // Verifica se já existe empresa com o mesmo CNPJ
+        const existing = await this.prisma.enterprise.findUnique({
+            where: { cnpj: data.cnpj },
+        });
+
+        if (existing) throw new ConflictException('Empresa já cadastrada!');
+
+        // Cria a empresa
+        const enterprises = await this.prisma.enterprise.create({
+            data: {
+                name: data.name,
+                cnpj: data.cnpj,
+                sector: data.sector,
+                description: data.description,
+                address: data.address,
+                email: data.email,
+            },
+        });
+
+        //! envia convite/email para email do gestor
+        await this.authService.InviteGestor(enterprises.id,data.gestorEmail,enterprises.name)
+
+        return enterprises;
     }
 
-    async findMany(){return await this.prisma.enterprise.findMany()}
+    //*retorna todas as empresas
+    async findMany() { return await this.prisma.enterprise.findMany() }
 
+    //*retorna uma empresa pelo ID
     async findOne(id: string): Promise<Enterprise | null> {
         const foundUser = await this.prisma.enterprise.findUnique(
             { where: { id } }
@@ -26,27 +50,28 @@ export class EnterpriseService {
         return foundUser
     }
 
-     async update(id: string, data: UpdateEnterpriseDto): Promise<Enterprise| null>{
-        const foundId = await this.prisma.enterprise.findUnique({where:{id}})
+    //*atualiza em empresa
+    async update(id: string, data: UpdateEnterpriseDto): Promise<Enterprise | null> {
+        const foundId = await this.prisma.enterprise.findUnique({ where: { id } })
 
-        if(!foundId){
+        if (!foundId) {
             throw new NotFoundException(`empresa com o ID ${id} não encontrado!`)
         }
-        return await this.prisma.enterprise.update({where: {id}, data})
-        
+        return await this.prisma.enterprise.update({ where: { id }, data })
+
     }
 
-    async remove (id: string): Promise<Enterprise| null> {
-        
-        try{
-            return await this.prisma.enterprise.delete({where:{id}})
+    //*remove uma empresa
+    async remove(id: string): Promise<Enterprise | null> {
+        try {
+            return await this.prisma.enterprise.delete({ where: { id } })
         } catch {
             throw new NotFoundException(
                 `empresa com o ID ${id} não encontrado!`)
         }
 
     }
-    
+
 
 }
 

@@ -1,39 +1,53 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, ConflictException, Controller, ForbiddenException, Post, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service";
-import { RegisterUserDto } from "./dto/register-user.dto";
 import { LoginDto } from "./dto/login.dto";
-import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { LoginResponseDto } from "./dto/login-response.dto";
 import { GenerateInviteDto } from "./dto/generate-invite.dto";
-
+import { JwtAuthGuard } from "./guards/jwt.guard";
+import { Roles } from "src/decorators/roles.decorator";
+import { typeUser } from "@prisma/client";
+import { CurrentUser } from "src/decorators/current-user.decorator";
+import { PrismaService } from "src/prisma/prisma.service";
+import { MailerService } from "src/mail/MailerService.service";
+import { RegisterUserDto } from "./dto/register-user.dto";
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-    constructor(private authService: AuthService) { }
+  constructor(private authService: AuthService, private prisma: PrismaService, private mail: MailerService) { }
 
-    @Post('login')
-    @ApiBody({ type: LoginDto })
-    @ApiOperation({ summary: 'Logar usuarios' })
-    @ApiCreatedResponse({ description: 'Usuário logado com sucesso.' })
-    @ApiConflictResponse({ description: 'Email ou senha incorretos.' })
-    async login(@Body() credenciais: LoginDto): Promise<LoginResponseDto> {
-        return this.authService.login(credenciais);
-    }
+  @Post('login')
+  @ApiBody({ type: LoginDto })
+  @ApiOperation({ summary: 'Logar usuarios' })
+  @ApiCreatedResponse({ description: 'Usuário logado com sucesso.' })
+  @ApiConflictResponse({ description: 'Email ou senha incorretos.' })
+  async login(@Body() credenciais: LoginDto): Promise<LoginResponseDto> {
+    return this.authService.login(credenciais);
+  }
 
-    @Post()
-    @ApiOperation({ summary: 'Enviar convite e pré-cadastrar usuario' })
-    @ApiCreatedResponse({ description: 'Usuário registrado e convite enviado com sucesso.' })
-    create(@Body() dto: GenerateInviteDto) {
-        return this.authService.invite(dto);
-    }
+  @Post('/invite')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Roles(typeUser.MANAGER)
+  @ApiOperation({ summary: 'rota para gerar convite de acesso, ao clicar em execute um email com o link para registro é enviado, token gerado aqui é necessário ao registar-se' })
+  @ApiBody({ description: 'email e tipo do usuario a ser cadastrado, usuario so é "associado" a empresa do gestor logado', type: GenerateInviteDto })
+  async generateLink(
+    @Body() body: GenerateInviteDto,
+    @CurrentUser() user: any
+  ): Promise<{ link: string }> {
+    const { type_user, email } = body;
+    const link = await this.authService.createInvite(email, type_user, user);
+    return { link };
+  }
 
-    @Post('register')
-    @ApiOperation({ summary: 'Registrar usuarios' })
-    @ApiCreatedResponse({ description: 'Usuário registrado com sucesso.' })
-    @ApiConflictResponse({ description: 'Email já está em uso.' })
-    @ApiBadRequestResponse({ description: 'Dados inválidos.' })
-    async register(@Body() dto: RegisterUserDto) {
-        return this.authService.register(dto);
-    }
+  @Post('register')
+  @ApiOperation({ summary: 'Registrar usuarios' })
+  @ApiBody({ description: 'Cadastro do usuário, coloque aqui o token gerado na rota de auth/invite', type: RegisterUserDto })
+  @ApiCreatedResponse({ description: 'Usuário registrado com sucesso.' })
+  @ApiConflictResponse({ description: 'Email já está em uso.' })
+  @ApiBadRequestResponse({ description: 'Dados inválidos.' })
+  async register(@Body() dto: RegisterUserDto) {
+    return this.authService.register(dto);
+  }
 
 }

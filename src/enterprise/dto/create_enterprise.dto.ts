@@ -1,10 +1,10 @@
 import { IsString, IsUUID, IsNotEmpty, IsOptional } from "class-validator";
-import { SetorEmpresa } from "@prisma/client";
+import { CompanySector } from "@prisma/client";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class CreateEnterpriseDto {
 
-   @ApiProperty({
+  @ApiProperty({
     example: "Tech Solutions LTDA",
     description: "Nome da empresa",
   })
@@ -21,12 +21,12 @@ export class CreateEnterpriseDto {
   cnpj: string;
 
   @ApiProperty({
-    example: "TECNOLOGIA",
-    enum: SetorEmpresa,
+    example: "ACCOUNTING",
+    enum: CompanySector,
     description: "Setor da empresa",
   })
   @IsNotEmpty()
-  setor: SetorEmpresa;
+  sector: CompanySector;
 
   @ApiProperty({
     example: "Empresa especializada em soluções digitais",
@@ -34,7 +34,7 @@ export class CreateEnterpriseDto {
   })
   @IsString()
   @IsNotEmpty()
-  descricao: string;
+  description: string;
 
   @ApiProperty({
     example: "Av. Paulista, 1000 - São Paulo/SP",
@@ -42,5 +42,21 @@ export class CreateEnterpriseDto {
   })
   @IsString()
   @IsNotEmpty()
-  endereco: string;
+  address: string;
+
+  @ApiProperty({
+    example: "empresaX@gmail.com",
+    description: "email da empresa",
+  })
+  @IsString()
+  @IsNotEmpty()
+  email: string;
+
+  @ApiProperty({
+    example: "gestorX@gmail.com",
+    description: "email do gestor",
+  })
+  @IsString()
+  @IsNotEmpty()
+  gestorEmail: string
 }
