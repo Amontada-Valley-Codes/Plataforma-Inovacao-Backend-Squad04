@@ -91,7 +91,7 @@ enum ChallengeArea {
 
 model Challenge {
   id                   String              @id @default(uuid())
-  name                 String @unique//titulo do desafio
+  name                 String              @unique //titulo do desafio
   startDate            DateTime //data de inicio
   endDate              DateTime //data de fim
   area                 ChallengeArea //area do desafio

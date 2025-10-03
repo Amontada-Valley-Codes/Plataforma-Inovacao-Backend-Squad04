@@ -102,6 +102,8 @@ CREATE TABLE "public"."Convite" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "type_user" "public"."typeUser" NOT NULL DEFAULT 'COMMON',
     "token" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "used" BOOLEAN NOT NULL DEFAULT false,
 
     CONSTRAINT "Convite_pkey" PRIMARY KEY ("id")
 );
@@ -131,6 +133,15 @@ CREATE UNIQUE INDEX "Users_googleId_key" ON "public"."Users"("googleId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Enterprise_cnpj_key" ON "public"."Enterprise"("cnpj");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Enterprise_email_key" ON "public"."Enterprise"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Challenge_name_key" ON "public"."Challenge"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Ideia_userId_challengeId_key" ON "public"."Ideia"("userId", "challengeId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "IdeaLike_usersId_ideaId_key" ON "public"."IdeaLike"("usersId", "ideaId");
