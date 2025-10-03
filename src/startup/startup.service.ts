@@ -1,23 +1,51 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import * as fs from 'fs';
 import path from "path";
 import { PrismaService } from "src/prisma/prisma.service";
-
+import { CreateStartupDto } from './dto/create_startup';
+import { UpdateStartupDto } from './dto/update_startup';
 @Injectable()
 export class ServiceStartup {
   constructor(private prisma: PrismaService) { }
   private readonly logger = new Logger(ServiceStartup.name)
 
-  //*retorna todas as startups
-  async findAll() {
-    return await this.prisma.startup.findMany()
+  // ======================
+  // CRUD STARTUPS
+  // ======================
+
+  async create(data: CreateStartupDto) {
+    return this.prisma.startup.create({ data });
   }
+
+  async findAll() {
+    return this.prisma.startup.findMany();
+  }
+
+  async findOne(id: string) {
+    const startup = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startup) throw new NotFoundException(`Startup ${id} não encontrada`);
+    return startup;
+  }
+
+  async update(id: string, data: UpdateStartupDto) {
+    await this.findOne(id); // valida se existe
+    return this.prisma.startup.update({ where: { id }, data });
+  }
+
+  async remove(id: string) {
+    await this.findOne(id); // valida se existe
+    return this.prisma.startup.delete({ where: { id } });
+  }
+
+  // ======================
+  // FILTROS PERSONALIZADOS
+  // ======================
 
   //*Filtrar por segmento (enum único)
   async segmentFilter(segment: segment) {
     return this.prisma.startup.findMany({
-      where: { industry_segment: segment },
+      where: { industry_segment: {equals: segment} },
     });
   }
 

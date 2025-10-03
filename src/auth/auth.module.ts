@@ -5,15 +5,16 @@ import { AuthService } from "./auth.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { JwtStrategy } from "./jwt.strategy";
 import { MailerService } from "src/mail/MailerService.service";
+import { InviteService } from "../invite/invite.service";
 
 @Module({
     imports: [JwtModule.register({
-        secret: 'meu_segredo',
-        signOptions: { expiresIn: '1h' }
+        secret: process.env.SECRET_KEY,
+        signOptions: { expiresIn: '1d' }
     }),],
     controllers: [AuthController],
-    providers: [AuthService, PrismaService, JwtStrategy,MailerService],
-    exports: []
+    providers: [AuthService, PrismaService, JwtStrategy,MailerService,InviteService],
+    exports: [JwtModule]
 })
 
 export class AuthModule { }

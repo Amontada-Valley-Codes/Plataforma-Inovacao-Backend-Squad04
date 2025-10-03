@@ -34,7 +34,6 @@ export class MailerService {
                     text-decoration:none;border-radius:5px">
              Registrar-se
           </a>
-          <p>Ou copie e cole este link no navegador: ${inviteLink}</p>
         </center>
       `,
     };

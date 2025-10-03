@@ -4,10 +4,11 @@ import { AuthModule } from './auth/auth.module';
 import { ChallengeModule } from './challenge/challenge.module';
 import { startupModule } from './startup/staturp.module';
 import { IdeiaModule } from './ideia/ideia.module';
+import { InviteModule } from './invite/invite.module';
 
 @Module({
   controllers: [],
   providers: [],
-  imports: [AuthModule, ChallengeModule,IdeiaModule,EnterpriseModule,startupModule],
+  imports: [AuthModule,InviteModule, ChallengeModule,IdeiaModule,EnterpriseModule,startupModule],
 })
 export class AppModule {}
