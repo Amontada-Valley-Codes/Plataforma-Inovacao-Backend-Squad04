@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Param, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBody, ApiOperation } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { ChallengeStatus } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -43,8 +43,16 @@ export class ChallengeController {
     }
 
     @Get('search/:status')
+    @ApiQuery({
+        name: 'status',
+        enum: ChallengeStatus, // dropdown
+        required: true,
+        description:
+            'Selecione um problema para filtrar os desafios.',
+        example: 'GENERATION',
+    })
     @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })
-    async statusChallenge(@Param('status') status: ChallengeStatus) {
+    async statusChallenge(@Query('status') status: ChallengeStatus) {
         return this.challengeService.returnChallengeStatus(status)
     }
 

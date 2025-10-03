@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateStatusDto {
     @ApiProperty({
-        example: 'GERACAO',
+        example: 'GENERATION',
         enum: ChallengeStatus,
         description: 'A visibilidade do desafio (PÚBLICO ou INTERNO).',
     })
