@@ -91,7 +91,7 @@ enum ChallengeArea {
 
 model Challenge {
   id                   String              @id @default(uuid())
-  name                 String //titulo do desafio
+  name                 String @unique//titulo do desafio
   startDate            DateTime //data de inicio
   endDate              DateTime //data de fim
   area                 ChallengeArea //area do desafio
@@ -138,6 +138,8 @@ model Convite {
   createdAt    DateTime   @default(now())
   type_user    typeUser   @default(COMMON)
   token        String     @unique
+  expiresAt    DateTime
+  used         Boolean    @default(false)
 }
 
 model Startup {

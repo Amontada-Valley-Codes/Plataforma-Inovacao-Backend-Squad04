@@ -17,8 +17,8 @@ export class ChallengeController {
         return this.challengeService.createChallenge(data)
     }
 
-    @ApiOperation({ summary: 'Listar todos os desafios somente publicos' })
-    @Get()
+    @ApiOperation({ summary: 'Listar apenas os desafios publicos' })
+    @Get('public')
     async chePublic() {
         return this.challengeService.chellengePublic()
     }
@@ -37,7 +37,6 @@ export class ChallengeController {
 
     @Put(':id')
     @ApiOperation({ summary: 'Atualizar um desafio' })
-    @ApiOperation({ summary: 'Atualizar um desafio' })
     async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto) {
         return this.challengeService.updateChallege(id, data)
     }
@@ -48,7 +47,7 @@ export class ChallengeController {
         enum: ChallengeStatus, // dropdown
         required: true,
         description:
-            'Selecione um problema para filtrar os desafios.',
+            'Selecione um status para filtrar os desafios.',
         example: 'GENERATION',
     })
     @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })

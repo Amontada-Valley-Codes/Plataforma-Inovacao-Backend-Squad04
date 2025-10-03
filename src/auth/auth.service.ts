@@ -1,11 +1,9 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, OnModuleInit, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable,UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
-import { MailerService } from 'src/mail/MailerService.service';
-import { typeUser } from '@prisma/client';
 @Injectable()
 export class AuthService {
     constructor(private jwt: JwtService, private prisma: PrismaService) { }
@@ -41,49 +39,32 @@ export class AuthService {
         };
     }
 
-
-    //*registrar novo usuario
+    //*Registrar usuario e com token
     async register(dto: RegisterUserDto) {
-        let payload;
-        try {
-            payload = this.jwt.verify(dto.token, { secret: process.env.JWT_SECRET }) as any;
-        } catch {
-            throw new UnauthorizedException('Token inválido ou expirado');
-        }
+        const invite = await this.prisma.convite.findUnique({ where: { token: dto.token } });
 
-        // Checar email
-        if (dto.email !== payload.email) {
-            throw new UnauthorizedException('Email não confere com o convite');
-        }
-
-        const userExists = await this.prisma.users.findUnique({ where: { email: dto.email } });
-        if (userExists) throw new ConflictException('Email já cadastrado');
+        if (!invite) throw new BadRequestException('Convite inválido');
+        if (invite.used) throw new BadRequestException('Convite já usado');
+        if (invite.expiresAt < new Date()) throw new BadRequestException('Convite expirado');
 
         const hashedPassword = await bcrypt.hash(dto.password, 10);
-
         const user = await this.prisma.users.create({
             data: {
                 name: dto.name,
-                phone: dto.phone,
-                email: dto.email,
+                email: invite.email,
                 password: hashedPassword,
-                type_user: payload.type_user,
-                enterpriseId: payload.enterpriseId,
+                type_user: invite.type_user,
+                enterpriseId: invite.enterpriseId
             },
-            select: {
-                id: true,
-                name: true,
-                email: true,
-                type_user: true,
-                enterpriseId: true,
-            },
+            select: { id: true, name: true, email: true, type_user: true, enterpriseId: true },
         });
 
-        await this.prisma.convite.delete({
-            where: { email: dto.email },
+        await this.prisma.convite.update({
+            where: { id: invite.id },
+            data: { used: true },
         });
 
-        return user;
+        return { message: 'Usuário cadastrado com sucesso', userId: user.id };
     }
 
 }

@@ -36,7 +36,7 @@ export class EnterpriseController {
     }
 
     @Delete(':id')
-    @ApiOperation({ summary: 'Deletar uma empresa' })
+    @ApiOperation({ summary: 'Deleta uma empresa' })
     remove(@Param('id') id: string) {
         return this.enterpriseService.remove(id);
     }

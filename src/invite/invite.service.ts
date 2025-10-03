@@ -4,6 +4,8 @@ import { typeUser } from "@prisma/client";
 import { MailerService } from "src/mail/MailerService.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
+import { randomUUID } from "crypto";
+import { InviteDto } from "./dto/create_invite.dto";
 
 @Injectable()
 export class InviteService {
@@ -12,78 +14,89 @@ export class InviteService {
     constructor(private jwt: JwtService, private prisma: PrismaService, private email: MailerService) { }
 
     //*cria convite para novo usuario(ROTA DE GESTOR)
-    async createInvite(email: string, type_user: typeUser, inviter: any): Promise<string> {
-        // Verifica permissões
-        if (inviter.type_user === typeUser.MANAGER) {
-            if (!inviter.enterpriseId) {
-                throw new ForbiddenException('Gestor não vinculado a uma empresa.');
-            }
-            if (type_user === typeUser.ADMINISTRATOR) {
-                throw new ForbiddenException('Gestores só podem convidar avaliadores ou usuários comuns.');
-            }
-        }
-        const enterpriseId = inviter.enterpriseId;
-        if (!enterpriseId) {
-            throw new ForbiddenException('Usuário não tem permissão para gerar convite.');
-        }
-
-        // Busca empresa
+    async createInvite(dto: InviteDto, enterpriseId: string) {
+        // Verifica se a empresa existe
         const enterprise = await this.prisma.enterprise.findUnique({ where: { id: enterpriseId } });
         if (!enterprise) throw new ForbiddenException('Empresa não encontrada.');
 
-        // Verifica se usuário já existe
-        const existingUser = await this.prisma.users.findUnique({ where: { email } });
+        // Verifica se já existe usuário com esse email
+        const existingUser = await this.prisma.users.findUnique({ where: { email: dto.email } });
         if (existingUser) throw new ConflictException('Usuário já cadastrado.');
 
-        // Gera token
-        const token = this.generateInviteToken({ email, type_user, enterpriseId });
-
-        if (!type_user) throw new Error('tipo de usuario não foi informado')
-        // Cria convite no banco
-        await this.prisma.convite.create({
-            data: { email, enterpriseId, type_user, token },
+        // Verifica se já existe convite pendente
+        const existingInvite = await this.prisma.convite.findFirst({
+            where: {
+                email: dto.email,
+                enterpriseId,
+                type_user: dto.type_user,
+            },
         });
+        if (existingInvite) throw new ConflictException('Convite já enviado.');
 
-        // Envia e-mail
-        await this.email.sendRegistrationLink(email, enterprise.name, token);
+        // Cria o convite usando a função reutilizável
+        //Pega as chaves invite, token e expiresAt do objeto retornado e cria variáveis locais com esses mesmos nomes.
+        const { invite, token, expiresAt } = await this.generateInvite(dto.email, enterpriseId, dto.type_user);
 
-        // Retorna link
-        return `${process.env.APP_URL}/register?token=${token}`;
-    }
+        // Gera link e envia email
+        const link = `http://localhost:3001/api#/Invite/InviteController_invite=$${token}`;
+        await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
 
-    //*gera o token para o usuario se cadastrar
-    generateInviteToken(payload: { email: string; type_user: string; enterpriseId: string }): string {
-        return this.jwt.sign(payload);
+        return {
+            message: 'Convite enviado com sucesso',
+            inviteId: invite.id,
+            token,
+            expiresAt,
+        };
     }
 
 
     //*processo de convite para o usuario gestor inicial de uma empresa
-    async InviteGestor(idEmpresa: string, emailgestor: string, nameEmpresa: string) {
-        //Gera convite para o gestor
-        const token = this.generateInviteToken({
-            email: emailgestor,
-            enterpriseId: idEmpresa,
-            type_user: 'MANAGER'
-        });
+    async InviteGestor(enterpriseId: string, emailGestor: string, enterpriseName: string) {
 
-        //Salva convite no banco
-        await this.prisma.convite.create({
-            data: {
-                email: emailgestor,
-                enterpriseId: idEmpresa,
+        // Verifica se já existe convite pendente para gestor
+        const existingInvite = await this.prisma.convite.findFirst({
+            where: {
+                email: emailGestor,
+                enterpriseId,
                 type_user: 'MANAGER',
+            },
+        });
+        if (existingInvite) throw new ConflictException('Convite para gestor já enviado.');
+
+        // Cria convite usando função reutilizável
+        const { invite, token, expiresAt } = await this.generateInvite(emailGestor, enterpriseId, 'MANAGER');
+
+        // Envia email
+        const link = `http://localhost:3001/api#/auth=${token}`;
+        await this.email.sendRegistrationLink(emailGestor, enterpriseName, link);
+
+        return {
+            message: 'Convite de gestor enviado com sucesso',
+            inviteId: invite.id,
+            token,
+            expiresAt,
+        };
+    }
+
+    //*Função para gerar o token usado no registro
+    async generateInvite(email: string, enterpriseId: string, type_user: typeUser,) {
+        // 1. Gera token e data de expiração
+        const token = randomUUID();
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + 7);
+
+        // 2. Cria o convite no banco
+        const invite = await this.prisma.convite.create({
+            data: {
+                email,
+                enterpriseId,
+                type_user,
                 token,
+                expiresAt,
             },
         });
 
-        //  Envia e-mail com link de cadastro
-        await this.email.sendRegistrationLink(
-            emailgestor,
-            nameEmpresa,
-            token
-        );
-
-        return token
+        return { invite, token, expiresAt };
     }
 
     //* Seed de admin

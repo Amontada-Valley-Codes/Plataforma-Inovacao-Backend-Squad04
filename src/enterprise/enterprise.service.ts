@@ -17,6 +17,7 @@ export class EnterpriseService {
 
         if (existing) throw new ConflictException('Empresa já cadastrada!');
 
+        //verifica se já existe usuario com aquele email
         const foundEmail = await this.prisma.convite.findUnique({
             where: {email: data.gestorEmail}
         })

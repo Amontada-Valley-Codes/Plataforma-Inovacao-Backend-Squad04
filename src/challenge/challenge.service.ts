@@ -25,7 +25,8 @@ export class ChallengeService {
                 id: true,
                 name: true,
                 endDate: true,
-                status: true
+                status: true,
+                visibility:true
             }
         })
     }
@@ -38,6 +39,7 @@ export class ChallengeService {
                 name: true,
                 endDate: true,
                 status: true,
+                visibility:true
             },
         })
     }
