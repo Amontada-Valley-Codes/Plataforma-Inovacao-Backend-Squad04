@@ -3,9 +3,12 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger'
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { IdeiaService } from './ideia.service';
+import { Roles } from 'src/decorators/roles.decorator';
+import { typeUser } from '@prisma/client';
 
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
+@Roles(typeUser.MANAGER)
 @Controller('ideia')
 export class IdeiaController {
     constructor(private readonly ideaService: IdeiaService) { }
@@ -16,7 +19,7 @@ export class IdeiaController {
         description: 'ID do desafio',
         example: '123e4567-e89b-12d3-a456-426614174000',
     })
-    @Post('ideia/:id')
+    @Post('/:id')
     @ApiBody({
         description: 'Criar nova ideia',
         schema: {

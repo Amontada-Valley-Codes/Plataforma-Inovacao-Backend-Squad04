@@ -7,7 +7,10 @@ export class IdeiaService {
 
     //*rota para criar comentario e incluir da tabela user o nome do usuario
     async comments(idUser: string, ideia: string, challengeIds: string) {
-        return await this.prisma.ideia.create({
+
+        const existChallenge = await this.prisma.challenge.findUnique({ where: { id: challengeIds } })
+        if (!existChallenge) throw new NotFoundException('desafio nao encontrado!')
+        const comment = await this.prisma.ideia.create({
             data: {
                 ideia: ideia,
                 userId: idUser,
@@ -17,13 +20,21 @@ export class IdeiaService {
                 users: { select: { name: true } }
             }
         })
+        return comment
     }
 
     //*curtir/discurtir ideia
     async toggleLike(userId: string, ideiaId: string) {
+        const foundId = await this.prisma.ideia.findUnique({
+            where: {id: ideiaId}
+        })
+        if(!foundId) throw new NotFoundException('Id não encontrado!')
+
         const existing = await this.prisma.ideaLike.findUnique({
             where: { usersId_ideaId: { usersId: userId, ideaId: ideiaId } },
         });
+
+
 
         if (existing) {
             await this.prisma.ideaLike.delete({
