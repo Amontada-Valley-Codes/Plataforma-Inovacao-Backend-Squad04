@@ -37,7 +37,7 @@ model Enterprise {
   sector      CompanySector
   description String
   address     String
-  email       String
+  email       String        @unique
   Convite     Convite[]
   Users       Users[]
 }
@@ -115,6 +115,8 @@ model Ideia {
   userId      String
   users       Users      @relation(fields: [userId], references: [id], onDelete: Cascade)
   IdeaLike    IdeaLike[]
+
+  @@unique([userId, challengeId])
 }
 
 model IdeaLike {
