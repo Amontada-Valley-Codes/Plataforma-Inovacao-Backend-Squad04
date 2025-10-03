@@ -2,16 +2,13 @@ import { Module } from '@nestjs/common';
 import { EnterpriseService } from './enterprise.service';
 import { EnterpriseController } from './enterprise.controller';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { AuthService } from 'src/auth/auth.service';
-import { JwtModule, JwtService } from '@nestjs/jwt';
 import { MailerService } from 'src/mail/MailerService.service';
+import { InviteService } from 'src/invite/invite.service';
+import { AuthModule } from 'src/auth/auth.module';
 
 @Module({
-  imports: [JwtModule.register({
-    secret: 'meu_segredo',
-    signOptions: { expiresIn: '1h' }
-  }),],
-  providers: [EnterpriseService, PrismaService, AuthService,MailerService],
+  imports: [AuthModule],
+  providers: [EnterpriseService, PrismaService, InviteService, MailerService],
   controllers: [EnterpriseController]
 })
 export class EnterpriseModule { }

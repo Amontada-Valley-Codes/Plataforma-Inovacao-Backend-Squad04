@@ -1,4 +1,5 @@
-import { PartialType } from '@nestjs/swagger';
+import { OmitType, PartialType } from '@nestjs/swagger';
 import { CreateEnterpriseDto } from './create_enterprise.dto';
 
-export class UpdateEnterpriseDto extends PartialType(CreateEnterpriseDto) { }
+export class UpdateEnterpriseDto extends PartialType(
+  OmitType(CreateEnterpriseDto,['gestorEmail','name','cnpj'] as const),){}

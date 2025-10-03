@@ -3,11 +3,11 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
 import { Enterprise } from '@prisma/client';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
-import { AuthService } from 'src/auth/auth.service';
+import { InviteService } from 'src/invite/invite.service';
 
 @Injectable()
 export class EnterpriseService {
-    constructor(private readonly prisma: PrismaService, private authService: AuthService) { }
+    constructor(private readonly prisma: PrismaService, private inviteService: InviteService) { }
 
     async createEnterprise(data: CreateEnterpriseDto) {
         // Verifica se já existe empresa com o mesmo CNPJ
@@ -16,6 +16,12 @@ export class EnterpriseService {
         });
 
         if (existing) throw new ConflictException('Empresa já cadastrada!');
+
+        const foundEmail = await this.prisma.convite.findUnique({
+            where: {email: data.gestorEmail}
+        })
+
+        if(foundEmail) throw new ConflictException('Email ja cadastrado')
 
         // Cria a empresa
         const enterprises = await this.prisma.enterprise.create({
@@ -27,12 +33,14 @@ export class EnterpriseService {
                 address: data.address,
                 email: data.email,
             },
+        
         });
 
+        
         //! envia convite/email para email do gestor
-        await this.authService.InviteGestor(enterprises.id,data.gestorEmail,enterprises.name)
+        const token=await this.inviteService.InviteGestor(enterprises.id,data.gestorEmail,enterprises.name)
 
-        return enterprises;
+        return {enterprises, token:token};
     }
 
     //*retorna todas as empresas
