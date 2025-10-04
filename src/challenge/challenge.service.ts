@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
@@ -10,10 +10,16 @@ export class ChallengeService {
     constructor(private readonly prisma: PrismaService) { }
 
     //*cria um novo desafio
-    async createChallenge(data: createChallengeDto) {
+    async createChallenge(dto: createChallengeDto, enterpriseId: string, usersId: string) {
+
+        if (!usersId) throw new BadRequestException('Usuário logado não encontrado');
+        const existName = await this.prisma.challenge.findUnique({ where: { name: dto.name } })
+        if (existName) throw new ConflictException('Desafio com esse nome já existe.')
+
         return this.prisma.challenge.create({
-            data:
-                data
+            data: {
+                ...dto, enterpriseId, usersId
+            }
         })
     }
 
@@ -26,36 +32,48 @@ export class ChallengeService {
                 name: true,
                 endDate: true,
                 status: true,
-                visibility:true
+                visibility: true
             }
         })
     }
 
-    //*retorna todos os desafios
-    async findAll() {
-        return await this.prisma.challenge.findMany({
-            select: {
-                id: true,
-                name: true,
-                endDate: true,
-                status: true,
-                visibility:true
-            },
+    //*retorna todos os desafios(da empresa)
+    async findAll(enterpriseId: string) {
+        const challenges = await this.prisma.challenge.findMany({
+            where: { enterpriseId },
+            include: {
+                Users: {
+                    select: {
+                        name: true,
+                    },
+                }
+            }
         })
+        return challenges
     }
 
 
     //*Retorna um desafio pelo ID
-    async findChallenge(id: string) {
-        const exist = await this.prisma.challenge.findUnique({ where: { id } })
+    async findChallenge(id: string, enterpriseId: string) {
+        const exist = await this.prisma.challenge.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+        })
         if (exist === null) throw new NotFoundException('detalhes de desafio não foram encontrados!')
         return exist
     }
 
     //*atualiza um desafio
-    async updateChallege(id: string, data: UpdateChallengeDto) {
-        const exist = await this.prisma.challenge.findUnique({ where: { id } })
-        if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
+    async updateChallege(id: string, data: UpdateChallengeDto, enterpriseId: string) {
+        const exist = await this.prisma.challenge.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+        })
+        if (!exist) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
         return await this.prisma.challenge.update({
             where: { id },
             data: {
@@ -65,14 +83,19 @@ export class ChallengeService {
     }
 
     //*retorna por status do kaban/funil
-    async returnChallengeStatus(status: ChallengeStatus) {
-        return await this.prisma.challenge.findMany({ where: { status } })
+    async returnChallengeStatus(status: ChallengeStatus, enterpriseId: string) {
+        return await this.prisma.challenge.findMany({ where: { status, enterpriseId } })
     }
 
     //*atualizar o status (quando o user arrastar o card)
-    async putStatus(id: string, updateStatusDto: UpdateStatusDto) {
-        const exist = await this.prisma.challenge.findUnique({ where: { id } })
-        if (exist === null) throw new NotFoundException('desafio com esse id nao foi encontrado!')
+    async putStatus(id: string, updateStatusDto: UpdateStatusDto, enterpriseId: string) {
+        const exist = await this.prisma.challenge.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+        })
+        if (exist === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
         return await this.prisma.challenge.update({
             where: { id },
             data: {

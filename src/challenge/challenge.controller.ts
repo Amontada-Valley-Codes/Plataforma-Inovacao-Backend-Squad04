@@ -1,20 +1,27 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBody, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
-import { ChallengeStatus } from '@prisma/client';
+import { ChallengeStatus, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
+import { CurrentUser } from 'src/decorators/current-user.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import { Roles } from 'src/decorators/roles.decorator';
 
 @Controller('challenge')
 export class ChallengeController {
     constructor(private readonly challengeService: ChallengeService) { }
 
     @Post()
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.COMMON)
     @ApiBody({ type: createChallengeDto })
     @ApiOperation({ summary: 'Criar novo desafio' })
-    async createChallenge(@Body() data: createChallengeDto) {
-        return this.challengeService.createChallenge(data)
+    async createChallenge(@Body() data: createChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string,
+        @CurrentUser('userId') userId: string,) {
+        return this.challengeService.createChallenge(data, enterpriseId, userId)
     }
 
     @ApiOperation({ summary: 'Listar apenas os desafios publicos' })
@@ -23,22 +30,31 @@ export class ChallengeController {
         return this.challengeService.chellengePublic()
     }
 
-    @ApiOperation({ summary: 'Listar todos os desafios' })
+    @ApiOperation({ summary: 'Listar todos os desafios da empresa do usuario logado' })
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
     @Get()
-    async getChallenge() {
-        return this.challengeService.findAll()
+    async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.findAll(enterpriseId)
     }
 
     @Get(':id')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
     @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
-    async findUnique(@Param('id') id: string) {
-        return this.challengeService.findChallenge(id)
+    async findUnique(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.findChallenge(id, enterpriseId)
     }
 
     @Put(':id')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
     @ApiOperation({ summary: 'Atualizar um desafio' })
-    async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto) {
-        return this.challengeService.updateChallege(id, data)
+    async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.updateChallege(id, data, enterpriseId)
     }
 
     @Get('search/:status')
@@ -50,16 +66,21 @@ export class ChallengeController {
             'Selecione um status para filtrar os desafios.',
         example: 'GENERATION',
     })
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
     @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })
-    async statusChallenge(@Query('status') status: ChallengeStatus) {
-        return this.challengeService.returnChallengeStatus(status)
+    async statusChallenge(@Query('status') status: ChallengeStatus, @CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.returnChallengeStatus(status, enterpriseId)
     }
 
     @Patch('/:id/status')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER)
     @ApiOperation({ summary: 'Atualizar apenas o status de um desafio' })
-    async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto
-    ) {
-        return this.challengeService.putStatus(id, status)
+    async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.putStatus(id, status, enterpriseId)
     }
 
 }
