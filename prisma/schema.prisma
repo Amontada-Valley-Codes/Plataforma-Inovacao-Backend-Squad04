@@ -26,8 +26,10 @@ model Users {
   createdAt    DateTime    @default(now())
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
-  ideia        Ideia[]
-  IdeaLike     IdeaLike[]
+
+  ideia     Ideia[]
+  IdeaLike  IdeaLike[]
+  challenge Challenge[]
 }
 
 model Enterprise {
@@ -38,8 +40,10 @@ model Enterprise {
   description String
   address     String
   email       String        @unique
-  Convite     Convite[]
-  Users       Users[]
+
+  Convite   Convite[]
+  Users     Users[]
+  Challenge Challenge[]
 }
 
 enum CompanySector {
@@ -99,11 +103,17 @@ model Challenge {
   visibility           ChallengeVisibility //visibilidade do desafio
   status               ChallengeStatus     @default(GENERATION)
   createdAt            DateTime            @default(now())
-  updatedAt            DateTime            @updatedAt
-  Ideia                Ideia[]
   strategic_alignment  String? //alinhamento estrategico
   innovative_potential String? //potencial inovador
   business_relevance   String? //relevancia para o negocio
+
+  updatedAt DateTime @updatedAt
+  Ideia     Ideia[]
+
+  Enterprise   Enterprise @relation(fields: [enterpriseId], references: [id])
+  enterpriseId String
+  Users        Users      @relation(fields: [usersId], references: [id])
+  usersId      String
 }
 
 model Ideia {
