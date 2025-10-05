@@ -43,15 +43,6 @@ export class createChallengeDto {
   @IsNotEmpty()
   description: string;
 
-  @ApiProperty({
-    example: 'PUBLIC',
-    enum: ChallengeVisibility,
-    description: 'A visibilidade do desafio (PÚBLICO ou INTERNO).',
-  })
-  @IsEnum(ChallengeVisibility)
-  @IsNotEmpty()
-  visibility: ChallengeVisibility;
-
   @IsOptional()
   strategic_alignment?: string
 

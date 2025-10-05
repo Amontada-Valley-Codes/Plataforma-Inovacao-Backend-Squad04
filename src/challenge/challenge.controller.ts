@@ -8,6 +8,7 @@ import { UpdateStatusDto } from './dto/update_status.dto';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
+import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 
 @Controller('challenge')
 export class ChallengeController {
@@ -78,9 +79,20 @@ export class ChallengeController {
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
     @Roles(typeUser.MANAGER)
-    @ApiOperation({ summary: 'Atualizar apenas o status de um desafio' })
+    @ApiOperation({ summary: 'Alterar apenas o status de um desafio' })
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
         return this.challengeService.putStatus(id, status, enterpriseId)
     }
+
+    
+    @Patch('/:id/visibility')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER)
+    @ApiOperation({ summary: 'Alterar a visibilidade de um desafio' })
+    async putChallengeVisibi(@Param('id') id: string, @Body() visibility: UpdateVisibilityDto, @CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.putVisibility(id, visibility, enterpriseId)
+    }
+
 
 }

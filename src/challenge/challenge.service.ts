@@ -4,6 +4,7 @@ import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { UpdateStatusDto } from './dto/update_status.dto';
 import { ChallengeStatus } from '@prisma/client';
+import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 
 @Injectable()
 export class ChallengeService {
@@ -104,4 +105,19 @@ export class ChallengeService {
         })
     }
 
+    async putVisibility(id: string, updateVisibility: UpdateVisibilityDto, enterpriseId: string) {
+        const exist = await this.prisma.challenge.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+        })
+        if (exist === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
+        return await this.prisma.challenge.update({
+            where: { id },
+            data: {
+                visibility: updateVisibility.visibility
+            }
+        })
+    }
 }
