@@ -79,6 +79,7 @@ enum CompanySector {
 enum ChallengeVisibility {
   PUBLIC
   INTERNAL
+  PRIVATE
 }
 
 enum ChallengeStatus {
@@ -109,7 +110,7 @@ model Challenge {
   endDate              DateTime //data de fim
   area                 ChallengeArea //area do desafio
   description          String
-  visibility           ChallengeVisibility //visibilidade do desafio
+  visibility           ChallengeVisibility @default(PRIVATE)//visibilidade do desafio
   status               ChallengeStatus     @default(GENERATION)
   createdAt            DateTime            @default(now())
   strategic_alignment  String? //alinhamento estrategico
