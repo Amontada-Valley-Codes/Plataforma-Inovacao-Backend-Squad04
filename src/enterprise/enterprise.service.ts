@@ -19,33 +19,28 @@ export class EnterpriseService {
 
         //verifica se já existe usuario com aquele email
         const foundEmail = await this.prisma.convite.findUnique({
-            where: {email: data.gestorEmail}
+            where: { email: data.gestorEmail }
         })
 
-        if(foundEmail) throw new ConflictException('Email ja cadastrado')
+        if (foundEmail) throw new ConflictException('Email ja cadastrado')
 
         // Cria a empresa
         const enterprises = await this.prisma.enterprise.create({
             data: {
-                name: data.name,
-                cnpj: data.cnpj,
-                sector: data.sector,
-                description: data.description,
-                address: data.address,
-                email: data.email,
+                ...data
             },
-        
+
         });
 
-        
-        //! envia convite/email para email do gestor
-        const token=await this.inviteService.InviteGestor(enterprises.id,data.gestorEmail,enterprises.name)
 
-        return {enterprises, token:token};
+        //! envia convite/email para email do gestor
+        const token = await this.inviteService.InviteGestor(enterprises.id, data.gestorEmail, enterprises.name)
+
+        return { enterprises, token: token };
     }
 
     //*retorna todas as empresas
-    async findMany() { return await this.prisma.enterprise.findMany() }
+    async findMany() { return await this.prisma.enterprise.findMany({where:{status:'REVIEW'}}) }
 
     //*retorna uma empresa pelo ID
     async findOne(id: string): Promise<Enterprise | null> {
@@ -79,6 +74,64 @@ export class EnterpriseService {
                 `empresa com o ID ${id} não encontrado!`)
         }
 
+    }
+
+
+    //*rota publica para cadastrar nova empresa
+    async createEnterprisePublic(data: CreateEnterpriseDto) {
+        // Verifica duplicados
+        const existing = await this.prisma.enterprise.findUnique({
+            where: { cnpj: data.cnpj },
+        });
+        if (existing) throw new ConflictException('Empresa já cadastrada!');
+
+        // Cria empresa PENDING com gestorEmail
+        const enterprise = await this.prisma.enterprise.create({
+            data: {
+                name: data.name,
+                cnpj: data.cnpj,
+                sector: data.sector,
+                description: data.description,
+                address: data.address,
+                email: data.email,
+                gestorEmail: data.gestorEmail,
+                status: 'PENDING',
+            },
+        });
+
+        return enterprise;
+    }
+
+
+    //* 2️⃣ Lista empresas pendentes (para admin aprovar)
+    async getPendingEnterprises() {
+        return this.prisma.enterprise.findMany({
+            where: { status: 'PENDING' },
+            orderBy: { createdAt: 'desc' },
+        });
+    }
+
+    async approveEnterprise(enterpriseId: string) {
+        // Busca a empresa
+        const enterprise = await this.prisma.enterprise.findUnique({
+            where: { id: enterpriseId },
+        });
+        if (!enterprise) throw new NotFoundException('Empresa não encontrada.');
+
+        // Atualiza status
+        await this.prisma.enterprise.update({
+            where: { id: enterpriseId },
+            data: { status: 'REVIEW' },
+        });
+
+        // Gera convite para gestor automaticamente
+        const inviteResult = await this.inviteService.InviteGestor(
+            enterprise.id,
+            enterprise.gestorEmail,
+            enterprise.name
+        );
+
+        return inviteResult;
     }
 
 

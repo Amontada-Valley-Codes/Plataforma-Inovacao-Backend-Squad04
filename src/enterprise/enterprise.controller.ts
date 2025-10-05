@@ -1,19 +1,29 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { EnterpriseService } from './enterprise.service';
 import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
-import { ApiBody, ApiParam, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiParam, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import { Roles } from 'src/decorators/roles.decorator';
+import { typeUser } from '@prisma/client';
 
 @Controller('enterprise')
 export class EnterpriseController {
     constructor(private readonly enterpriseService: EnterpriseService) { }
 
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.ADMINISTRATOR)
     @Post()
     @ApiOperation({ summary: 'Cria uma nova empresa' })
     @ApiBody({ type: CreateEnterpriseDto })
     async createEnterprise(@Body() data: CreateEnterpriseDto) {
         return this.enterpriseService.createEnterprise(data)
     }
+
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.ADMINISTRATOR)
     @Get()
     @ApiOperation({ summary: 'Retornar todas as empresas cadastradas' })
     async findMany() {
@@ -21,6 +31,9 @@ export class EnterpriseController {
     }
 
     @Get(':id')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.ADMINISTRATOR)
     @ApiOperation({ summary: 'Retorna uma empresa pelo ID' })
     findOne(@Param('id') id: string) {
         return this.enterpriseService.findOne(id);
@@ -36,10 +49,39 @@ export class EnterpriseController {
     }
 
     @Delete(':id')
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.ADMINISTRATOR)
     @ApiOperation({ summary: 'Deleta uma empresa' })
     remove(@Param('id') id: string) {
         return this.enterpriseService.remove(id);
     }
+
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.ADMINISTRATOR)
+    @Get('/pending/approve')
+    async getPending() {
+        return this.enterpriseService.getPendingEnterprises();
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.ADMINISTRATOR)
+    @Post(':id/approve')
+    async approve(
+        @Param('id') id: string
+    ) {
+        return this.enterpriseService.approveEnterprise(id);
+    }
+
+
+    //*rota publica para se cadastrar
+    @Post('public')
+    async createPublic(@Body() dto: CreateEnterpriseDto) {
+        return this.enterpriseService.createEnterprisePublic(dto);
+    }
+
 }
 
 

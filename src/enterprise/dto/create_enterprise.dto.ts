@@ -1,5 +1,5 @@
-import { IsString, IsUUID, IsNotEmpty, IsOptional } from "class-validator";
-import { CompanySector } from "@prisma/client";
+import { IsString, IsNotEmpty, IsOptional } from "class-validator";
+import { CompanySector, request_status } from "@prisma/client";
 import { ApiProperty } from "@nestjs/swagger";
 
 export class CreateEnterpriseDto {
@@ -59,4 +59,7 @@ export class CreateEnterpriseDto {
   @IsString()
   @IsNotEmpty()
   gestorEmail: string
+
+  @IsOptional()
+  status?: request_status;
 }

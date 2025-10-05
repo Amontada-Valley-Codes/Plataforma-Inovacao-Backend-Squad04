@@ -32,18 +32,27 @@ model Users {
   challenge Challenge[]
 }
 
+enum request_status {
+  PENDING
+  REVIEW
+  DENIED
+}
+
 model Enterprise {
-  id          String        @id @default(uuid())
+  id          String          @id @default(uuid())
   name        String
-  cnpj        String        @unique
+  cnpj        String          @unique
   sector      CompanySector
   description String
   address     String
-  email       String        @unique
-
-  Convite   Convite[]
-  Users     Users[]
-  Challenge Challenge[]
+  email       String          @unique
+  gestorEmail String
+  status      request_status? @default(PENDING)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  Convite     Convite[]
+  Users       Users[]
+  Challenge   Challenge[]
 }
 
 enum CompanySector {
