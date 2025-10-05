@@ -27,7 +27,14 @@ export class EnterpriseService {
         // Cria a empresa
         const enterprises = await this.prisma.enterprise.create({
             data: {
-                ...data
+                name: data.name,
+                cnpj: data.cnpj,
+                sector: data.sector,
+                description: data.description,
+                address: data.address,
+                email: data.email,
+                gestorEmail: data.gestorEmail,
+                status: 'REVIEW',
             },
 
         });
@@ -40,7 +47,7 @@ export class EnterpriseService {
     }
 
     //*retorna todas as empresas
-    async findMany() { return await this.prisma.enterprise.findMany({where:{status:'REVIEW'}}) }
+    async findMany() { return await this.prisma.enterprise.findMany({ where: { status: 'REVIEW' } }) }
 
     //*retorna uma empresa pelo ID
     async findOne(id: string): Promise<Enterprise | null> {

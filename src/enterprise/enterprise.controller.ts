@@ -60,6 +60,7 @@ export class EnterpriseController {
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
     @Roles(typeUser.ADMINISTRATOR)
+     @ApiOperation({ summary: 'Retornar todas as empresas que estão solicitando aprovação' })
     @Get('/pending/approve')
     async getPending() {
         return this.enterpriseService.getPendingEnterprises();
@@ -68,6 +69,7 @@ export class EnterpriseController {
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
     @Roles(typeUser.ADMINISTRATOR)
+     @ApiOperation({ summary: 'Aprovar cadastro de uma empresa' })
     @Post(':id/approve')
     async approve(
         @Param('id') id: string
@@ -78,6 +80,7 @@ export class EnterpriseController {
 
     //*rota publica para se cadastrar
     @Post('public')
+     @ApiOperation({ summary: 'Rota pública para empresa ser cadastrada' })
     async createPublic(@Body() dto: CreateEnterpriseDto) {
         return this.enterpriseService.createEnterprisePublic(dto);
     }
