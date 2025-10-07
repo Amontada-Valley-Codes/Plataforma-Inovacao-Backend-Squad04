@@ -28,7 +28,7 @@ export class ChallengeController {
     @ApiOperation({ summary: 'Listar apenas os desafios publicos' })
     @Get('public')
     async chePublic() {
-        return this.challengeService.chellengePublic()
+        return this.challengeService.challengePublic()
     }
 
     @ApiOperation({ summary: 'Listar todos os desafios da empresa do usuario logado' })
@@ -55,7 +55,7 @@ export class ChallengeController {
     @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
     @ApiOperation({ summary: 'Atualizar um desafio' })
     async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string) {
-        return this.challengeService.updateChallege(id, data, enterpriseId)
+        return this.challengeService.updateChallenge(id, data, enterpriseId)
     }
 
     @Get('search/:status')

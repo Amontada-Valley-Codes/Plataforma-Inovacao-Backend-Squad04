@@ -5,10 +5,14 @@ import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { UpdateStatusDto } from './dto/update_status.dto';
 import { ChallengeStatus } from '@prisma/client';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
+import { MailerService } from 'src/mail/MailerService.service';
 
 @Injectable()
 export class ChallengeService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly mailerService: MailerService
+    ) { }
 
     //*cria um novo desafio
     async createChallenge(dto: createChallengeDto, enterpriseId: string, usersId: string) {
@@ -17,16 +21,37 @@ export class ChallengeService {
         const existName = await this.prisma.challenge.findUnique({ where: { name: dto.name } })
         if (existName) throw new ConflictException('Desafio com esse nome já existe.')
 
-        return this.prisma.challenge.create({
+        const challenge = await this.prisma.challenge.create({
             data: {
                 ...dto, enterpriseId, usersId
+
             }
         })
+      // Busca todos os usuários da empresa
+    const users = await this.prisma.users.findMany({
+        where: { enterpriseId },
+        select: { email: true, name: true } // pega apenas o e-mail (e opcionalmente o nome)
+    });
+
+    // Envia e-mail para cada usuário
+    await Promise.all(
+        users.map(user =>
+            this.mailerService.sendMail({
+                to: user.email,
+                subject: `Novo desafio: ${challenge.name}`,
+                text: `Olá ${user.name}, o desafio "${challenge.name}" foi criado na sua empresa!`,
+            }).catch(err => console.error(`Erro ao enviar e-mail para ${user.email}:`, err.message))
+        )
+    );
+
+        return challenge;
+
     }
 
+
     //*retorna só os desafios com visibilidade PUBLIC
-    async chellengePublic() {
-        return await this.prisma.challenge.findMany({
+    async challengePublic() {
+        return this.prisma.challenge.findMany({
             where: { visibility: 'PUBLIC' },
             select: {
                 id: true,
@@ -67,7 +92,7 @@ export class ChallengeService {
     }
 
     //*atualiza um desafio
-    async updateChallege(id: string, data: UpdateChallengeDto, enterpriseId: string) {
+    async updateChallenge(id: string, data: UpdateChallengeDto, enterpriseId: string) {
         const exist = await this.prisma.challenge.findFirst({
             where: {
                 id,
@@ -120,4 +145,5 @@ export class ChallengeService {
             }
         })
     }
+
 }
