@@ -4,7 +4,7 @@ import { IsEnum, IsNotEmpty } from "class-validator";
 
 export class UpdateVisibilityDto {
   @ApiProperty({
-    example: 'PRIVATE',
+    example: 'PUBLIC',
     enum: ChallengeVisibility,
     description: 'A visibilidade do desafio (PÚBLICO ou INTERNO).',
   })

@@ -1,7 +1,7 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
-import { Enterprise } from '@prisma/client';
+import { Enterprise, typeUser } from '@prisma/client';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { InviteService } from 'src/invite/invite.service';
 
@@ -50,24 +50,68 @@ export class EnterpriseService {
     async findMany() { return await this.prisma.enterprise.findMany({ where: { status: 'REVIEW' } }) }
 
     //*retorna uma empresa pelo ID
-    async findOne(id: string): Promise<Enterprise | null> {
-        const foundUser = await this.prisma.enterprise.findUnique(
-            { where: { id } }
-        )
-        if (!foundUser) {
-            throw new NotFoundException(
-                `empresa com o ID ${id} não encontrado!`)
+    async findOne(id: string, enterpriseId: string, usersId: string, TypeUser: typeUser) {
+
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.enterprise.findUnique({
+                where: { id }, include: {
+                    Users: {
+                        select: {
+                            name: true,
+                            email: true,
+                            type_user: true
+                        }
+                    },
+                    _count: {
+                        select: { Users: true },
+                    },
+                },
+            });
         }
-        return foundUser
+
+        const enterprise = await this.prisma.enterprise.findFirst({
+            where: {
+                id,
+                Users: {
+                    some: {
+                        id: usersId,
+                    },
+                },
+            },
+            include: {
+                Users: {
+                    select: {
+                        name: true,
+                        email: true,
+                        type_user: true
+                    }
+                },
+                _count: {
+                    select: { Users: true },
+                },
+            },
+        });
+
+        if (!enterprise) {
+            throw new ForbiddenException('Acesso negado - você não pertence a esta empresa.');
+        }
+
+        return enterprise;
     }
 
     //*atualiza em empresa
-    async update(id: string, data: UpdateEnterpriseDto): Promise<Enterprise | null> {
-        const foundId = await this.prisma.enterprise.findUnique({ where: { id } })
+    async update(id: string, data: UpdateEnterpriseDto, gestorEmail: string): Promise<Enterprise | null> {
+        const exist = await this.prisma.enterprise.findFirst({
+            where: {
+                id,
+                gestorEmail,
+            },
+        })
 
-        if (!foundId) {
-            throw new NotFoundException(`empresa com o ID ${id} não encontrado!`)
-        }
+        if (!exist) throw new ForbiddenException(`Usuário so pode atualizar informações de sua empresa.`)
         return await this.prisma.enterprise.update({ where: { id }, data })
 
     }
