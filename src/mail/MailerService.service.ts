@@ -20,7 +20,7 @@ export class MailerService {
   // Método genérico para enviar qualquer e-mail
 async sendMail(options: { to: string; subject: string; text?: string; html?: string }) {
     return this.transporter.sendMail({
-        from: `Plataforma <${process.env.EMAIL}>`,
+        from: `Novo desafio!<${process.env.EMAIL}>`,
         to: options.to,
         subject: options.subject,
         text: options.text,

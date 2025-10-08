@@ -1,10 +1,10 @@
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { typeUser } from '@prisma/client';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private reflector: Reflector) {}
+  constructor(private reflector: Reflector) { }
 
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles = this.reflector.get<typeUser[]>('roles', context.getHandler());
@@ -13,6 +13,12 @@ export class RolesGuard implements CanActivate {
     }
 
     const { user } = context.switchToHttp().getRequest();
-    return requiredRoles.includes(user.type_user);
+
+    // Verifica se o usuário tem um dos papéis necessários
+    const hasRole = requiredRoles.includes(user?.type_user);
+    if (!hasRole) {
+      throw new ForbiddenException('Acesso negado: você não tem permissão para realizar esta ação.');
+    }
+    return true;
   }
 }

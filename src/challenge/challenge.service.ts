@@ -1,9 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { UpdateStatusDto } from './dto/update_status.dto';
-import { ChallengeStatus } from '@prisma/client';
+import { ChallengeStatus, typeUser } from '@prisma/client';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { MailerService } from 'src/mail/MailerService.service';
 
@@ -18,6 +18,7 @@ export class ChallengeService {
     async createChallenge(dto: createChallengeDto, enterpriseId: string, usersId: string) {
 
         if (!usersId) throw new BadRequestException('Usuário logado não encontrado');
+        if (!enterpriseId) throw new ForbiddenException('Usuário não está associado a nenhuma empresa.');
         const existName = await this.prisma.challenge.findUnique({ where: { name: dto.name } })
         if (existName) throw new ConflictException('Desafio com esse nome já existe.')
 
@@ -27,22 +28,22 @@ export class ChallengeService {
 
             }
         })
-      // Busca todos os usuários da empresa
-    const users = await this.prisma.users.findMany({
-        where: { enterpriseId },
-        select: { email: true, name: true } // pega apenas o e-mail (e opcionalmente o nome)
-    });
+        // Busca todos os usuários da empresa
+        const users = await this.prisma.users.findMany({
+            where: { enterpriseId },
+            select: { email: true, name: true } // pega apenas o e-mail (e opcionalmente o nome)
+        });
 
-    // Envia e-mail para cada usuário
-    await Promise.all(
-        users.map(user =>
-            this.mailerService.sendMail({
-                to: user.email,
-                subject: `Novo desafio: ${challenge.name}`,
-                text: `Olá ${user.name}, o desafio "${challenge.name}" foi criado na sua empresa!`,
-            }).catch(err => console.error(`Erro ao enviar e-mail para ${user.email}:`, err.message))
-        )
-    );
+        // Envia e-mail para cada usuário
+        // await Promise.all(
+        //     users.map(user =>
+        //         this.mailerService.sendMail({
+        //             to: user.email,
+        //             subject: `Novo desafio: ${challenge.name}`,
+        //             text: `Olá ${user.name}, o desafio "${challenge.name}" foi criado na sua empresa!`,
+        //         }).catch(err => console.error(`Erro ao enviar e-mail para ${user.email}:`, err.message))
+        //     )
+        // );
 
         return challenge;
 
@@ -64,7 +65,21 @@ export class ChallengeService {
     }
 
     //*retorna todos os desafios(da empresa)
-    async findAll(enterpriseId: string) {
+    async findAll(enterpriseId: string, TypeUser: typeUser) {
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.challenge.findMany({
+                include: {
+                    Users: {
+                        select: {
+                            name: true,
+                        },
+                    }
+                }
+            });
+        }
         const challenges = await this.prisma.challenge.findMany({
             where: { enterpriseId },
             include: {
@@ -80,7 +95,15 @@ export class ChallengeService {
 
 
     //*Retorna um desafio pelo ID
-    async findChallenge(id: string, enterpriseId: string) {
+    async findChallenge(id: string, enterpriseId: string, TypeUser: typeUser) {
+
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.challenge.findUnique({ where: { id } });
+        }
+
         const exist = await this.prisma.challenge.findFirst({
             where: {
                 id,
@@ -92,14 +115,15 @@ export class ChallengeService {
     }
 
     //*atualiza um desafio
-    async updateChallenge(id: string, data: UpdateChallengeDto, enterpriseId: string) {
+    async updateChallege(id: string, data: UpdateChallengeDto, enterpriseId: string, usersId: string) {
         const exist = await this.prisma.challenge.findFirst({
             where: {
                 id,
                 enterpriseId,
+                usersId
             },
         })
-        if (!exist) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
+        if (!exist) throw new ForbiddenException('Apenas o usuário que criou o desafio pode atualizá-lo!');
         return await this.prisma.challenge.update({
             where: { id },
             data: {
@@ -109,7 +133,13 @@ export class ChallengeService {
     }
 
     //*retorna por status do kaban/funil
-    async returnChallengeStatus(status: ChallengeStatus, enterpriseId: string) {
+    async returnChallengeStatus(status: ChallengeStatus, enterpriseId: string, TypeUser: typeUser) {
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.challenge.findMany({ where: { status } });
+        }
         return await this.prisma.challenge.findMany({ where: { status, enterpriseId } })
     }
 

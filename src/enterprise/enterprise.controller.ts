@@ -6,70 +6,119 @@ import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { typeUser } from '@prisma/client';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { CurrentUser } from 'src/decorators/current-user.decorator';
 
 @Controller('enterprise')
 export class EnterpriseController {
     constructor(private readonly enterpriseService: EnterpriseService) { }
 
-    @UseGuards(JwtAuthGuard)
+    //*ADMIN cria uma nova empresa
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.ADMINISTRATOR)
     @Post()
-    @ApiOperation({ summary: 'Cria uma nova empresa' })
+    @ApiOperation({
+        summary: '(ADMINISTRADOR) Criar nova empresa',
+        description: 'Cria uma nova empresa no sistema. Apenas usuários com papel **ADMINISTRADOR** podem acessar esta rota.',
+    })
+    @ApiResponse({ status: 201, description: 'Empresa criada com sucesso.' })
+    @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
+    @ApiResponse({ status: 400, description: 'Dados inválidos.' })
     @ApiBody({ type: CreateEnterpriseDto })
     async createEnterprise(@Body() data: CreateEnterpriseDto) {
         return this.enterpriseService.createEnterprise(data)
     }
 
-    @UseGuards(JwtAuthGuard)
+    //*Retorna todas as empresas cadastradas
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.ADMINISTRATOR)
     @Get()
-    @ApiOperation({ summary: 'Retornar todas as empresas cadastradas' })
+    @ApiOperation({
+        summary: 'Listar todas as empresas cadastradas',
+        description: 'Retorna uma lista com todas as empresas cadastradas no sistema.',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de empresas retornada com sucesso.' })
     async findMany() {
         return this.enterpriseService.findMany()
     }
 
+    //*Retorna uma empresa pelo ID
     @Get(':id')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.ADMINISTRATOR)
-    @ApiOperation({ summary: 'Retorna uma empresa pelo ID' })
-    findOne(@Param('id') id: string) {
-        return this.enterpriseService.findOne(id);
+    @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
+    @ApiOperation({
+        summary: 'Buscar empresa pelo ID',
+        description: 'Retorna as informações de uma empresa específica com base no seu ID.',
+    })
+    @ApiResponse({ status: 200, description: 'Empresa encontrada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
+    @ApiParam({ name: 'id', description: 'ID da empresa a ser buscada', example: 'e1a4c3d0-1234-4abc-9f00-abc123def456' })
+    findOne(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string,
+        @CurrentUser('userId') userId: string, @CurrentUser('type_user') typeUser: typeUser) {
+        return this.enterpriseService.findOne(id, enterpriseId, userId, typeUser);
     }
 
+    //*Só gestores podem atualizar as informações de sua empresa
     @Put(':id')
-    @ApiOperation({ summary: 'Atualizar uma empresa' })
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER)
+    @ApiOperation({
+        summary: 'Atualizar uma empresa',
+        description: 'Atualiza os dados de uma empresa existente pelo seu ID. Acesso restrito a **GESTORES**.',
+    })
     @ApiResponse({ status: 200, description: 'Empresa atualizada com sucesso.' })
-    @ApiParam({ name: 'id', type: String, description: 'ID da empresa' })
+    @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
+    @ApiParam({ name: 'id', type: String, description: 'ID da empresa', example: 'e1a4c3d0-1234-4abc-9f00-abc123def456' })
     @ApiBody({ type: UpdateEnterpriseDto })
-    update(@Param('id') id: string, @Body() data: UpdateEnterpriseDto) {
-        return this.enterpriseService.update(id, data);
+    update(@Param('id') id: string, @Body() data: UpdateEnterpriseDto, @CurrentUser('email') email: string) {
+        return this.enterpriseService.update(id, data, email);
     }
 
+    //*deletar empresa
     @Delete(':id')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.ADMINISTRATOR)
-    @ApiOperation({ summary: 'Deleta uma empresa' })
+    @ApiOperation({
+        summary: 'Deletar empresa',
+        description: 'Remove uma empresa do sistema com base no ID informado. Apenas **ADMINISTRADORES** podem executar esta operação.',
+    })
+    @ApiResponse({ status: 200, description: 'Empresa deletada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
+    @ApiParam({ name: 'id', description: 'ID da empresa a ser deletada', example: 'e1a4c3d0-1234-4abc-9f00-abc123def456' })
     remove(@Param('id') id: string) {
         return this.enterpriseService.remove(id);
     }
 
-    @UseGuards(JwtAuthGuard)
+    //*Listar empresas que estão aguardando aprovação do ADMIN
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.ADMINISTRATOR)
-     @ApiOperation({ summary: 'Retornar todas as empresas que estão solicitando aprovação' })
+    @ApiOperation({
+        summary: 'Listar empresas pendentes de aprovação',
+        description: 'Retorna todas as empresas que estão aguardando aprovação do administrador.',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de empresas pendentes retornada com sucesso.' })
     @Get('/pending/approve')
     async getPending() {
         return this.enterpriseService.getPendingEnterprises();
     }
 
-    @UseGuards(JwtAuthGuard)
+    //*ADMIN aprovar cadastro de empresa
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.ADMINISTRATOR)
-     @ApiOperation({ summary: 'Aprovar cadastro de uma empresa' })
+    @ApiOperation({
+        summary: 'Aprovar cadastro de empresa',
+        description: 'Aprova a criação de uma empresa que está com o status pendente. Apenas **ADMINISTRADORES** têm acesso.',
+    })
+    @ApiResponse({ status: 200, description: 'Empresa aprovada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Empresa não encontrada ou já aprovada.' })
+    @ApiParam({ name: 'id', description: 'ID da empresa a ser aprovada', example: 'e1a4c3d0-1234-4abc-9f00-abc123def456' })
     @Post(':id/approve')
     async approve(
         @Param('id') id: string
@@ -80,7 +129,12 @@ export class EnterpriseController {
 
     //*rota publica para se cadastrar
     @Post('public')
-     @ApiOperation({ summary: 'Rota pública para empresa ser cadastrada' })
+    @ApiOperation({
+        summary: 'Cadastro público de empresa',
+        description: 'Rota pública que permite que empresas realizem o cadastro inicial no sistema sem precisar de autenticação.',
+    })
+    @ApiResponse({ status: 201, description: 'Empresa cadastrada com sucesso. Aguardando aprovação do administrador.' })
+    @ApiResponse({ status: 400, description: 'Dados inválidos.' })
     async createPublic(@Body() dto: CreateEnterpriseDto) {
         return this.enterpriseService.createEnterprisePublic(dto);
     }

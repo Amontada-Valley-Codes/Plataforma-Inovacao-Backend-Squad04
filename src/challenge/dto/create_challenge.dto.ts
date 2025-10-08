@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ChallengeArea, ChallengeVisibility } from '@prisma/client';
+import { ChallengeArea } from '@prisma/client';
 import { IsString, IsNotEmpty, IsDateString, IsEnum, IsOptional } from 'class-validator';
 
 export class createChallengeDto {

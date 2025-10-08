@@ -15,6 +15,11 @@ export class InviteService {
 
     //*cria convite para novo usuario(ROTA DE GESTOR)
     async createInvite(dto: InviteDto, enterpriseId: string) {
+
+        if (!enterpriseId) {
+            throw new ForbiddenException('Usuário não está associado a nenhuma empresa(ACESSO NEGADO).');
+        }
+
         // Verifica se a empresa existe
         const enterprise = await this.prisma.enterprise.findUnique({ where: { id: enterpriseId } });
         if (!enterprise) throw new ForbiddenException('Empresa não encontrada.');
@@ -39,7 +44,7 @@ export class InviteService {
 
         // Gera link e envia email
         const link = `http://localhost:3001/api#/Invite/InviteController_invite=$${token}`;
-        await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
+        // await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
 
         return {
             message: 'Convite enviado com sucesso',
@@ -68,7 +73,7 @@ export class InviteService {
 
         // Envia email
         const link = `http://localhost:3001/api#/auth=${token}`;
-        await this.email.sendRegistrationLink(emailGestor, enterpriseName, link);
+        // await this.email.sendRegistrationLink(emailGestor, enterpriseName, link);
 
         return {
             message: 'Convite de gestor enviado com sucesso',
