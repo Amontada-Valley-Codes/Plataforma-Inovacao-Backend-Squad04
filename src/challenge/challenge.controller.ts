@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { ChallengeStatus, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -9,55 +9,75 @@ import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
 
 @Controller('challenge')
 export class ChallengeController {
     constructor(private readonly challengeService: ChallengeService) { }
 
+    //*Cria um novo desafio(APENAS USUARIO COMUM)
     @Post()
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.COMMON)
     @ApiBody({ type: createChallengeDto })
-    @ApiOperation({ summary: 'Criar novo desafio' })
+    @ApiOperation({ summary: 'Criar novo desafio', description: 'Cria um desafio vinculado à empresa do usuário logado.' })
+    @ApiResponse({ status: 201, description: 'Desafio criado com sucesso.' })
+    @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
+    @ApiResponse({ status: 403, description: 'acesso negado' })
     async createChallenge(@Body() data: createChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string,
-        @CurrentUser('userId') userId: string,) {
+        @CurrentUser('userId') userId: string) {
         return this.challengeService.createChallenge(data, enterpriseId, userId)
     }
 
-    @ApiOperation({ summary: 'Listar apenas os desafios publicos' })
+    //*Lista apenas os desafios públicos(ROTA PUBLICA)
+    @ApiOperation({ summary: 'Listar desafios públicos', description: 'Retorna todos os desafios que estão com visibilidade pública.' })
+    @ApiResponse({ status: 200, description: 'Lista de desafios públicos retornada com sucesso.' })
     @Get('public')
     async chePublic() {
         return this.challengeService.chellengePublic()
     }
 
-    @ApiOperation({ summary: 'Listar todos os desafios da empresa do usuario logado' })
-    @UseGuards(JwtAuthGuard)
+    //*Lista os desafios da empresa do usuario logado / admin ver todos os desafios
+    @ApiOperation({ summary: 'Listar desafios da empresa', description: 'Retorna todos os desafios da empresa do usuário logado.' })
+    @ApiResponse({ status: 200, description: 'Lista de desafios da empresa retornada com sucesso.' })
+    @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
     @Get()
-    async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string) {
-        return this.challengeService.findAll(enterpriseId)
+    async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
+        return this.challengeService.findAll(enterpriseId, typeUser)
     }
 
+    //*Retorna um desafio pelo id / admin pode acessar de qualquer desafio
     @Get(':id')
-    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Retorna desafio por ID', description: 'Retorna um desafio específico pelo seu ID dentro da empresa do usuário logado.' })
+    @ApiResponse({ status: 200, description: 'Desafio retornado com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
     @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
-    async findUnique(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string) {
-        return this.challengeService.findChallenge(id, enterpriseId)
+    async findUnique(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
+        return this.challengeService.findChallenge(id, enterpriseId, typeUser)
     }
 
+    //*atualizar um desafio, apenas o criador do desafio pode atualiza-lo
     @Put(':id')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
+    @ApiOperation({ summary: 'Atualizar desafio', description: 'Atualiza os dados de um desafio específico pelo ID.' })
+    @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+    @ApiResponse({ status: 403, description: 'Usuario não é o criador do desafio.' })
+    @Roles(typeUser.COMMON)
     @ApiOperation({ summary: 'Atualizar um desafio' })
-    async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string) {
-        return this.challengeService.updateChallege(id, data, enterpriseId)
+    async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('userId') userId: string) {
+        return this.challengeService.updateChallege(id, data, enterpriseId, userId)
     }
 
+    //*Filtrar por status
     @Get('search/:status')
     @ApiQuery({
         name: 'status',
@@ -67,29 +87,36 @@ export class ChallengeController {
             'Selecione um status para filtrar os desafios.',
         example: 'GENERATION',
     })
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR)
-    @ApiOperation({ summary: 'Lista os desafios de acordo com seu status' })
-    async statusChallenge(@Query('status') status: ChallengeStatus, @CurrentUser('enterpriseId') enterpriseId: string) {
-        return this.challengeService.returnChallengeStatus(status, enterpriseId)
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
+    @ApiOperation({ summary: 'Filtrar desafios por status', description: 'Lista os desafios filtrando pelo status informado.' })
+    @ApiResponse({ status: 200, description: 'Desafios filtrados retornados com sucesso.' })
+    async statusChallenge(@Query('status') status: ChallengeStatus, @CurrentUser('enterpriseId') enterpriseId: string,
+        @CurrentUser('type_user') typeUser: typeUser) {
+        return this.challengeService.returnChallengeStatus(status, enterpriseId, typeUser)
     }
 
+    //*Atualizar status do desafio
     @Patch('/:id/status')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.MANAGER)
-    @ApiOperation({ summary: 'Alterar apenas o status de um desafio' })
+    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, IDEATION, DETAILED_SCREENING, EXPERIMENTATION)' })
+    @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
         return this.challengeService.putStatus(id, status, enterpriseId)
     }
 
-    
+    //*Alterar visibilidade do desafio
     @Patch('/:id/visibility')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.MANAGER)
-    @ApiOperation({ summary: 'Alterar a visibilidade de um desafio' })
+    @ApiOperation({ summary: 'Alterar visibilidade do desafio', description: 'Permite atualizar a visibilidade de um desafio (PUBLIC ou INTERNAL).' })
+    @ApiResponse({ status: 200, description: 'Visibilidade do desafio alterada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     async putChallengeVisibi(@Param('id') id: string, @Body() visibility: UpdateVisibilityDto, @CurrentUser('enterpriseId') enterpriseId: string) {
         return this.challengeService.putVisibility(id, visibility, enterpriseId)
     }
