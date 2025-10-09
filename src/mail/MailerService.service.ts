@@ -17,6 +17,18 @@ export class MailerService {
     });
   }
 
+  // Método genérico para enviar qualquer e-mail
+async sendMail(options: { to: string; subject: string; text?: string; html?: string }) {
+    return this.transporter.sendMail({
+        from: `Novo desafio!<${process.env.EMAIL}>`,
+        to: options.to,
+        subject: options.subject,
+        text: options.text,
+        html: options.html || `<p>${options.text}</p>`,
+    });
+}
+
+
   async sendRegistrationLink(emailDestinatario: string, empresaName: string, link: string) {
 
     const mailOptions = {

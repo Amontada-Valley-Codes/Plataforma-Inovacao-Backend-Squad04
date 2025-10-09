@@ -35,7 +35,7 @@ export class ChallengeController {
     @ApiResponse({ status: 200, description: 'Lista de desafios públicos retornada com sucesso.' })
     @Get('public')
     async chePublic() {
-        return this.challengeService.chellengePublic()
+        return this.challengeService.challengePublic()
     }
 
     //*Lista os desafios da empresa do usuario logado / admin ver todos os desafios
