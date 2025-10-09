@@ -27,9 +27,10 @@ model Users {
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
 
-  ideia     Ideia[]
-  IdeaLike  IdeaLike[]
-  challenge Challenge[]
+  ideia         Ideia[]
+  IdeaLike      IdeaLike[]
+  challenge     Challenge[]
+  Comment_ideia Comment_ideia[]
 }
 
 enum request_status {
@@ -110,7 +111,7 @@ model Challenge {
   endDate              DateTime //data de fim
   area                 ChallengeArea //area do desafio
   description          String
-  visibility           ChallengeVisibility @default(PRIVATE)//visibilidade do desafio
+  visibility           ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
   status               ChallengeStatus     @default(GENERATION)
   createdAt            DateTime            @default(now())
   strategic_alignment  String? //alinhamento estrategico
@@ -126,15 +127,27 @@ model Challenge {
   usersId      String
 }
 
+model Comment_ideia {
+  id      String @id @default(uuid())
+  comment String
+  ideiaId String
+  ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+  userId  String
+  users   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+   @@unique([userId, ideiaId])
+}
+
 model Ideia {
-  id          String     @id @default(uuid())
-  ideia       String
-  createdAt   DateTime   @default(now())
-  challengeId String
-  challenge   Challenge  @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  userId      String
-  users       Users      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  IdeaLike    IdeaLike[]
+  id            String          @id @default(uuid())
+  ideia         String
+  createdAt     DateTime        @default(now())
+  challengeId   String
+  challenge     Challenge       @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId        String
+  users         Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  IdeaLike      IdeaLike[]
+  Comment_ideia Comment_ideia[]
 
   @@unique([userId, challengeId])
 }
