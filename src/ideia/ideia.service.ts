@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class IdeiaService {
@@ -10,23 +11,32 @@ export class IdeiaService {
 
         const existChallenge = await this.prisma.challenge.findUnique({ where: { id: challengeIds } })
         if (!existChallenge) throw new NotFoundException('desafio nao encontrado!')
-
-        const comment = await this.prisma.ideia.create({
-            data: {
-                ideia: ideia,
-                userId: idUser,
-                challengeId: challengeIds,
-            },
-            include: {
-                users: { select: { name: true } }
+        try {
+            const comment = await this.prisma.ideia.create({
+                data: {
+                    ideia: ideia,
+                    userId: idUser,
+                    challengeId: challengeIds,
+                },
+                include: {
+                    users: { select: { name: true } }
+                }
+            })
+            return comment
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                // Retorna um erro 409 amigável
+                throw new ConflictException(
+                    'Você já enviou uma ideia para esse desafio. Cada usuário só pode enviar uma.'
+                );
             }
-        })
-        return comment
+            throw error;
+        }
     }
 
     //*curtir/discurtir ideia
     async toggleLike(userId: string, ideiaId: string) {
-        
+
         const foundId = await this.prisma.ideia.findUnique({
             where: { id: ideiaId }
         })

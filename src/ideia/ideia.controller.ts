@@ -6,6 +6,7 @@ import { IdeiaService } from './ideia.service';
 import { Roles } from 'src/decorators/roles.decorator';
 import { typeUser } from '@prisma/client';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { CreateIdeiaDto } from './dto/create_ideia.dto';
 
 
 @Controller('ideia')
@@ -23,16 +24,7 @@ export class IdeiaController {
         description: 'ID do desafio onde a ideia será adicionada',
         example: '123e4567-e89b-12d3-a456-426614174000',
     })
-    @ApiBody({
-        description: 'Objeto com a ideia a ser criada',
-        schema: {
-            type: 'object',
-            properties: {
-                ideia: { type: 'string', example: 'Criar uma praça central com área de lazer e wi-fi gratuito.' },
-            },
-            required: ['ideia'],
-        },
-    })
+    @ApiBody({type:CreateIdeiaDto})
     @ApiResponse({ status: 201, description: 'Ideia criada com sucesso.' })
     @ApiResponse({ status: 400, description: 'Dados inválidos.' })
     @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
@@ -79,25 +71,7 @@ export class IdeiaController {
     })
     @ApiResponse({
         status: 200,
-        description: 'Lista de ideias retornada com sucesso.',
-        schema: {
-            type: 'array',
-            items: {
-                type: 'object',
-                properties: {
-                    id: { type: 'string', example: '987e6543-e21b-32d1-a654-426614170999' },
-                    ideia: { type: 'string', example: 'Implementar coleta seletiva nos bairros centrais.' },
-                    likes: { type: 'number', example: 42 },
-                    user: {
-                        type: 'object',
-                        properties: {
-                            id: { type: 'string', example: 'user-1234-5678' },
-                            name: { type: 'string', example: 'João Silva' },
-                        },
-                    },
-                },
-            },
-        },
+        description: 'Lista de ideias retornada com sucesso.'
     })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
