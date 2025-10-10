@@ -1,6 +1,7 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { UpdateIdeiaDto } from './dto/update_ideia.dto';
 
 @Injectable()
 export class IdeiaService {
@@ -100,4 +101,60 @@ export class IdeiaService {
         };
     }
 
+    //*atualizar ideia
+    async update(id: string, userId: string, newIdeia: UpdateIdeiaDto) {
+        // Verificar se o comentario existe
+        const ideia = await this.prisma.ideia.findUnique({ where: { id } });
+        if (!ideia) throw new NotFoundException(`Não existe deia com este ID ${id}`);
+
+        const exist = await this.prisma.ideia.findFirst({ where: { id, userId } })
+        if (!exist) throw new ConflictException('você não tem permissão para atualizar esta ideia')
+
+        const commentUpdate = await this.prisma.ideia.update({
+            where: { id },
+            data: { ideia: newIdeia.ideia }
+        })
+
+        return commentUpdate
+
+    }
+
+    //*deleta uma ideia
+    async delete(
+        ideiaId: string,
+        user: { userId: string; type_user: string; enterpriseId?: string },
+    ) {
+        // 1️Busca a ideia e suas relações
+        const ideia = await this.prisma.ideia.findUnique({
+            where: { id: ideiaId },
+            include: {
+                challenge: {
+                    select: { enterpriseId: true },
+                },
+                users: true, // autor do comentário
+            },
+        });
+
+        if (!ideia) throw new NotFoundException('ideia não encontrada.');
+
+        // Verifica se é o autor do comentário
+        const isAuthor = ideia.userId === user.userId;
+
+        // Verifica se é gestor da mesma empresa
+        const isGestorDaEmpresa =
+            user.type_user === 'MANAGER' &&
+            ideia.challenge.enterpriseId === user.enterpriseId;
+
+        // Bloqueia se não for autor nem gestor da empresa
+        if (!isAuthor && !isGestorDaEmpresa) {
+            throw new ForbiddenException('Você não tem permissão para apagar esta ideia.');
+        }
+
+        //Deleta a ideia
+        await this.prisma.ideia.delete({
+            where: { id: ideiaId },
+        });
+
+        return { message: 'ideia removida com sucesso.' };
+    }
 }

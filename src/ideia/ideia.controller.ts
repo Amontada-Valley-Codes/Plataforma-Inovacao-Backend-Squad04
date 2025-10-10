@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { IdeiaService } from './ideia.service';
@@ -7,6 +7,7 @@ import { Roles } from 'src/decorators/roles.decorator';
 import { typeUser } from '@prisma/client';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { CreateIdeiaDto } from './dto/create_ideia.dto';
+import { UpdateIdeiaDto } from './dto/update_ideia.dto';
 
 
 @Controller('ideia')
@@ -15,6 +16,7 @@ import { CreateIdeiaDto } from './dto/create_ideia.dto';
 export class IdeiaController {
     constructor(private readonly ideaService: IdeiaService) { }
 
+    //*criar nova ideia
     @ApiOperation({
         summary: 'Adicionar nova ideia em um desafio',
         description: 'Cria uma nova ideia associada a um desafio específico. O usuário precisa estar autenticado.',
@@ -24,7 +26,7 @@ export class IdeiaController {
         description: 'ID do desafio onde a ideia será adicionada',
         example: '123e4567-e89b-12d3-a456-426614174000',
     })
-    @ApiBody({type:CreateIdeiaDto})
+    @ApiBody({ type: CreateIdeiaDto })
     @ApiResponse({ status: 201, description: 'Ideia criada com sucesso.' })
     @ApiResponse({ status: 400, description: 'Dados inválidos.' })
     @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
@@ -38,7 +40,7 @@ export class IdeiaController {
         return this.ideaService.comments(user.userId, ideia, id);
     }
 
-
+    //*curtir/remover like
     @Post(':id/like')
     @ApiOperation({
         summary: 'Dar like em uma ideia',
@@ -58,6 +60,7 @@ export class IdeiaController {
         return this.ideaService.toggleLike(user.userId, id);
     }
 
+    //*listar ideias do desafio
     @Get('/:id/ideias')
     @ApiOperation({
         summary: 'Listar ideias de um desafio',
@@ -81,6 +84,26 @@ export class IdeiaController {
         return this.ideaService.returnChallengeWithIdeasAndSortedLikes(id);
     }
 
+    //*atualizar ideia(somente o autor da ideia)
+    @Put(':id')
+    @ApiOperation({ summary: 'Atualizar uma ideia existente', description: 'Permite que o autor da ideia atualize as informações da sua proposta. Apenas o **criador da ideia** pode realizar esta ação.' })
+    @ApiParam({ name: 'id', description: 'ID da ideia que o usuário criou no desafio', example: '123e4567-e89b-12d3-a456-426614174000' })
+    @ApiBody({ description: 'Dados que serão atualizados na ideia', type: UpdateIdeiaDto })
+    @ApiForbiddenResponse({ description: 'Usuário não tem permissão para atualizar esta ideia.' })
+    @ApiNotFoundResponse({ description: 'Ideia não encontrada.' })
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
+    async update(@Body() dto: UpdateIdeiaDto, @Param('id') id: string, @CurrentUser() user: { userId: string },) {
+        return this.ideaService.update(id, user.userId, dto);
+    }
 
+    //*deletar ideia de um desafio(GESTOR DA EMPRESA E DONO DA IDEIA)
+    @Delete(':id')
+    @ApiOperation({ summary: 'Excluir uma ideia', description: 'Remove uma ideia associada a um desafio. Somente o **gestor da empresa** ou o **autor da ideia** pode executar esta ação.' }) @ApiParam({ name: 'id', description: 'ID da ideia a ser removida', example: '123e4567-e89b-12d3-a456-426614174000' })
+    @ApiForbiddenResponse({ description: 'Usuário não tem permissão para remover esta ideia.' })
+    @ApiNotFoundResponse({ description: 'Ideia não encontrada.' })
+    @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
+    async delete(@Param('id') id: string, @CurrentUser() user: { userId: string; type_user: string; enterpriseId: string }) {
+        return this.ideaService.delete(id, user);
+    }
 
 }

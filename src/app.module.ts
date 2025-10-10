@@ -10,6 +10,6 @@ import { CommentIdeiaModule } from './comment-ideia/comment-ideia.module';
 @Module({
   controllers: [],
   providers: [],
-  imports: [AuthModule,InviteModule, ChallengeModule,IdeiaModule,EnterpriseModule,startupModule, CommentIdeiaModule],
+  imports: [AuthModule,InviteModule, ChallengeModule,IdeiaModule,CommentIdeiaModule,EnterpriseModule,startupModule],
 })
 export class AppModule {}
