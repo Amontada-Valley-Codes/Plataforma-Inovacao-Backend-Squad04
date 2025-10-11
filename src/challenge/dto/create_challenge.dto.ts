@@ -43,12 +43,24 @@ export class createChallengeDto {
   @IsNotEmpty()
   description: string;
 
-  @IsOptional()
-  strategic_alignment?: string
+  @ApiProperty({
+    example: 'Alinhado às metas estratégicas da empresa.',
+    description: 'Explica como o desafio se alinha à estratégia organizacional.',
+  })
+  @IsString()
+  strategic_alignment: string;
 
-  @IsOptional()
-  innovative_potential?: string
+  @ApiProperty({
+    example: 'Apresenta alto potencial de inovação no uso de tecnologias emergentes.',
+    description: 'Descreve o potencial inovador da proposta.',
+  })
+  @IsString()
+  innovative_potential: string;
 
-  @IsOptional()
-  business_relevance?: string
+  @ApiProperty({
+    example: 'Contribui para a eficiência operacional e aumento de receita.',
+    description: 'Indica a relevância do desafio para o negócio.',
+  })
+  @IsString()
+  business_relevance: string;
 }
