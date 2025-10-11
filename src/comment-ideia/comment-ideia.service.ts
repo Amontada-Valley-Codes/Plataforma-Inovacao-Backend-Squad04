@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { UpdateCommentIdeia } from './dto/update_ideia.dto';
+import { UpdateCommentIdeia } from './dto/update_ideia-comment.dto';
 
 @Injectable()
 export class CommentIdeiaService {

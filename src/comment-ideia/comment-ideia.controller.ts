@@ -1,11 +1,11 @@
 import { Body, Controller, Delete, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { CommentIdeiaService } from './comment-ideia.service';
 import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam } from '@nestjs/swagger';
-import { CreateCommentIdeia } from './dto/create_ideia.dto';
+import { CreateCommentIdeia } from './dto/create_ideia-comment.dto';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { UpdateCommentIdeia } from './dto/update_ideia.dto';
+import { UpdateCommentIdeia } from './dto/update_ideia-comment.dto';
 import { Roles } from 'src/decorators/roles.decorator';
 import { typeUser } from '@prisma/client';
 
