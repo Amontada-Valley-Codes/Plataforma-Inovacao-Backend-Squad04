@@ -31,6 +31,7 @@ model Users {
   IdeaLike      IdeaLike[]
   challenge     Challenge[]
   Comment_ideia Comment_ideia[]
+  checklist     checklist[]
 }
 
 enum request_status {
@@ -121,10 +122,21 @@ model Challenge {
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
 
-  Enterprise   Enterprise @relation(fields: [enterpriseId], references: [id])
+  Enterprise   Enterprise  @relation(fields: [enterpriseId], references: [id])
   enterpriseId String
-  Users        Users      @relation(fields: [usersId], references: [id])
+  Users        Users       @relation(fields: [usersId], references: [id])
   usersId      String
+  checklist    checklist[]
+}
+
+model checklist {
+  id          String    @id @default(uuid())
+  text        String
+  completed   Boolean   @default(false)
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  Users       Users     @relation(fields: [usersId], references: [id])
+  usersId     String
 }
 
 model Comment_ideia {
@@ -135,7 +147,7 @@ model Comment_ideia {
   userId  String
   users   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-   @@unique([userId, ideiaId])
+  @@unique([userId, ideiaId])
 }
 
 model Ideia {
