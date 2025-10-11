@@ -17,41 +17,25 @@ export class IdeiaController {
     constructor(private readonly ideaService: IdeiaService) { }
 
     //*criar nova ideia
-    @ApiOperation({
-        summary: 'Adicionar nova ideia em um desafio',
-        description: 'Cria uma nova ideia associada a um desafio específico. O usuário precisa estar autenticado.',
-    })
-    @ApiParam({
-        name: 'id',
-        description: 'ID do desafio onde a ideia será adicionada',
-        example: '123e4567-e89b-12d3-a456-426614174000',
-    })
+    @ApiOperation({ summary: 'Adicionar nova ideia em um desafio', description: 'Cria uma nova ideia associada a um desafio específico. O usuário precisa estar autenticado.', })
+    @ApiParam({ name: 'id', description: 'ID do desafio onde a ideia será adicionada', example: '123e4567-e89b-12d3-a456-426614174000', })
     @ApiBody({ type: CreateIdeiaDto })
     @ApiResponse({ status: 201, description: 'Ideia criada com sucesso.' })
     @ApiResponse({ status: 400, description: 'Dados inválidos.' })
     @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
     @Post('/:id')
     @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
-    async idea(
-        @CurrentUser() user: { userId: string },
-        @Body('ideia') ideia: string,
-        @Param('id') id: string,
-    ) {
+    async idea(@CurrentUser() user: { userId: string }, @Body('ideia') ideia: string, @Param('id') id: string,) {
         return this.ideaService.comments(user.userId, ideia, id);
     }
 
     //*curtir/remover like
     @Post(':id/like')
     @ApiOperation({
-        summary: 'Dar like em uma ideia',
-        description:
+        summary: 'Dar like em uma ideia', description:
             'Permite ao usuário curtir ou remover o like de uma ideia existente. Se o usuário já tiver curtido, a ação será revertida (toggle).',
     })
-    @ApiParam({
-        name: 'id',
-        description: 'ID da ideia que será curtida/descurtida',
-        example: '321e4567-e89b-12d3-a456-426614174111',
-    })
+    @ApiParam({ name: 'id', description: 'ID da ideia que será curtida/descurtida', example: '321e4567-e89b-12d3-a456-426614174111', })
     @ApiResponse({ status: 200, description: 'Like adicionado ou removido com sucesso.' })
     @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
     @ApiResponse({ status: 404, description: 'Ideia não encontrada.' })
@@ -63,24 +47,14 @@ export class IdeiaController {
     //*listar ideias do desafio
     @Get('/:id/ideias')
     @ApiOperation({
-        summary: 'Listar ideias de um desafio',
-        description:
+        summary: 'Listar ideias de um desafio', description:
             'Retorna todas as ideias associadas a um desafio específico, incluindo quantidade de curtidas e informações dos usuários que criaram as ideias. As ideias são retornadas ordenadas por número de curtidas.',
     })
-    @ApiParam({
-        name: 'id',
-        description: 'ID do desafio cujas ideias serão listadas',
-        example: '123e4567-e89b-12d3-a456-426614174000',
-    })
-    @ApiResponse({
-        status: 200,
-        description: 'Lista de ideias retornada com sucesso.'
-    })
+    @ApiParam({ name: 'id', description: 'ID do desafio cujas ideias serão listadas', example: '123e4567-e89b-12d3-a456-426614174000', })
+    @ApiResponse({ status: 200, description: 'Lista de ideias retornada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
-    async Returnideias(
-        @Param('id') id: string,
-    ) {
+    async Returnideias(@Param('id') id: string) {
         return this.ideaService.returnChallengeWithIdeasAndSortedLikes(id);
     }
 
@@ -98,7 +72,8 @@ export class IdeiaController {
 
     //*deletar ideia de um desafio(GESTOR DA EMPRESA E DONO DA IDEIA)
     @Delete(':id')
-    @ApiOperation({ summary: 'Excluir uma ideia', description: 'Remove uma ideia associada a um desafio. Somente o **gestor da empresa** ou o **autor da ideia** pode executar esta ação.' }) @ApiParam({ name: 'id', description: 'ID da ideia a ser removida', example: '123e4567-e89b-12d3-a456-426614174000' })
+    @ApiOperation({ summary: 'Excluir uma ideia', description: 'Remove uma ideia associada a um desafio. Somente o **gestor da empresa** ou o **autor da ideia** pode executar esta ação.' })
+    @ApiParam({ name: 'id', description: 'ID da ideia a ser removida', example: '123e4567-e89b-12d3-a456-426614174000' })
     @ApiForbiddenResponse({ description: 'Usuário não tem permissão para remover esta ideia.' })
     @ApiNotFoundResponse({ description: 'Ideia não encontrada.' })
     @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
