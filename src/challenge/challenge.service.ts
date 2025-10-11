@@ -59,7 +59,12 @@ export class ChallengeService {
                 name: true,
                 endDate: true,
                 status: true,
-                visibility: true
+                visibility: true,
+                Enterprise: {
+                    select: {
+                        name: true
+                    }
+                }
             }
         })
     }
