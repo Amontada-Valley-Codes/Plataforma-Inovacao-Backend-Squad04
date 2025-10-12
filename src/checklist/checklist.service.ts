@@ -15,9 +15,7 @@ export class ChecklistService {
             select: { enterpriseId: true },
         });
 
-        if (!challenge) {
-            throw new NotFoundException('Desafio não encontrado');
-        }
+        if (!challenge)throw new NotFoundException('Desafio não encontrado')
 
         // Busca o usuário e verifica se pertence à mesma empresa
         const user = await this.prisma.users.findUnique({
@@ -25,16 +23,9 @@ export class ChecklistService {
             select: { enterpriseId: true },
         });
 
-        if (!user) {
-            throw new NotFoundException('Usuário não encontrado');
-        }
+        if (!user) throw new NotFoundException('Usuário não encontrado');
 
-        // Se o usuário não tiver empresa ou for diferente da do challenge
-        if (user.enterpriseId !== challenge.enterpriseId) {
-            throw new ForbiddenException(
-                'Usuário não pertence à empresa responsável por este desafio',
-            );
-        }
+        if (user.enterpriseId !== challenge.enterpriseId) {throw new ForbiddenException('Usuário não pertence à empresa responsável por este desafio',);}
 
         // Se tudo certo, cria o checklist
         return this.prisma.checklist.create({
