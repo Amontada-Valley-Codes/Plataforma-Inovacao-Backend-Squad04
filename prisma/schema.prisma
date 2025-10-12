@@ -110,6 +110,8 @@ enum ChallengeStatus {
   IDEATION
   DETAILED_SCREENING
   EXPERIMENTATION
+  APPROVE
+  DISAPPROVE
 }
 
 enum ChallengeArea {

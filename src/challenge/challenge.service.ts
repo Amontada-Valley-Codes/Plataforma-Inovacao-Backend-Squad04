@@ -181,4 +181,14 @@ export class ChallengeService {
         })
     }
 
+    async historical(enterpriseId: string) {
+        return this.prisma.challenge.findMany({
+            where: {
+                enterpriseId,
+                status: {
+                    in: ["APPROVE", "DISAPPROVE"],
+                },
+            },
+        });
+    }
 }

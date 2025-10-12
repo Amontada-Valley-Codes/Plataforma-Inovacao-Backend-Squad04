@@ -50,6 +50,18 @@ export class ChallengeController {
         return this.challengeService.findAll(enterpriseId, typeUser)
     }
 
+    //*Histórico de desafios (status aprovado ou reprovado)
+    @Get('/historical')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Lista Histórico de dasafios da Empresa',
+        description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão (Aprovado ou Reprovado). O filtro é aplicado automaticamente usando o `enterpriseId` extraído do token JWT.',
+    })
+    async historical(@CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.historical(enterpriseId)
+    }
+
     //*Retorna um desafio pelo id / admin pode acessar de qualquer desafio
     @Get(':id')
     @ApiOperation({ summary: 'Retorna desafio por ID', description: 'Retorna um desafio específico pelo seu ID dentro da empresa do usuário logado.' })
