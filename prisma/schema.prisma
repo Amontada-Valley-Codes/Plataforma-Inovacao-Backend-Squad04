@@ -34,6 +34,26 @@ model Users {
   checklist     checklist[]
 }
 
+model experimentation {
+  id              String    @id @default(uuid())
+  objective       String
+  minDelivery     String
+  deadline        String
+  testEnvironment String
+  maturityLevel   Int
+  challengeId     String    @unique
+  challenge       Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  Kpis            Kpis[]
+}
+
+model Kpis {
+  id                String          @id @default(uuid())
+  name              String
+  target            String?
+  experimentationId String
+  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+}
+
 enum request_status {
   PENDING
   REVIEW
@@ -122,11 +142,12 @@ model Challenge {
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
 
-  Enterprise   Enterprise  @relation(fields: [enterpriseId], references: [id])
-  enterpriseId String
-  Users        Users       @relation(fields: [usersId], references: [id])
-  usersId      String
-  checklist    checklist[]
+  Enterprise      Enterprise        @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId    String
+  Users           Users             @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId         String
+  checklist       checklist[]
+  experimentation experimentation[]
 }
 
 model checklist {
@@ -134,8 +155,8 @@ model checklist {
   text        String
   completed   Boolean   @default(false)
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
-  Users       Users     @relation(fields: [usersId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  Users       Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
   usersId     String
 }
 

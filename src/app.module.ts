@@ -7,10 +7,11 @@ import { IdeiaModule } from './ideia/ideia.module';
 import { InviteModule } from './invite/invite.module';
 import { CommentIdeiaModule } from './comment-ideia/comment-ideia.module';
 import { ChecklistModule } from './checklist/checklist.module';
+import { ExperimentationModule } from './experimentation/experimentation.module';
 
 @Module({
   controllers: [],
   providers: [],
-  imports: [AuthModule,InviteModule,ChecklistModule, ChallengeModule,IdeiaModule,CommentIdeiaModule,EnterpriseModule,startupModule],
+  imports: [AuthModule,InviteModule,ChecklistModule, ChallengeModule,IdeiaModule,CommentIdeiaModule,ExperimentationModule,EnterpriseModule,startupModule],
 })
 export class AppModule {}
