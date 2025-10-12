@@ -56,7 +56,7 @@ export class ChallengeController {
     @ApiBearerAuth()
     @ApiOperation({
         summary: 'Lista Histórico de dasafios da Empresa',
-        description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão (Aprovado ou Reprovado). O filtro é aplicado automaticamente usando o `enterpriseId` extraído do token JWT.',
+        description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
     })
     async historical(@CurrentUser('enterpriseId') enterpriseId: string) {
         return this.challengeService.historical(enterpriseId)

@@ -76,6 +76,13 @@ export class ChallengeService {
                 throw new ForbiddenException('Acesso negado');
             }
             return this.prisma.challenge.findMany({
+                where: {
+                    status: {
+                        not: {
+                            in: ["APPROVE", "DISAPPROVE"],
+                        },
+                    },
+                },
                 include: {
                     Users: {
                         select: {
@@ -86,7 +93,14 @@ export class ChallengeService {
             });
         }
         const challenges = await this.prisma.challenge.findMany({
-            where: { enterpriseId },
+            where: {
+                enterpriseId,
+                status: {
+                    not: {
+                        in: ["APPROVE", "DISAPPROVE"],
+                    },
+                },
+            },
             include: {
                 Users: {
                     select: {
