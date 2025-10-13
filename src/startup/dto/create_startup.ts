@@ -22,7 +22,7 @@ export class CreateStartupDto {
   @ApiProperty({
     description: 'Segmento principal de atuação da startup.',
     enum: segment,
-    example: 'HEALTHCARE',
+    example: 'TECHNOLOGY',
   })
   @IsEnum(segment)
   industry_segment: segment;
@@ -50,7 +50,7 @@ export class CreateStartupDto {
   @ApiProperty({
     description: 'Estágio de maturidade da startup, de acordo com o modelo de crescimento.',
     enum: maturity,
-    example: 'SCALE_UP',
+    example: 'IDEATION',
   })
   @IsEnum(maturity)
   maturity_stage: maturity;

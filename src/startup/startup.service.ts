@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import * as fs from 'fs';
 import path from "path";
@@ -15,6 +15,8 @@ export class ServiceStartup {
   // ======================
 
   async create(data: CreateStartupDto) {
+    const exist = await this.prisma.startup.findUnique({ where: { cnpj: data.cnpj } })
+    if (exist) throw new ConflictException('Empresa com esse cnpj já existe.')
     return this.prisma.startup.create({ data });
   }
 
@@ -45,7 +47,7 @@ export class ServiceStartup {
   //*Filtrar por segmento (enum único)
   async segmentFilter(segment: segment) {
     return this.prisma.startup.findMany({
-      where: { industry_segment: {equals: segment} },
+      where: { industry_segment: { equals: segment } },
     });
   }
 
