@@ -21,29 +21,7 @@ export class startupController {
     @ApiBody({
         description: 'Objeto com os dados necessários para cadastrar uma startup.',
         required: true,
-        type: CreateStartupDto,
-        examples: {
-            exemplo1: {
-                summary: 'Startup de saúde',
-                value: {
-                    name: 'HealthTrack',
-                    description: 'Plataforma de monitoramento de saúde por IA',
-                    segment: 'HEALTH',
-                    technologies: ['AI', 'IOT'],
-                    problemsSolved: ['HEALTHCARE'],
-                },
-            },
-            exemplo2: {
-                summary: 'Startup de educação',
-                value: {
-                    name: 'EduTech',
-                    description: 'Plataforma de cursos com realidade aumentada',
-                    segment: 'EDUCATION',
-                    technologies: ['VR', 'CLOUD'],
-                    problemsSolved: ['EDUCATION'],
-                },
-            },
-        },
+        type: CreateStartupDto
     })
     @ApiResponse({
         status: 201,
@@ -125,16 +103,7 @@ export class startupController {
     @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiBody({
         description: 'Dados para atualização da startup',
-        type: UpdateStartupDto,
-        examples: {
-            exemploAtualizacao: {
-                summary: 'Atualizar descrição e tecnologias',
-                value: {
-                    description: 'Nova descrição atualizada da startup',
-                    technologies: ['AI', 'BLOCKCHAIN'],
-                },
-            },
-        },
+        type: UpdateStartupDto
     })
     @ApiResponse({ status: 200, description: 'Startup atualizada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
