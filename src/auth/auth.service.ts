@@ -6,6 +6,8 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
 import { CloudinaryService } from './types/cloudinary.service';
 import { ImageObject } from './types/image-object';
+import { Users } from '@prisma/client';
+import { UpdateUserDto } from './dto/update-user.dto';
 @Injectable()
 export class AuthService {
     constructor(private jwt: JwtService, private prisma: PrismaService, private readonly cloudinaryService: CloudinaryService) { }
@@ -42,8 +44,8 @@ export class AuthService {
     }
 
     //*Registrar usuario e com token
-    async register(data:{name:string, email: string, phone: string, password: string, token: string, images: ImageObject[]}) {
-        const invite = await this.prisma.convite.findUnique({ where: { token:data.token } });
+    async register(data: { name: string, email: string, phone: string, password: string, token: string, images: ImageObject[] }) {
+        const invite = await this.prisma.convite.findUnique({ where: { token: data.token } });
 
         if (!invite) throw new BadRequestException('Convite inválido');
         if (invite.used) throw new BadRequestException('Convite já usado');
@@ -58,7 +60,7 @@ export class AuthService {
                 password: hashedPassword,
                 type_user: invite.type_user,
                 enterpriseId: invite.enterpriseId,
-                images:data.images
+                images: data.images
             },
             select: { id: true, name: true, email: true, type_user: true, enterpriseId: true },
         });
@@ -71,5 +73,38 @@ export class AuthService {
         return { message: 'Usuário cadastrado com sucesso', userId: user.id };
     }
 
-}
 
+    async update(id: string, newdata: UpdateUserDto, newImages?: Buffer[]) {
+        const user = await this.prisma.users.findUnique({ where: { id } });
+        if (!user) throw new BadRequestException('usuario não encontrado');
+
+        let images = user.images as ImageObject[];
+
+        // Se forem enviadas novas imagens
+        if (newImages && newImages.length > 0) {
+            // Deletar imagens antigas
+            await Promise.all(images.map(img => this.cloudinaryService.deleteImage(img.public_id)));
+            // Upload das novas imagens
+            images = await Promise.all(newImages.map(file => this.cloudinaryService.uploadImage(file)));
+        }
+
+        return await this.prisma.users.update({
+            where: { id },
+            data: {
+                ...newdata,
+                ...(newImages ?
+                    { images: JSON.parse(JSON.stringify(images)) } : {}),
+            },
+            select: {
+                name: true,
+                email: true,
+                phone: true,
+                images: true,
+            }
+
+        })
+    }
+
+    
+
+}

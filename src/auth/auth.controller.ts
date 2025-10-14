@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Post, UploadedFiles, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Param, Post, Put, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiOperation } from "@nestjs/swagger";
@@ -7,6 +7,7 @@ import { RegisterUserDto } from "./dto/register-user.dto";
 import { CloudinaryService } from "./types/cloudinary.service";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import { extname } from "path";
+import { UpdateUserDto } from "./dto/update-user.dto";
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService, private readonly cloudinaryService: CloudinaryService) { }
@@ -80,4 +81,52 @@ export class AuthController {
     })
   }
 
+    //ATUALIZAR LOCAL
+  @Put(':id')
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Atualizar um usuario e suas imagens' })
+  @ApiBody({
+    description: 'formulário atualização de usuario',
+    schema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', example: 'flávia' },
+        email: { type: 'string', example: 'monteiroflaviaeduarda2gmail.com' },
+        phone: { type: 'string', example: '11999999999' },
+         images: {
+          type: 'array',
+          items: {
+            type: 'string',
+            format: 'binary',
+          },
+          description: 'Máximo de 1 imagem',
+        },
+      },
+    },
+  })
+  @UseInterceptors(
+    FilesInterceptor('images', 1, {
+      limits: {
+        files: 1,
+        fileSize: 2 * 1024 * 1024, // 2MB
+      },
+      fileFilter: (req, file, cb) => {
+        const allowedExtensions = ['.jpg', '.jpeg', '.png'];
+        const ext = extname(file.originalname).toLowerCase();
+        if (allowedExtensions.includes(ext)) {
+          cb(null, true);
+        } else {
+          cb(new BadRequestException('Apenas arquivos JPG, JPEG e PNG são permitidos!'), false);
+        }
+      },
+    }),
+  )
+  async updatePlace(
+    @Param('id') id: string,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body() body: UpdateUserDto,
+  ) {
+    const newImages = files?.map(file => file.buffer);
+    return this.authService.update(id, body, newImages);
+  }
 }
