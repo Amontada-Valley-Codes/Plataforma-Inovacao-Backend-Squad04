@@ -1,7 +1,7 @@
-import { BadRequestException, Body, Controller, Param, Post, Put, UploadedFiles, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Put, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
-import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiOperation } from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiResponse } from "@nestjs/swagger";
 import { LoginResponseDto } from "./dto/login-response.dto";
 import { RegisterUserDto } from "./dto/register-user.dto";
 import { CloudinaryService } from "./types/cloudinary.service";
@@ -129,4 +129,70 @@ export class AuthController {
     const newImages = files?.map(file => file.buffer);
     return this.authService.update(id, body, newImages);
   }
+
+  @Get()
+  @ApiOperation({ summary: 'Listar todos os usuários' })
+  @ApiOkResponse({
+    description: 'Lista retornada com sucesso.',
+    schema: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', example: 'a1b2c3d4-1234-5678-90ab-abcdef123456' },
+          name: { type: 'string', example: 'Flávia Monteiro' },
+          email: { type: 'string', example: 'flavia@email.com' },
+          phone: { type: 'string', example: '11999999999' },
+          createdAt: { type: 'string', format: 'date-time', example: '2025-10-14T17:00:00.000Z' },
+          images: {
+            type: 'array',
+            items: { type: 'string', example: 'https://res.cloudinary.com/exemplo/image.jpg' },
+          },
+        },
+      },
+    },
+  })
+  async findAll() {
+    return await this.authService.findAll();
+  }
+@Get(':id')
+  @ApiOperation({ summary: 'Buscar usuário pelo ID' })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do usuário a ser buscado',
+    type: 'string',
+    example: 'a1b2c3d4-1234-5678-90ab-abcdef123456',
+  })
+  @ApiOkResponse({
+    description: 'Usuário encontrado com sucesso.',
+    schema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', example: 'a1b2c3d4-1234-5678-90ab-abcdef123456' },
+        name: { type: 'string', example: 'Flávia Monteiro' },
+        email: { type: 'string', example: 'flavia@email.com' },
+        phone: { type: 'string', example: '11999999999' },
+        createdAt: { type: 'string', format: 'date-time', example: '2025-10-14T17:00:00.000Z' },
+        images: {
+          type: 'array',
+          items: { type: 'string', example: 'https://res.cloudinary.com/exemplo/image.jpg' },
+        },
+      },
+    },
+  })
+  @ApiNotFoundResponse({ description: 'Usuário não encontrado.' })
+  findOne(@Param('id') id: string) {
+    return this.authService.findOne(id);
+  }
+
+      @Delete(':id')
+      @ApiOperation({ summary: 'Remover usuario por ID' })
+      @ApiParam({ name: 'id', description: 'ID do usuario' })
+      @ApiResponse({ status: 200, description: 'usuario removido com sucesso.' })
+      @ApiResponse({ status: 404, description: 'usuario não encontrado.' })
+      remove(@Param('id') id: string) {
+          return this.authService.remove(id);
+      }
+  
 }
+

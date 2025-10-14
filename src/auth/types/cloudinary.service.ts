@@ -15,7 +15,7 @@ export class CloudinaryService {
     async uploadImage(buffer: Buffer): Promise<ImageObject> {
         return new Promise((resolve, reject) => {
             const strem = cloudinary.uploader.upload_stream(
-                { folder: 'AmoTur-Places-origin' }, (error, result) => { //esta criando a pasta no cloudinary
+                { folder: 'Plataforma-De-Inovacao-Aberta-Corporativa' }, (error, result) => { //esta criando a pasta no cloudinary
                     if (error || !result) return reject(error || new Error("Upload falhou"))
                     resolve({
                         url: result.secure_url,

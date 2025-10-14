@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -105,6 +105,28 @@ export class AuthService {
         })
     }
 
-    
+    //RETORNAR TODOS OS USUARIO
+
+    async findAll() { 
+        return await this.prisma.users.findMany() }
+
+
+
+    //DELETAR USUARIO
+
+     async remove(id: string) {
+    await this.findOne(id); // valida se existe
+    return this.prisma.users.delete({ where: { id } });
+  }
+
+
+    //RETORNAR USUARIO POR ID
+
+    async findOne(id: string) {
+        const user = await this.prisma.users.findUnique({ where: { id } });
+        if (!user) throw new NotFoundException(`usuario ${id} não encontrada`);
+        return user;
+      }
+
 
 }
