@@ -11,18 +11,21 @@ export class EnterpriseService {
 
     async createEnterprise(data: CreateEnterpriseDto) {
         // Verifica se já existe empresa com o mesmo CNPJ
-        const existing = await this.prisma.enterprise.findUnique({
+            const existing = await this.prisma.enterprise.findUnique({
             where: { cnpj: data.cnpj },
         });
 
-        if (existing) throw new ConflictException('Empresa já cadastrada!');
+        if (existing) throw new ConflictException('Já existe uma empresa cadastrada com este CNPJ!');
+
+        const emailEnterprise = await this.prisma.enterprise.findUnique({ where: { email: data.email } })
+        if (emailEnterprise) throw new ConflictException('Já existe uma empresa cadastrada com este email')
 
         //verifica se já existe usuario com aquele email
         const foundEmail = await this.prisma.convite.findUnique({
             where: { email: data.gestorEmail }
         })
 
-        if (foundEmail) throw new ConflictException('Email ja cadastrado')
+        if (foundEmail) throw new ConflictException(`ja existe um gestor cadastrado com este email`)
 
         // Cria a empresa
         const enterprises = await this.prisma.enterprise.create({
@@ -134,7 +137,18 @@ export class EnterpriseService {
         const existing = await this.prisma.enterprise.findUnique({
             where: { cnpj: data.cnpj },
         });
-        if (existing) throw new ConflictException('Empresa já cadastrada!');
+
+        if (existing) throw new ConflictException('Já existe uma empresa cadastrada com este CNPJ!');
+
+        const emailEnterprise = await this.prisma.enterprise.findUnique({ where: { email: data.email } })
+        if (emailEnterprise) throw new ConflictException('Já existe uma empresa cadastrada com este email')
+
+        //verifica se já existe usuario com aquele email
+        const foundEmail = await this.prisma.convite.findUnique({
+            where: { email: data.gestorEmail }
+        })
+
+        if (foundEmail) throw new ConflictException(`ja existe um gestor cadastrado com este email`)
 
         // Cria empresa PENDING com gestorEmail
         const enterprise = await this.prisma.enterprise.create({
