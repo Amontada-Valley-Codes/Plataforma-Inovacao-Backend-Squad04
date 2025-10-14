@@ -1,10 +1,15 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ServiceStartup } from './startup.service';
-import { ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
-import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ProblemSolved, segment, TechnologyUsed, typeUser } from '@prisma/client';
 import { UpdateStartupDto } from './dto/update_startup';
 import { CreateStartupDto } from './dto/create_startup';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/decorators/roles.decorator';
 
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('startup')
 export class startupController {
     constructor(private readonly service: ServiceStartup) { }
@@ -14,85 +19,28 @@ export class startupController {
     // =====================
 
     @Post()
-    @ApiOperation({
-        summary: 'Criar nova startup',
-        description: 'Cria uma nova startup no sistema a partir dos dados fornecidos.',
-    })
-    @ApiBody({
-        description: 'Objeto com os dados necessários para cadastrar uma startup.',
-        required: true,
-        type: CreateStartupDto
-    })
-    @ApiResponse({
-        status: 201,
-        description: 'Startup criada com sucesso.',
-        schema: {
-            example: {
-                id: '1',
-                name: 'HealthTrack',
-                description: 'Plataforma de monitoramento de saúde por IA',
-                segment: 'HEALTH',
-                technologies: ['AI', 'IOT'],
-                problemsSolved: ['HEALTHCARE'],
-                createdAt: '2025-09-30T14:35:00.000Z',
-                updatedAt: '2025-09-30T14:35:00.000Z',
-            },
-        },
-    })
-    @ApiResponse({
-        status: 400,
-        description: 'Dados inválidos. O payload enviado não segue o formato esperado.',
-    })
+    @Roles(typeUser.ADMINISTRATOR)
+    @ApiOperation({ summary: 'Criar nova startup', description: 'Cria uma nova startup no sistema a partir dos dados fornecidos.', })
+    @ApiBody({ description: 'Objeto com os dados necessários para cadastrar uma startup.', type: CreateStartupDto })
+    @ApiResponse({ status: 400, description: 'Dados inválidos. O payload enviado não segue o formato esperado.', })
     create(@Body() dto: CreateStartupDto) {
         return this.service.create(dto);
     }
 
 
     @Get()
+    @Roles(typeUser.ADMINISTRATOR, typeUser.MANAGER, typeUser.EVALUATOR)
     @ApiOperation({ summary: 'Listar todas as startups' })
-    @ApiResponse({
-        status: 200,
-        description: 'Lista de startups retornada com sucesso.',
-        schema: {
-            example: [
-                {
-                    id: '1',
-                    name: 'HealthTrack',
-                    segment: 'HEALTH',
-                    technologies: ['AI', 'IOT'],
-                    problemsSolved: ['HEALTHCARE'],
-                },
-                {
-                    id: '2',
-                    name: 'EduTech',
-                    segment: 'EDUCATION',
-                    technologies: ['VR', 'CLOUD'],
-                    problemsSolved: ['EDUCATION'],
-                },
-            ],
-        },
-    })
+    @ApiResponse({ status: 200, description: 'Lista de startups retornada com sucesso.', })
     async findAll() {
         return await this.service.findAll();
     }
 
     @Get(':id')
+    @Roles(typeUser.ADMINISTRATOR, typeUser.MANAGER, typeUser.EVALUATOR)
     @ApiOperation({ summary: 'Buscar startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
-    @ApiResponse({
-        status: 200,
-        description: 'Startup encontrada.',
-        schema: {
-            example: {
-                id: '1',
-                name: 'HealthTrack',
-                description: 'Plataforma de monitoramento de saúde por IA',
-                segment: 'HEALTH',
-                technologies: ['AI', 'IOT'],
-                problemsSolved: ['HEALTHCARE'],
-            },
-        },
-    })
+    @ApiResponse({ status: 200, description: 'Startup encontrada.', })
     @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
     findOne(@Param('id') id: string) {
         return this.service.findOne(id);
@@ -101,10 +49,7 @@ export class startupController {
     @Put(':id')
     @ApiOperation({ summary: 'Atualizar startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
-    @ApiBody({
-        description: 'Dados para atualização da startup',
-        type: UpdateStartupDto
-    })
+    @ApiBody({ description: 'Dados para atualização da startup', type: UpdateStartupDto })
     @ApiResponse({ status: 200, description: 'Startup atualizada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
     update(@Param('id') id: string, @Body() dto: UpdateStartupDto) {
@@ -112,6 +57,7 @@ export class startupController {
     }
 
     @Delete(':id')
+    @Roles(typeUser.ADMINISTRATOR)
     @ApiOperation({ summary: 'Remover startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiResponse({ status: 200, description: 'Startup removida com sucesso.' })
@@ -123,7 +69,7 @@ export class startupController {
     // Filtrar por segmento
     @Get('filter/segment')
     @ApiOperation({ summary: 'Filtrar startups por segmento' })
-       @ApiQuery({
+    @ApiQuery({
         name: 'segment',
         enum: segment, // dropdown
         required: true,
@@ -131,7 +77,7 @@ export class startupController {
             'Selecione um segmentos para filtrar as startups. Será retornado quem tiver este segmentoo.',
         example: 'TECHNOLOGY',
     })
-    async getBySegment(@Query('segment')  segmentParam: segment) {
+    async getBySegment(@Query('segment') segmentParam: segment) {
         return this.service.segmentFilter(segmentParam);
     }
 
