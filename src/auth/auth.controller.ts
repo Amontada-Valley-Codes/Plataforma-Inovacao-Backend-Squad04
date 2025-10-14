@@ -1,12 +1,15 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Post, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
-import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiOperation } from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiConsumes, ApiCreatedResponse, ApiOperation } from "@nestjs/swagger";
 import { LoginResponseDto } from "./dto/login-response.dto";
 import { RegisterUserDto } from "./dto/register-user.dto";
+import { CloudinaryService } from "./types/cloudinary.service";
+import { FilesInterceptor } from "@nestjs/platform-express";
+import { extname } from "path";
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) { }
+  constructor(private authService: AuthService, private readonly cloudinaryService: CloudinaryService) { }
 
   @Post('login')
   @ApiBody({ type: LoginDto })
@@ -18,13 +21,63 @@ export class AuthController {
   }
 
   @Post('register')
+  @UseInterceptors(
+    FilesInterceptor('images', 1, {
+      limits: {
+        files: 3,
+        fileSize: 2 * 1024 * 1024, // 2MB
+      },
+      fileFilter: (req, file, cb) => {
+        const allowedExtensions = ['.jpg', '.jpeg', '.png'];
+        const ext = extname(file.originalname).toLowerCase();
+        if (allowedExtensions.includes(ext)) {
+          cb(null, true);
+        } else {
+          cb(new BadRequestException('Apenas arquivos JPG, JPEG e PNG são permitidos!'), false);
+        }
+      },
+    }),
+  )
   @ApiOperation({ summary: 'Registrar usuarios' })
-  @ApiBody({ description: 'Cadastro do usuário, coloque aqui o token gerado nas rotas de convite', type: RegisterUserDto })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    description: 'formulário criação de local',
+    schema: {
+      type: 'object',
+      required: ['name', 'email', 'phone', 'password', 'token', 'images'],
+      properties: {
+        name: { type: 'string', example: 'flávia' },
+        email: { type: 'string', example: 'monteiroflaviaeduarda2gmail.com' },
+        phone: { type: 'string', example: '11999999999' },
+        password: { type: 'string', example: 'senha123' },
+        token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'},
+         images: {
+          type: 'array',
+          items: {
+            type: 'string',
+            format: 'binary',
+          },
+          description: 'Máximo de 1 imagem',
+        },
+      },
+    },
+  })
   @ApiCreatedResponse({ description: 'Usuário registrado com sucesso.' })
   @ApiConflictResponse({ description: 'Email já está em uso.' })
   @ApiBadRequestResponse({ description: 'Dados inválidos.' })
-  async register(@Body() dto: RegisterUserDto) {
-    return this.authService.register(dto);
+  async register(@Body() data: RegisterUserDto,@UploadedFiles() files: Express.Multer.File[]) {
+      if (!files || files.length === 0) {
+      throw new BadRequestException('Pelo menos uma foto precisa ser enviada');
+    }
+       const imagensUrl = await Promise.all(
+      files.map(
+        (file) => this.cloudinaryService.uploadImage(file.buffer)
+      )
+    )
+      return this.authService.register({
+      ...data,
+      images: imagensUrl
+    })
   }
 
 }

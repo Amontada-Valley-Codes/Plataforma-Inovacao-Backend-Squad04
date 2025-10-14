@@ -6,6 +6,7 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { JwtStrategy } from "./jwt.strategy";
 import { MailerService } from "src/mail/MailerService.service";
 import { InviteService } from "../invite/invite.service";
+import { CloudinaryService } from "./types/cloudinary.service";
 
 @Module({
     imports: [JwtModule.register({
@@ -13,7 +14,7 @@ import { InviteService } from "../invite/invite.service";
         signOptions: { expiresIn: '1d' }
     }),],
     controllers: [AuthController],
-    providers: [AuthService, PrismaService, JwtStrategy,MailerService,InviteService],
+    providers: [AuthService, PrismaService, JwtStrategy,MailerService,InviteService,CloudinaryService],
     exports: [JwtModule]
 })
 
