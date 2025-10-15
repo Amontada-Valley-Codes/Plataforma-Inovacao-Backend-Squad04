@@ -1,16 +1,12 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
-import { RegisterUserDto } from './dto/register-user.dto';
-import { CloudinaryService } from './types/cloudinary.service';
-import { ImageObject } from './types/image-object';
-import { Users } from '@prisma/client';
-import { UpdateUserDto } from './dto/update-user.dto';
+
 @Injectable()
 export class AuthService {
-    constructor(private jwt: JwtService, private prisma: PrismaService, private readonly cloudinaryService: CloudinaryService) { }
+    constructor(private jwt: JwtService, private prisma: PrismaService) { }
 
     //*validando usuario
     async validateUser(email: string, password: string) {
@@ -44,7 +40,7 @@ export class AuthService {
     }
 
     //*Registrar usuario e com token
-    async register(data: { name: string, email: string, phone: string, password: string, token: string, images: ImageObject[] }) {
+    async register(data: { name: string, email: string, phone: string, password: string, token: string, }) {
         const invite = await this.prisma.convite.findUnique({ where: { token: data.token } });
 
         if (!invite) throw new BadRequestException('Convite inválido');
@@ -60,7 +56,6 @@ export class AuthService {
                 password: hashedPassword,
                 type_user: invite.type_user,
                 enterpriseId: invite.enterpriseId,
-                images: data.images
             },
             select: { id: true, name: true, email: true, type_user: true, enterpriseId: true },
         });
@@ -72,61 +67,6 @@ export class AuthService {
 
         return { message: 'Usuário cadastrado com sucesso', userId: user.id };
     }
-
-
-    async update(id: string, newdata: UpdateUserDto, newImages?: Buffer[]) {
-        const user = await this.prisma.users.findUnique({ where: { id } });
-        if (!user) throw new BadRequestException('usuario não encontrado');
-
-        let images = user.images as ImageObject[];
-
-        // Se forem enviadas novas imagens
-        if (newImages && newImages.length > 0) {
-            // Deletar imagens antigas
-            await Promise.all(images.map(img => this.cloudinaryService.deleteImage(img.public_id)));
-            // Upload das novas imagens
-            images = await Promise.all(newImages.map(file => this.cloudinaryService.uploadImage(file)));
-        }
-
-        return await this.prisma.users.update({
-            where: { id },
-            data: {
-                ...newdata,
-                ...(newImages ?
-                    { images: JSON.parse(JSON.stringify(images)) } : {}),
-            },
-            select: {
-                name: true,
-                email: true,
-                phone: true,
-                images: true,
-            }
-
-        })
-    }
-
-    //RETORNAR TODOS OS USUARIO
-
-    async findAll() { 
-        return await this.prisma.users.findMany() }
-
-
-
-    //DELETAR USUARIO
-
-     async remove(id: string) {
-    await this.findOne(id); // valida se existe
-    return this.prisma.users.delete({ where: { id } });
-  }
-
-
-    //RETORNAR USUARIO POR ID
-
-    async findOne(id: string) {
-        const user = await this.prisma.users.findUnique({ where: { id } });
-        if (!user) throw new NotFoundException(`usuario ${id} não encontrada`);
-        return user;
-      }
 
 
 }

@@ -9,11 +9,12 @@ import { CommentIdeiaModule } from './comment-ideia/comment-ideia.module';
 import { ChecklistModule } from './checklist/checklist.module';
 import { ExperimentationModule } from './experimentation/experimentation.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   controllers: [],
   providers: [],
-  imports: [AuthModule,InviteModule,ChecklistModule, ChallengeModule,IdeiaModule,
+  imports: [AuthModule,UserModule,InviteModule,ChecklistModule, ChallengeModule,IdeiaModule,
   CommentIdeiaModule,ExperimentationModule,EnterpriseModule,startupModule, DashboardModule],
 })
 export class AppModule {}

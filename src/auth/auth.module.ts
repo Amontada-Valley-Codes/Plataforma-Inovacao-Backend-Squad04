@@ -6,7 +6,7 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { JwtStrategy } from "./jwt.strategy";
 import { MailerService } from "src/mail/MailerService.service";
 import { InviteService } from "../invite/invite.service";
-import { CloudinaryService } from "./types/cloudinary.service";
+import { CloudinaryService } from "../user/types/cloudinary.service";
 
 @Module({
     imports: [JwtModule.register({

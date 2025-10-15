@@ -26,7 +26,7 @@ model Users {
   createdAt    DateTime    @default(now())
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
-  images       Json[]
+  image       Json?      
 
   ideia         Ideia[]
   IdeaLike      IdeaLike[]
