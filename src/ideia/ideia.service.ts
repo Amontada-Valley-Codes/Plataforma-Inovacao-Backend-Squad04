@@ -157,4 +157,71 @@ export class IdeiaService {
 
         return { message: 'ideia removida com sucesso.' };
     }
+
+    // Paginação de ideias com número de votos e comentários
+    async findPaginatedIdeias(page: number, limit: number, challengeId: string) {
+        const challenge = await this.prisma.challenge.findUnique({
+            where: { id: challengeId }
+        })
+        // Garante que o challengeId veio corretamente
+        if (!challenge) {
+            throw new NotFoundException('challengeId inválido ou não informado');
+        }
+
+        // Garante valores padrão seguros
+        page = Number(page) || 1;
+        limit = Number(limit) || 10;
+        const skip = (page - 1) * limit;
+
+        const [ideias, total] = await this.prisma.$transaction([
+            this.prisma.ideia.findMany({
+                where: {
+                    challengeId: challengeId.trim(), // 🔹 remove espaços e garante string limpa
+                },
+                skip,
+                take: limit,
+                orderBy: {
+                    IdeaLike: { _count: 'desc' },
+                },
+                select: {
+                    id: true,
+                    ideia: true,
+                    createdAt: true,
+                    users: {
+                        select: {
+                            name: true,
+                            email: true,
+                            Comment_ideia: {
+                                select: { comment: true },
+                            },
+                        },
+                    },
+                    _count: {
+                        select: {
+                            Comment_ideia: true,
+                            IdeaLike: true,
+
+                        },
+                    },
+                },
+            }),
+
+            this.prisma.ideia.count({
+                where: { challengeId: challengeId.trim() },
+            }),
+        ]);
+
+        return {
+            data: ideias,
+            meta: {
+                // total,
+                totalIdeias: total, // total de ideias encontradas
+                page,
+                limit,
+            },
+        };
+    }
+
+
+
 }
