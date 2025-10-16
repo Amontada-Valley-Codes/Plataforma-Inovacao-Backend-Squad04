@@ -1,4 +1,4 @@
-import { Body, Controller, Post} from "@nestjs/common";
+import { Body, Controller, Post } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiOperation } from "@nestjs/swagger";
@@ -21,7 +21,7 @@ export class AuthController {
   @Post('register')
   @ApiOperation({ summary: 'Registrar usuarios' })
   @ApiBody({
-    description: 'formulário criação de local',
+    description: 'formulário registro de usuario',
     schema: {
       type: 'object',
       required: ['name', 'email', 'phone', 'password', 'token', 'images'],
