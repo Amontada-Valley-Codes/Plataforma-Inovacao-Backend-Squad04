@@ -33,6 +33,7 @@ model Users {
   challenge     Challenge[]
   Comment_ideia Comment_ideia[]
   checklist     checklist[]
+  ChallengeVote ChallengeVote[]
 }
 
 model experimentation {
@@ -151,6 +152,7 @@ model Challenge {
   usersId         String
   checklist       checklist[]
   experimentation experimentation[]
+  ChallengeVote   ChallengeVote[]
 }
 
 model checklist {
@@ -259,4 +261,17 @@ enum TechnologyUsed {
   BIG_DATA
   BIOTECH
   OTHER
+}
+
+model ChallengeVote {
+  id                       String   @id @default(uuid())
+  challengeId              String
+  userId                   String
+  strategicAlignmentScore  Int
+  innovativePotentialScore Int
+  businessRelevanceScore   Int
+  createdAt                DateTime @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+  users     Users     @relation(fields: [userId], references: [id])
 }

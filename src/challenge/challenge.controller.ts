@@ -10,6 +10,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { VoteChallengeDto } from './dto/vote-challenge.dto';
 
 @Controller('challenge')
 export class ChallengeController {
@@ -133,5 +134,24 @@ export class ChallengeController {
         return this.challengeService.putVisibility(id, visibility, enterpriseId)
     }
 
+
+    @Post('vote/:challengeId')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiBody({ type: VoteChallengeDto })
+    async vote(
+        @Param('challengeId') challengeId: string,
+        @Body() body: { strategicAlignment: number; innovativePotential: number; businessRelevance: number },
+        @CurrentUser('userId') userId: string
+    ) {
+        return this.challengeService.voteChallenge(userId, challengeId, body);
+    }
+
+    @Get('result/:challengeId')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    async result(@Param('challengeId') challengeId: string) {
+        return this.challengeService.calculateChallengePercentage(challengeId);
+    }
 
 }

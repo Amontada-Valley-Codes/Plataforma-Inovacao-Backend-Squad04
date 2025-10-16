@@ -205,4 +205,52 @@ export class ChallengeService {
             },
         });
     }
+
+    async voteChallenge(
+        userId: string,
+        challengeId: string,
+        scores: { strategicAlignment: number; innovativePotential: number; businessRelevance: number }
+    ) {
+        // Aqui você não precisa mais fazer for..in se quiser simplificar
+        const { strategicAlignment, innovativePotential, businessRelevance } = scores;
+
+        if (
+            strategicAlignment < 1 || strategicAlignment > 5 ||
+            innovativePotential < 1 || innovativePotential > 5 ||
+            businessRelevance < 1 || businessRelevance > 5
+        ) {
+            throw new BadRequestException('As notas devem estar entre 1 e 5.');
+        }
+
+        return this.prisma.challengeVote.create({
+            data: {
+                challengeId,
+                userId,
+                strategicAlignmentScore: strategicAlignment,
+                innovativePotentialScore: innovativePotential,
+                businessRelevanceScore: businessRelevance,
+            },
+        });
+    }
+
+    async calculateChallengePercentage(challengeId: string) {
+        const votes = await this.prisma.challengeVote.findMany({
+            where: { challengeId },
+        });
+
+        if (votes.length === 0) return null;
+
+        // Somar todos os votos
+        const totalScore = votes.reduce((sum, v) =>
+            sum + v.strategicAlignmentScore + v.innovativePotentialScore + v.businessRelevanceScore, 0);
+
+        // Máximo possível
+        const maxScore = votes.length * 3 * 5;
+
+        // Porcentagem
+        const percentage = ((totalScore / maxScore) * 100).toFixed(2);
+
+        return { percentage };
+    }
+
 }
