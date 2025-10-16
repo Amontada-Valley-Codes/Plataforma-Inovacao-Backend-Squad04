@@ -1,9 +1,9 @@
-import { BadRequestException, Injectable,UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
-import { RegisterUserDto } from './dto/register-user.dto';
+
 @Injectable()
 export class AuthService {
     constructor(private jwt: JwtService, private prisma: PrismaService) { }
@@ -40,22 +40,22 @@ export class AuthService {
     }
 
     //*Registrar usuario e com token
-    async register(dto: RegisterUserDto) {
-        const invite = await this.prisma.convite.findUnique({ where: { token: dto.token } });
+    async register(data: { name: string, email: string, phone: string, password: string, token: string, }) {
+        const invite = await this.prisma.convite.findUnique({ where: { token: data.token } });
 
         if (!invite) throw new BadRequestException('Convite inválido');
         if (invite.used) throw new BadRequestException('Convite já usado');
         if (invite.expiresAt < new Date()) throw new BadRequestException('Convite expirado');
 
-        const hashedPassword = await bcrypt.hash(dto.password, 10);
+        const hashedPassword = await bcrypt.hash(data.password, 10);
         const user = await this.prisma.users.create({
             data: {
-                name: dto.name,
-                phone:dto.phone,
+                name: data.name,
+                phone: data.phone,
                 email: invite.email,
                 password: hashedPassword,
                 type_user: invite.type_user,
-                enterpriseId: invite.enterpriseId
+                enterpriseId: invite.enterpriseId,
             },
             select: { id: true, name: true, email: true, type_user: true, enterpriseId: true },
         });
@@ -68,5 +68,5 @@ export class AuthService {
         return { message: 'Usuário cadastrado com sucesso', userId: user.id };
     }
 
-}
 
+}

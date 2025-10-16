@@ -4,6 +4,7 @@ import { LoginDto } from "./dto/login.dto";
 import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiOperation } from "@nestjs/swagger";
 import { LoginResponseDto } from "./dto/login-response.dto";
 import { RegisterUserDto } from "./dto/register-user.dto";
+
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) { }
@@ -19,12 +20,28 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Registrar usuarios' })
-  @ApiBody({ description: 'Cadastro do usuário, coloque aqui o token gerado nas rotas de convite', type: RegisterUserDto })
+  @ApiBody({
+    description: 'formulário registro de usuario',
+    schema: {
+      type: 'object',
+      required: ['name', 'email', 'phone', 'password', 'token', 'images'],
+      properties: {
+        name: { type: 'string', example: 'flávia' },
+        email: { type: 'string', example: 'monteiroflaviaeduarda2gmail.com' },
+        phone: { type: 'string', example: '11999999999' },
+        password: { type: 'string', example: 'senha123' },
+        token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9' }
+      },
+    },
+  })
   @ApiCreatedResponse({ description: 'Usuário registrado com sucesso.' })
   @ApiConflictResponse({ description: 'Email já está em uso.' })
   @ApiBadRequestResponse({ description: 'Dados inválidos.' })
-  async register(@Body() dto: RegisterUserDto) {
-    return this.authService.register(dto);
+  async register(@Body() data: RegisterUserDto) {
+    return this.authService.register({
+      ...data,
+    })
   }
 
 }
+

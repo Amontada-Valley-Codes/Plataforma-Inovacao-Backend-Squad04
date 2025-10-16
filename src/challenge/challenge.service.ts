@@ -87,6 +87,7 @@ export class ChallengeService {
                     Users: {
                         select: {
                             name: true,
+                            image:true
                         },
                     }
                 }
@@ -105,6 +106,7 @@ export class ChallengeService {
                 Users: {
                     select: {
                         name: true,
+                        image:true
                     },
                 }
             }

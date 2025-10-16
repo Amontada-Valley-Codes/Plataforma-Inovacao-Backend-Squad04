@@ -43,8 +43,8 @@ export class InviteService {
         const { invite, token, expiresAt } = await this.generateInvite(dto.email, enterpriseId, dto.type_user);
 
         // Gera link e envia email
-        const link = `http://localhost:3001/api#/Invite/InviteController_invite=$${token}`;
-        // await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
+        const link = `http://localhost:3001/api#/Invite/InviteController_invite?token=${token}`;
+        await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
 
         return {
             message: 'Convite enviado com sucesso',
@@ -72,7 +72,7 @@ export class InviteService {
         const { invite, token, expiresAt } = await this.generateInvite(emailGestor, enterpriseId, 'MANAGER');
 
         // Envia email
-        const link = `http://localhost:3001/api#/auth=${token}`;
+        const link = `http://localhost:3001/api?token=${token}`;
         // await this.email.sendRegistrationLink(emailGestor, enterpriseName, link);
 
         return {

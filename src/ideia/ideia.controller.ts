@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { IdeiaService } from './ideia.service';
@@ -79,6 +79,30 @@ export class IdeiaController {
     @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
     async delete(@Param('id') id: string, @CurrentUser() user: { userId: string; type_user: string; enterpriseId: string }) {
         return this.ideaService.delete(id, user);
+    }
+
+
+    // GET /ideias/paginadas?page=1&limit=10
+    @Get('paginadas')
+    @ApiOperation({ summary: 'Lista ideias paginadas por desafio' })
+    @ApiQuery({
+        name: 'challengeId',
+        required: true,
+        description: 'ID do desafio para filtrar ideias',
+        example: 'clz0pbn620000x8p77vxqk4q9',
+    })
+    @ApiQuery({ name: 'page', required: false, description: 'Número da página', example: 1 })
+    @ApiQuery({ name: 'limit', required: false, description: 'Itens por página', example: 10 })
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de ideias paginadas retornada com sucesso.',
+    })
+    async findPaginatedIdeias(
+        @Query('challengeId') challengeId: string,
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    ) {
+        return this.ideaService.findPaginatedIdeias(page, limit, challengeId);
     }
 
 }
