@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CloudinaryService } from './types/cloudinary.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ImageObject } from './types/image-object';
+import { typeUser } from '@prisma/client';
 
 @Injectable()
 export class UserService {
@@ -39,28 +40,62 @@ export class UserService {
 
 
     //RETORNAR TODOS OS USUARIO
-    async findAll() {
-        return await this.prisma.users.findMany()
+    async findAll(enterpriseId: string, TypeUser: typeUser) {
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.users.findMany({ omit: { password: true } });
+        }
+        const users = await this.prisma.users.findMany({
+            where: {
+                enterpriseId,
+            },
+            omit: {
+                password: true
+            }
+        })
+        return users
     }
 
 
     //DELETAR USUARIO
-    async remove(id: string) {
+    async remove(id: string, enterpriseId: string) {
         const user = await this.prisma.users.findUnique({ where: { id } });
         if (!user) throw new BadRequestException('usuario não encontrado');
 
-        const image = user.image as ImageObject;
-        if(image) await this.cloudinaryService.deleteImage(image.public_id);
+        const exist = await this.prisma.users.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+        })
+        if (exist === null) throw new NotFoundException('Este usuario não pertence a sua empresa.')
 
-        return await this.prisma.users.delete({ where: { id }, select:{name:true} });
-    
+        const image = user.image as ImageObject;
+        if (image) await this.cloudinaryService.deleteImage(image.public_id);
+
+        return await this.prisma.users.delete({ where: { id }, select: { name: true } });
+
     }
 
     //RETORNAR USUARIO POR ID
-    async findOne(id: string) {
-        const user = await this.prisma.users.findUnique({ where: { id } });
-        if (!user) throw new NotFoundException(`usuario ${id} não encontrada`);
-        return user;
+    async findOne(id: string, enterpriseId: string, TypeUser: typeUser) {
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.users.findUnique({ where: { id } });
+        }
+
+        const exist = await this.prisma.users.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+        })
+        if (exist === null) throw new NotFoundException('Este usuario não pertence a sua empresa.')
+        return exist
     }
 
 }

@@ -8,6 +8,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { typeUser } from '@prisma/client';
+import { CurrentUser } from 'src/decorators/current-user.decorator';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -16,7 +17,7 @@ export class UserController {
     constructor(private UserService: UserService) { }
 
     // ATUALIZAR USUÁRIO
-    @Roles('ADMINISTRATOR','COMMON','EVALUATOR','MANAGER')
+    @Roles('ADMINISTRATOR', 'COMMON', 'EVALUATOR', 'MANAGER')
     @Put(':id')
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar um usuário e adicionar  imagem' })
@@ -58,41 +59,25 @@ export class UserController {
         }),
     )
     async updateUser(
-        @Param('id') id: string,
         @UploadedFile() file: Express.Multer.File,
         @Body() body: UpdateUserDto,
+        @CurrentUser('userId') userId: string
     ) {
         const newImage = file?.buffer;
-        return this.UserService.update(id, body, newImage);
+        return this.UserService.update(userId, body, newImage);
     }
 
-
+    //* retorna todos os usuarios (admin tem acesso a todos e gestores apenas os de sua empresa)
     @Get()
+    @Roles('ADMINISTRATOR', 'MANAGER', 'EVALUATOR')
     @ApiOperation({ summary: 'Listar todos os usuários' })
-    @ApiOkResponse({
-        description: 'Lista retornada com sucesso.',
-        schema: {
-            type: 'array',
-            items: {
-                type: 'object',
-                properties: {
-                    id: { type: 'string', example: 'a1b2c3d4-1234-5678-90ab-abcdef123456' },
-                    name: { type: 'string', example: 'Flávia Monteiro' },
-                    email: { type: 'string', example: 'flavia@email.com' },
-                    phone: { type: 'string', example: '11999999999' },
-                    createdAt: { type: 'string', format: 'date-time', example: '2025-10-14T17:00:00.000Z' },
-                    images: {
-                        type: 'array',
-                        items: { type: 'string', example: 'https://res.cloudinary.com/exemplo/image.jpg' },
-                    },
-                },
-            },
-        },
-    })
-    async findAll() {
-        return await this.UserService.findAll();
+    async findAll(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return await this.UserService.findAll(users.enterpriseId, users.type_user);
     }
+
+    //*retornar um unico usuario por ID
     @Get(':id')
+    @Roles('ADMINISTRATOR', 'COMMON', 'EVALUATOR', 'MANAGER')
     @ApiOperation({ summary: 'Buscar usuário pelo ID' })
     @ApiParam({
         name: 'id',
@@ -100,35 +85,21 @@ export class UserController {
         type: 'string',
         example: 'a1b2c3d4-1234-5678-90ab-abcdef123456',
     })
-    @ApiOkResponse({
-        description: 'Usuário encontrado com sucesso.',
-        schema: {
-            type: 'object',
-            properties: {
-                id: { type: 'string', example: 'a1b2c3d4-1234-5678-90ab-abcdef123456' },
-                name: { type: 'string', example: 'Flávia Monteiro' },
-                email: { type: 'string', example: 'flavia@email.com' },
-                phone: { type: 'string', example: '11999999999' },
-                createdAt: { type: 'string', format: 'date-time', example: '2025-10-14T17:00:00.000Z' },
-                images: {
-                    type: 'array',
-                    items: { type: 'string', example: 'https://res.cloudinary.com/exemplo/image.jpg' },
-                },
-            },
-        },
-    })
+    @ApiOkResponse({ description: 'Usuário encontrado com sucesso.', })
     @ApiNotFoundResponse({ description: 'Usuário não encontrado.' })
-    findOne(@Param('id') id: string) {
-        return this.UserService.findOne(id);
+    findOne(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.UserService.findOne(id, users.enterpriseId, users.type_user);
     }
 
+    //*deletar usuario
     @Delete(':id')
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Remover usuario por ID' })
     @ApiParam({ name: 'id', description: 'ID do usuario' })
     @ApiResponse({ status: 200, description: 'usuario removido com sucesso.' })
     @ApiResponse({ status: 404, description: 'usuario não encontrado.' })
-    remove(@Param('id') id: string) {
-        return this.UserService.remove(id);
+    remove(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string }) {
+        return this.UserService.remove(id, users.enterpriseId);
     }
 
 }
