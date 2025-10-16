@@ -31,7 +31,8 @@ export class AuthService {
             sub: user.id,
             type_user: user.type_user,
             email: user.email,
-            enterpriseId: user.enterpriseId
+            enterpriseId: user.enterpriseId,
+            startupId: user.startupId
         };
 
         return {
@@ -55,9 +56,10 @@ export class AuthService {
                 email: invite.email,
                 password: hashedPassword,
                 type_user: invite.type_user,
-                enterpriseId: invite.enterpriseId
+                enterpriseId: invite.enterpriseId,
+                startupId: invite.startupId
             },
-            select: { id: true, name: true, email: true, type_user: true, enterpriseId: true },
+            select: { id: true, name: true, email: true, type_user: true, enterpriseId: true, startupId: true},
         });
 
         await this.prisma.convite.update({
