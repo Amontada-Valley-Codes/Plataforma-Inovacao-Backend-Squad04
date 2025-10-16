@@ -75,7 +75,16 @@ export class UserService {
         const image = user.image as ImageObject;
         if (image) await this.cloudinaryService.deleteImage(image.public_id);
 
-        return await this.prisma.users.delete({ where: { id }, select: { name: true } });
+        const deleteUser = await this.prisma.$transaction([
+            this.prisma.convite.deleteMany({
+                where: { email: user.email },
+            }),
+            this.prisma.users.delete({
+                where: { id },
+            }),
+        ]);
+
+        return deleteUser
 
     }
 
