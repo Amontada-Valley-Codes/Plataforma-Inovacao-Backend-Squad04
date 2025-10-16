@@ -28,11 +28,13 @@ model Users {
   enterpriseId String?
   image        Json?
 
-  ideia         Ideia[]
-  IdeaLike      IdeaLike[]
-  challenge     Challenge[]
-  Comment_ideia Comment_ideia[]
-  checklist     checklist[]
+  ideia                Ideia[]
+  IdeaLike             IdeaLike[]
+  challenge            Challenge[]
+  Comment_ideia        Comment_ideia[]
+  checklist            checklist[]
+  Comments_funnel      Comments_funnel[]
+  Comments_funnel_Like Comments_funnel_Like[]
 }
 
 model experimentation {
@@ -62,22 +64,23 @@ enum request_status {
 }
 
 model Enterprise {
-  id           String          @id @default(uuid())
-  name         String
-  cnpj         String          @unique
-  sector       CompanySector
-  description  String
-  address      String
-  email        String          @unique
-  gestorEmail  String
-  coverImage   Json? // foto de capa
-  profileImage Json? // foto de perfil
-  status       request_status? @default(PENDING)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  Convite      Convite[]
-  Users        Users[]
-  Challenge    Challenge[]
+  id              String            @id @default(uuid())
+  name            String
+  cnpj            String            @unique
+  sector          CompanySector
+  description     String
+  address         String
+  email           String            @unique
+  gestorEmail     String
+  coverImage      Json? // foto de capa
+  profileImage    Json? // foto de perfil
+  status          request_status?   @default(PENDING)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  Convite         Convite[]
+  Users           Users[]
+  Challenge       Challenge[]
+  Comments_funnel Comments_funnel[]
 }
 
 enum CompanySector {
@@ -153,6 +156,7 @@ model Challenge {
   usersId         String
   checklist       checklist[]
   experimentation experimentation[]
+  Comments_funnel Comments_funnel[]
 }
 
 model checklist {
@@ -261,4 +265,50 @@ enum TechnologyUsed {
   BIG_DATA
   BIOTECH
   OTHER
+}
+
+model Comments_funnel {
+  id                   String                 @id @default(uuid())
+  comment              String
+  timestap             DateTime               @default(now())
+  context              Context
+  enterprise           Enterprise             @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId         String
+  challengeId          String
+  challenge            Challenge              @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId               String
+  users                Users                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Comments_funnel_Like Comments_funnel_Like[]
+}
+
+model Comments_funnel_Like {
+  id                String          @id @default(uuid())
+  Users             Users           @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId           String
+  Comments_funnel   Comments_funnel @relation(fields: [Comments_funnelId], references: [id], onDelete: Cascade)
+  Comments_funnelId String
+  createdAt         DateTime        @default(now())
+
+  @@unique([usersId, Comments_funnelId])
+}
+
+enum Context {
+  DESCRIPTION
+  AI
+  PI
+  RN
+  P_AI
+  P_PI
+  P_RN
+  GENERAL
+  VT
+  IF
+  AE
+  R
+  TAG
+  SUGGESTION
+  CK
+  OBJECTIVE
+  ER
+  KPIS
 }
