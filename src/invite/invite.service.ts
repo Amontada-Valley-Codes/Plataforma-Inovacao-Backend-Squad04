@@ -83,6 +83,47 @@ export class InviteService {
         };
     }
 
+
+    async inviteStartupUser(startupId: string, email: string) {
+        // Verifica se a startup existe
+        const startup = await this.prisma.startup.findUnique({ where: { id: startupId } });
+        if (!startup) throw new ForbiddenException('Startup não encontrada.');
+
+        // Verifica se já existe usuário com esse email
+        const existingUser = await this.prisma.users.findUnique({ where: { email } });
+        if (existingUser) throw new ConflictException('Usuário já cadastrado.');
+
+        // Verifica se já existe convite pendente
+        const existingInvite = await this.prisma.convite.findFirst({
+            where: {
+                email,
+                startupId,
+                type_user: 'STARTUP',
+            },
+        });
+        if (existingInvite) throw new ConflictException('Convite já enviado para essa startup.');
+
+        // Cria o convite usando a função reutilizável
+        const { invite, token, expiresAt } = await this.generateStartupInvite(email, startupId);
+
+        // Atualiza o convite para vincular à startup
+        await this.prisma.convite.update({
+            where: { id: invite.id },
+            data: { startupId },
+        });
+
+        // Gera link e envia e-mail (exemplo comentado)
+        const link = `http://localhost:3001/api#/Invite/InviteController_invite=${token}`;
+        // await this.email.sendRegistrationLink(email, startup.name, link);
+
+        return {
+            message: 'Convite enviado com sucesso para usuário da startup',
+            inviteId: invite.id,
+            token,
+            expiresAt,
+        };
+    }
+
     //*Função para gerar o token usado no registro
     async generateInvite(email: string, enterpriseId: string, type_user: typeUser,) {
         // 1. Gera token e data de expiração
@@ -96,6 +137,26 @@ export class InviteService {
                 email,
                 enterpriseId,
                 type_user,
+                token,
+                expiresAt,
+            },
+        });
+
+        return { invite, token, expiresAt };
+    }
+
+    async generateStartupInvite(email: string, startupId: string) {
+        // 1. Gera token e data de expiração
+        const token = randomUUID();
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + 7);
+
+        // 2. Cria o convite no banco
+        const invite = await this.prisma.convite.create({
+            data: {
+                email,
+                startupId,
+                type_user: 'STARTUP',
                 token,
                 expiresAt,
             },
