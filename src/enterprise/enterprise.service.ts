@@ -1,17 +1,19 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
 import { Enterprise, typeUser } from '@prisma/client';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { InviteService } from 'src/invite/invite.service';
+import { CloudinaryService } from 'src/user/types/cloudinary.service';
+import { ImageObject } from 'src/user/types/image-object';
 
 @Injectable()
 export class EnterpriseService {
-    constructor(private readonly prisma: PrismaService, private inviteService: InviteService) { }
+    constructor(private readonly prisma: PrismaService, private inviteService: InviteService, private readonly cloudinaryService: CloudinaryService) { }
 
     async createEnterprise(data: CreateEnterpriseDto) {
         // Verifica se já existe empresa com o mesmo CNPJ
-            const existing = await this.prisma.enterprise.findUnique({
+        const existing = await this.prisma.enterprise.findUnique({
             where: { cnpj: data.cnpj },
         });
 
@@ -66,7 +68,7 @@ export class EnterpriseService {
                             name: true,
                             email: true,
                             type_user: true,
-                            image:true
+                            image: true
                         }
                     },
                     _count: {
@@ -91,7 +93,7 @@ export class EnterpriseService {
                         name: true,
                         email: true,
                         type_user: true,
-                        image:true
+                        image: true
                     }
                 },
                 _count: {
@@ -123,12 +125,16 @@ export class EnterpriseService {
 
     //*remove uma empresa
     async remove(id: string): Promise<Enterprise | null> {
-        try {
-            return await this.prisma.enterprise.delete({ where: { id } })
-        } catch {
-            throw new NotFoundException(
-                `empresa com o ID ${id} não encontrado!`)
-        }
+        const enterprise = await this.prisma.enterprise.findUnique({ where: { id } })
+        if (!enterprise) throw new NotFoundException('Empresa não encontrada')
+
+        const coverImage = enterprise.coverImage as ImageObject;
+        if (coverImage) await this.cloudinaryService.deleteImage(coverImage.public_id);
+
+        const profileImage = enterprise.profileImage as ImageObject;
+        if (profileImage) await this.cloudinaryService.deleteImage(profileImage.public_id);
+
+        return await this.prisma.enterprise.delete({ where: { id } })
 
     }
 
@@ -201,6 +207,58 @@ export class EnterpriseService {
         return inviteResult;
     }
 
+
+    //*atualizar foto da capa
+    async coverImage(id: string, newImage?: Buffer) {
+        const enterprise = await this.prisma.enterprise.findUnique({ where: { id } });
+        if (!enterprise) throw new BadRequestException('Empresa não encontrada');
+
+        let image = enterprise.coverImage as ImageObject | null;
+
+        if (newImage) {
+            if (image && image.public_id) {
+                await this.cloudinaryService.deleteImage(image.public_id);
+            }
+
+            image = await this.cloudinaryService.uploadImage(newImage);
+        }
+
+        return this.prisma.enterprise.update({
+            where: { id },
+            data: {
+                ...(newImage ? { coverImage: JSON.parse(JSON.stringify(image)) } : {}),
+            },
+            select: {
+                coverImage: true,
+            },
+        });
+    }
+
+    //*atualizar foto de perfil
+    async profileImage(id: string, newImage?: Buffer) {
+        const enterprise = await this.prisma.enterprise.findUnique({ where: { id } });
+        if (!enterprise) throw new BadRequestException('Empresa não encontrada');
+
+        let image = enterprise.profileImage as ImageObject | null;
+
+        if (newImage) {
+            if (image && image.public_id) {
+                await this.cloudinaryService.deleteImage(image.public_id);
+            }
+
+            image = await this.cloudinaryService.uploadImage(newImage);
+        }
+
+        return this.prisma.enterprise.update({
+            where: { id },
+            data: {
+                ...(newImage ? { profileImage: JSON.parse(JSON.stringify(image)) } : {}),
+            },
+            select: {
+                profileImage: true,
+            },
+        });
+    }
 
 }
 

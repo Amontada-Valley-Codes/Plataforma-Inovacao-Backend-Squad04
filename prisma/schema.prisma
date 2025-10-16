@@ -26,7 +26,7 @@ model Users {
   createdAt    DateTime    @default(now())
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
-  image       Json?      
+  image        Json?
 
   ideia         Ideia[]
   IdeaLike      IdeaLike[]
@@ -62,20 +62,22 @@ enum request_status {
 }
 
 model Enterprise {
-  id          String          @id @default(uuid())
-  name        String
-  cnpj        String          @unique
-  sector      CompanySector
-  description String
-  address     String
-  email       String          @unique
-  gestorEmail String
-  status      request_status? @default(PENDING)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  Convite     Convite[]
-  Users       Users[]
-  Challenge   Challenge[]
+  id           String          @id @default(uuid())
+  name         String
+  cnpj         String          @unique
+  sector       CompanySector
+  description  String
+  address      String
+  email        String          @unique
+  gestorEmail  String
+  coverImage   Json? // foto de capa
+  profileImage Json? // foto de perfil
+  status       request_status? @default(PENDING)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  Convite      Convite[]
+  Users        Users[]
+  Challenge    Challenge[]
 }
 
 enum CompanySector {
