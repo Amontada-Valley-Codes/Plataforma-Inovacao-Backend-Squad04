@@ -191,6 +191,7 @@ export class IdeiaService {
                         select: {
                             name: true,
                             email: true,
+                            image:true,
                             Comment_ideia: {
                                 select: { comment: true },
                             },
