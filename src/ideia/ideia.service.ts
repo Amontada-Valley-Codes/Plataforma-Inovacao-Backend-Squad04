@@ -20,7 +20,7 @@ export class IdeiaService {
                     challengeId: challengeIds,
                 },
                 include: {
-                    users: { select: { name: true } }
+                    users: { select: { name: true, image:true } }
                 }
             })
             return comment
@@ -69,7 +69,7 @@ export class IdeiaService {
             include: {
                 Ideia: {
                     include: {
-                        users: { select: { name: true } }, // usuário que criou a ideia
+                        users: { select: { name: true, image:true } }, // usuário que criou a ideia
                         _count: { select: { IdeaLike: true } }, // conta quantos likes cada ideia tem
                     },
                 },

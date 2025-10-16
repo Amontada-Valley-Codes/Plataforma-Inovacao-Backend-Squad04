@@ -65,7 +65,8 @@ export class EnterpriseService {
                         select: {
                             name: true,
                             email: true,
-                            type_user: true
+                            type_user: true,
+                            image:true
                         }
                     },
                     _count: {
@@ -89,7 +90,8 @@ export class EnterpriseService {
                     select: {
                         name: true,
                         email: true,
-                        type_user: true
+                        type_user: true,
+                        image:true
                     }
                 },
                 _count: {

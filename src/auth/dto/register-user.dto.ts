@@ -1,5 +1,6 @@
 import {
-    IsEmail, IsNotEmpty, IsString, Matches, MinLength
+    IsArray,
+    IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MinLength
 } from 'class-validator'
 
 import { ApiProperty } from '@nestjs/swagger'
@@ -41,4 +42,15 @@ export class RegisterUserDto {
     @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9', description: 'token do usuario' })
     @IsString()
     token: string
+
+        // Adicionado para evitar o erro de validação (mesmo que não seja usado diretamente)
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'string', format: 'binary' },
+    required: false,
+    description: 'Imagens (até 3)',
+  })
+  @IsOptional()
+  @IsArray()
+  images?: any[];
 }
