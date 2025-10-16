@@ -12,6 +12,7 @@ enum typeUser {
   ADMINISTRATOR
   EVALUATOR
   MANAGER
+  STARTUP
 }
 
 model Users {
@@ -26,6 +27,8 @@ model Users {
   createdAt    DateTime    @default(now())
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
+  Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  startupId    String?
 
   ideia         Ideia[]
   IdeaLike      IdeaLike[]
@@ -201,19 +204,25 @@ model IdeaLike {
 model Convite {
   id           String     @id @default(uuid())
   email        String     @unique
-  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId String
   createdAt    DateTime   @default(now())
   type_user    typeUser   @default(COMMON)
   token        String     @unique
   expiresAt    DateTime
   used         Boolean    @default(false)
+
+  enterpriseId  String?
+  enterprise    Enterprise?  @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  startupId     String?
+  startup       Startup?     @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@unique([email, enterpriseId, startupId])
 }
 
 model Startup {
   id                String           @id @default(uuid())
   name              String
   cnpj              String           @unique
+  email             String           @unique
   industry_segment  segment
   problems_solved   ProblemSolved[]
   technologies_used TechnologyUsed[]
@@ -222,6 +231,13 @@ model Startup {
   founders          String[]
   pitch             String
   useful_links      Json
+  status            request_status? @default(PENDING)
+  description       String
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  users             Users[]
+  Convite           Convite[] 
 }
 
 enum segment {
