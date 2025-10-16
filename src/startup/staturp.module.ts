@@ -1,12 +1,14 @@
-import { Controller, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ServiceStartup } from './startup.service';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { PrismaModule } from 'src/prisma/prisma.module';
 import { startupController } from './startup.controller';
+import { InviteService } from 'src/invite/invite.service';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { AuthModule } from 'src/auth/auth.module';
+import { MailerService } from 'src/mail/MailerService.service';
 
 @Module({
-    imports:[PrismaModule],
-  providers: [ServiceStartup],
+  imports: [AuthModule],
+  providers: [ServiceStartup,InviteService,PrismaService, MailerService],
   controllers: [startupController]
 })
-export class startupModule {}
+export class startupModule { }

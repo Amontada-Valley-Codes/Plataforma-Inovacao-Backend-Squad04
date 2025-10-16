@@ -1,7 +1,8 @@
 [
-   {
+  {
     "name": "Visits Solutions",
     "cnpj": "12.345.128/0001-90",
+    "email": "contato@visitssolutions.com",
     "industry_segment": "TECHNOLOGY",
     "problems_solved": ["HEALTHCARE", "OTHER"],
     "technologies_used": ["AI", "CLOUD"],
@@ -9,15 +10,18 @@
     "location": "São Paulo, SP",
     "founders": ["Ana Silva", "João Pereira"],
     "pitch": "Soluções baseadas em IA para diagnósticos médicos mais rápidos e precisos.",
+    "description": "Soluções baseadas em IA para diagnósticos médicos mais rápidos e precisos.",
     "useful_links": {
       "website": "https://neurotech.com",
       "linkedin": "https://linkedin.com/company/neurotech",
       "github": "https://github.com/neurotech"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "NeuroTech Solutions",
     "cnpj": "12.345.678/0001-90",
+    "email": "contato@neurotech.com",
     "industry_segment": "TECHNOLOGY",
     "problems_solved": ["HEALTHCARE", "OTHER"],
     "technologies_used": ["AI", "CLOUD"],
@@ -25,15 +29,18 @@
     "location": "São Paulo, SP",
     "founders": ["Ana Silva", "João Pereira"],
     "pitch": "Soluções baseadas em IA para diagnósticos médicos mais rápidos e precisos.",
+    "description": "Soluções baseadas em IA para diagnósticos médicos mais rápidos e precisos.",
     "useful_links": {
       "website": "https://neurotech.com",
       "linkedin": "https://linkedin.com/company/neurotech",
       "github": "https://github.com/neurotech"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "Finova",
     "cnpj": "98.765.432/0001-10",
+    "email": "contato@finova.com",
     "industry_segment": "FINANCE",
     "problems_solved": ["FINANCE"],
     "technologies_used": ["BLOCKCHAIN", "BIG_DATA"],
@@ -41,15 +48,18 @@
     "location": "Rio de Janeiro, RJ",
     "founders": ["Carlos Mendes", "Julia Ramos"],
     "pitch": "Plataforma de pagamentos descentralizados para pequenas empresas.",
+    "description": "Plataforma de pagamentos descentralizados para pequenas empresas.",
     "useful_links": {
       "website": "https://finova.com",
       "linkedin": "https://linkedin.com/company/finova",
       "github": "https://github.com/finova"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "EduBridge",
     "cnpj": "11.223.344/0001-55",
+    "email": "contato@edubridge.com",
     "industry_segment": "EDUCATION",
     "problems_solved": ["EDUCATION"],
     "technologies_used": ["CLOUD", "AI"],
@@ -57,15 +67,18 @@
     "location": "Curitiba, PR",
     "founders": ["Marina Souza"],
     "pitch": "Plataforma de educação adaptativa conectando estudantes a mentores especializados.",
+    "description": "Plataforma de educação adaptativa conectando estudantes a mentores especializados.",
     "useful_links": {
       "website": "https://edubridge.com",
       "linkedin": "https://linkedin.com/company/edubridge",
       "github": "https://github.com/edubridge"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "BioFuture Labs",
     "cnpj": "44.556.778/0001-21",
+    "email": "contato@biofuturelabs.com",
     "industry_segment": "HEALTH",
     "problems_solved": ["HEALTHCARE", "ENVIRONMENT"],
     "technologies_used": ["BIOTECH", "BIG_DATA"],
@@ -73,15 +86,18 @@
     "location": "Campinas, SP",
     "founders": ["Fernanda Lima", "Rafael Costa"],
     "pitch": "Pesquisa e desenvolvimento em biotecnologia para medicina regenerativa.",
+    "description": "Pesquisa e desenvolvimento em biotecnologia para medicina regenerativa.",
     "useful_links": {
       "website": "https://biofuturelabs.com",
       "linkedin": "https://linkedin.com/company/biofuturelabs",
       "github": "https://github.com/biofuturelabs"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "TourEasy",
     "cnpj": "55.667.889/0001-33",
+    "email": "contato@toureasy.com",
     "industry_segment": "TOURISM",
     "problems_solved": ["TRANSPORT", "OTHER"],
     "technologies_used": ["IOT", "CLOUD"],
@@ -89,15 +105,18 @@
     "location": "Florianópolis, SC",
     "founders": ["Lucas Rocha", "Patrícia Nunes"],
     "pitch": "App inteligente para planejamento e otimização de viagens personalizadas.",
+    "description": "App inteligente para planejamento e otimização de viagens personalizadas.",
     "useful_links": {
       "website": "https://toureasy.com",
       "linkedin": "https://linkedin.com/company/toureasy",
       "github": "https://github.com/toureasy"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "SafeCity",
     "cnpj": "66.778.899/0001-11",
+    "email": "contato@safecity.com",
     "industry_segment": "SECURITY",
     "problems_solved": ["TRANSPORT", "OTHER"],
     "technologies_used": ["IOT", "BIG_DATA"],
@@ -105,15 +124,18 @@
     "location": "Belo Horizonte, MG",
     "founders": ["Diego Almeida", "Carla Moura"],
     "pitch": "Plataforma de monitoramento urbano para cidades inteligentes e seguras.",
+    "description": "Plataforma de monitoramento urbano para cidades inteligentes e seguras.",
     "useful_links": {
       "website": "https://safecity.com",
       "linkedin": "https://linkedin.com/company/safecity",
       "github": "https://github.com/safecity"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "AgroSense",
     "cnpj": "77.889.900/0001-22",
+    "email": "contato@agrosense.com",
     "industry_segment": "TECHNOLOGY",
     "problems_solved": ["ENVIRONMENT", "OTHER"],
     "technologies_used": ["IOT", "BIG_DATA"],
@@ -121,15 +143,18 @@
     "location": "Goiânia, GO",
     "founders": ["Pedro Fernandes"],
     "pitch": "Monitoramento agrícola inteligente para aumento de produtividade sustentável.",
+    "description": "Monitoramento agrícola inteligente para aumento de produtividade sustentável.",
     "useful_links": {
       "website": "https://agrosense.com",
       "linkedin": "https://linkedin.com/company/agrosense",
       "github": "https://github.com/agrosense"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "MediChain",
     "cnpj": "88.990.011/0001-44",
+    "email": "contato@medichain.com",
     "industry_segment": "HEALTH",
     "problems_solved": ["HEALTHCARE"],
     "technologies_used": ["BLOCKCHAIN", "CLOUD"],
@@ -137,15 +162,18 @@
     "location": "Salvador, BA",
     "founders": ["Tiago Martins", "Larissa Gomes"],
     "pitch": "Blockchain para registro seguro de prontuários médicos.",
+    "description": "Blockchain para registro seguro de prontuários médicos.",
     "useful_links": {
       "website": "https://medichain.com",
       "linkedin": "https://linkedin.com/company/medichain",
       "github": "https://github.com/medichain"
-    }
+    },
+    "status": "PENDING"
   },
   {
     "name": "EcoFinance",
     "cnpj": "99.001.122/0001-66",
+    "email": "contato@ecofinance.com",
     "industry_segment": "FINANCE",
     "problems_solved": ["ENVIRONMENT", "FINANCE"],
     "technologies_used": ["AI", "BIG_DATA"],
@@ -153,170 +181,12 @@
     "location": "Porto Alegre, RS",
     "founders": ["Juliana Ribeiro"],
     "pitch": "Plataforma de investimentos focada em projetos ambientais sustentáveis.",
+    "description": "Plataforma de investimentos focada em projetos ambientais sustentáveis.",
     "useful_links": {
       "website": "https://ecofinance.com",
       "linkedin": "https://linkedin.com/company/ecofinance",
       "github": "https://github.com/ecofinance"
-    }
-  },
-  {
-    "name": "Learnify",
-    "cnpj": "10.112.233/0001-88",
-    "industry_segment": "EDUCATION",
-    "problems_solved": ["EDUCATION"],
-    "technologies_used": ["AI", "CLOUD"],
-    "maturity_stage": "TRACTION",
-    "location": "Recife, PE",
-    "founders": ["Eduardo Silva", "Amanda Rocha"],
-    "pitch": "Plataforma de aprendizado adaptativo com recomendação personalizada de conteúdo.",
-    "useful_links": {
-      "website": "https://learnify.com",
-      "linkedin": "https://linkedin.com/company/learnify",
-      "github": "https://github.com/learnify"
-    }
-  },
-  {
-    "name": "HealthTrack",
-    "cnpj": "20.223.344/0001-77",
-    "industry_segment": "HEALTH",
-    "problems_solved": ["HEALTHCARE"],
-    "technologies_used": ["AI", "IOT"],
-    "maturity_stage": "OPERATION",
-    "location": "Fortaleza, CE",
-    "founders": ["Clara Alves", "Felipe Costa"],
-    "pitch": "Monitoramento contínuo de pacientes com dispositivos vestíveis conectados.",
-    "useful_links": {
-      "website": "https://healthtrack.com",
-      "linkedin": "https://linkedin.com/company/healthtrack",
-      "github": "https://github.com/healthtrack"
-    }
-  },
-  {
-    "name": "AgriCloud",
-    "cnpj": "21.334.455/0001-99",
-    "industry_segment": "TECHNOLOGY",
-    "problems_solved": ["ENVIRONMENT"],
-    "technologies_used": ["CLOUD", "BIG_DATA"],
-    "maturity_stage": "IDEATION",
-    "location": "Londrina, PR",
-    "founders": ["Paulo Teixeira"],
-    "pitch": "Solução de gestão agrícola baseada em nuvem para pequenos produtores.",
-    "useful_links": {
-      "website": "https://agricloud.com",
-      "linkedin": "https://linkedin.com/company/agricloud",
-      "github": "https://github.com/agricloud"
-    }
-  },
-  {
-    "name": "CityPay",
-    "cnpj": "22.445.566/0001-00",
-    "industry_segment": "FINANCE",
-    "problems_solved": ["FINANCE", "TRANSPORT"],
-    "technologies_used": ["BLOCKCHAIN", "IOT"],
-    "maturity_stage": "TRACTION",
-    "location": "Natal, RN",
-    "founders": ["Ricardo Melo", "Sofia Mendes"],
-    "pitch": "Pagamentos automáticos em transporte público integrados via blockchain.",
-    "useful_links": {
-      "website": "https://citypay.com",
-      "linkedin": "https://linkedin.com/company/citypay",
-      "github": "https://github.com/citypay"
-    }
-  },
-  {
-    "name": "TourBot",
-    "cnpj": "23.556.677/0001-11",
-    "industry_segment": "TOURISM",
-    "problems_solved": ["TRANSPORT"],
-    "technologies_used": ["AI", "IOT"],
-    "maturity_stage": "SCALE",
-    "location": "Maceió, AL",
-    "founders": ["Gabriel Nascimento"],
-    "pitch": "Assistente virtual de viagens com recomendações em tempo real.",
-    "useful_links": {
-      "website": "https://tourbot.com",
-      "linkedin": "https://linkedin.com/company/tourbot",
-      "github": "https://github.com/tourbot"
-    }
-  },
-  {
-    "name": "SafeData",
-    "cnpj": "24.667.788/0001-22",
-    "industry_segment": "SECURITY",
-    "problems_solved": ["OTHER"],
-    "technologies_used": ["BLOCKCHAIN", "CLOUD"],
-    "maturity_stage": "IDEATION",
-    "location": "Brasília, DF",
-    "founders": ["André Lopes"],
-    "pitch": "Solução de proteção de dados empresariais com blockchain.",
-    "useful_links": {
-      "website": "https://safedata.com",
-      "linkedin": "https://linkedin.com/company/safedata",
-      "github": "https://github.com/safedata"
-    }
-  },
-  {
-    "name": "GreenLoop",
-    "cnpj": "25.778.899/0001-33",
-    "industry_segment": "TECHNOLOGY",
-    "problems_solved": ["ENVIRONMENT"],
-    "technologies_used": ["IOT", "BIOTECH"],
-    "maturity_stage": "TRACTION",
-    "location": "Manaus, AM",
-    "founders": ["Renata Campos", "Igor Barbosa"],
-    "pitch": "Tecnologia IoT para monitoramento ambiental em áreas de preservação.",
-    "useful_links": {
-      "website": "https://greenloop.com",
-      "linkedin": "https://linkedin.com/company/greenloop",
-      "github": "https://github.com/greenloop"
-    }
-  },
-  {
-    "name": "SmartLearn",
-    "cnpj": "26.889.900/0001-44",
-    "industry_segment": "EDUCATION",
-    "problems_solved": ["EDUCATION"],
-    "technologies_used": ["AI", "BIG_DATA"],
-    "maturity_stage": "SCALE",
-    "location": "João Pessoa, PB",
-    "founders": ["Leonardo Matos", "Bruna Castro"],
-    "pitch": "Plataforma de aprendizado com análise de dados para personalizar trilhas de estudo.",
-    "useful_links": {
-      "website": "https://smartlearn.com",
-      "linkedin": "https://linkedin.com/company/smartlearn",
-      "github": "https://github.com/smartlearn"
-    }
-  },
-  {
-    "name": "MediAlert",
-    "cnpj": "27.990.011/0001-55",
-    "industry_segment": "HEALTH",
-    "problems_solved": ["HEALTHCARE", "TRANSPORT"],
-    "technologies_used": ["IOT", "AI"],
-    "maturity_stage": "OPERATION",
-    "location": "Aracaju, SE",
-    "founders": ["Marcelo Pires"],
-    "pitch": "Dispositivo IoT para alertas médicos em tempo real em ambulâncias.",
-    "useful_links": {
-      "website": "https://medialert.com",
-      "linkedin": "https://linkedin.com/company/medialert",
-      "github": "https://github.com/medialert"
-    }
-  },
-  {
-    "name": "BlockTrust",
-    "cnpj": "28.101.122/0001-66",
-    "industry_segment": "FINANCE",
-    "problems_solved": ["FINANCE"],
-    "technologies_used": ["BLOCKCHAIN", "AI"],
-    "maturity_stage": "TRACTION",
-    "location": "Belém, PA",
-    "founders": ["Camila Neves"],
-    "pitch": "Plataforma de crédito descentralizado baseada em blockchain.",
-    "useful_links": {
-      "website": "https://blocktrust.com",
-      "linkedin": "https://linkedin.com/company/blocktrust",
-      "github": "https://github.com/blocktrust"
-    }
+    },
+    "status": "PENDING"
   }
 ]

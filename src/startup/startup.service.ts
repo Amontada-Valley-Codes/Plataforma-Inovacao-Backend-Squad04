@@ -5,9 +5,13 @@ import path from "path";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateStartupDto } from './dto/create_startup';
 import { UpdateStartupDto } from './dto/update_startup';
+import { InviteService } from 'src/invite/invite.service';
 @Injectable()
 export class ServiceStartup {
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private inviteService: InviteService,
+  ) { }
   private readonly logger = new Logger(ServiceStartup.name)
 
   // ======================
@@ -16,16 +20,42 @@ export class ServiceStartup {
 
   async create(data: CreateStartupDto) {
     const exist = await this.prisma.startup.findUnique({ where: { cnpj: data.cnpj } })
-    if (exist) throw new ConflictException('Empresa com esse cnpj já existe.')
-    return this.prisma.startup.create({ data });
+    if (exist) throw new ConflictException('Startup com esse CNPJ já existe.')
+
+    const emailexist = await this.prisma.users.findUnique({ where: { email: data.email } })
+    if (emailexist) throw new ConflictException('Já existe um usuário cadastrado com este email')
+
+    const emailStartup = await this.prisma.convite.findUnique({ where: { email: data.liderEmail } })
+    if (emailStartup) throw new ConflictException('Já existe um usuário cadastrado com este email')
+
+    const startup = await this.prisma.startup.create({
+      data: {
+        name: data.name,
+        cnpj: data.cnpj,
+        email: data.email,
+        industry_segment: data.industry_segment,
+        problems_solved: data.problems_solved,
+        technologies_used: data.technologies_used,
+        maturity_stage: data.maturity_stage,
+        location: data.location,
+        founders: data.founders,
+        pitch: data.pitch,
+        useful_links: data.useful_links,
+        description: data.description,
+      }
+    });
+
+    const token = await this.inviteService.inviteStartupUser(startup.id, data.liderEmail)
+
+    return { startup, token: token};
   }
 
   async findAll() {
-    return this.prisma.startup.findMany();
+    return this.prisma.startup.findMany({include: { users: {select: {name: true}} }});
   }
 
   async findOne(id: string) {
-    const startup = await this.prisma.startup.findUnique({ where: { id } });
+    const startup = await this.prisma.startup.findUnique({ where: { id }, include: {users: {select: {name: true}}} });
     if (!startup) throw new NotFoundException(`Startup ${id} não encontrada`);
     return startup;
   }

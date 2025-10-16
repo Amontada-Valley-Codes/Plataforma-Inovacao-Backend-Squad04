@@ -20,22 +20,28 @@ export class startupController {
     })
     @ApiBody({
         description: 'Objeto com os dados necessários para cadastrar uma startup.',
-        required: true,
-        type: CreateStartupDto
+        type: CreateStartupDto,
     })
     @ApiResponse({
         status: 201,
         description: 'Startup criada com sucesso.',
-        schema: {
-            example: {
-                id: '1',
-                name: 'HealthTrack',
-                description: 'Plataforma de monitoramento de saúde por IA',
-                segment: 'HEALTH',
-                technologies: ['AI', 'IOT'],
-                problemsSolved: ['HEALTHCARE'],
-                createdAt: '2025-09-30T14:35:00.000Z',
-                updatedAt: '2025-09-30T14:35:00.000Z',
+        content: {
+            'application/json': {
+                examples: {
+                    exemploBasico: {
+                        summary: 'Exemplo de criação de startup',
+                        value: {
+                            id: '1',
+                            name: 'HealthTrack',
+                            description: 'Plataforma de monitoramento de saúde por IA',
+                            segment: 'HEALTH',
+                            technologies: ['AI', 'IOT'],
+                            problemsSolved: ['HEALTHCARE'],
+                            createdAt: '2025-09-30T14:35:00.000Z',
+                            updatedAt: '2025-09-30T14:35:00.000Z',
+                        },
+                    },
+                },
             },
         },
     })
@@ -46,6 +52,7 @@ export class startupController {
     create(@Body() dto: CreateStartupDto) {
         return this.service.create(dto);
     }
+
 
 
     @Get()
@@ -123,7 +130,7 @@ export class startupController {
     // Filtrar por segmento
     @Get('filter/segment')
     @ApiOperation({ summary: 'Filtrar startups por segmento' })
-       @ApiQuery({
+    @ApiQuery({
         name: 'segment',
         enum: segment, // dropdown
         required: true,
@@ -131,7 +138,7 @@ export class startupController {
             'Selecione um segmentos para filtrar as startups. Será retornado quem tiver este segmentoo.',
         example: 'TECHNOLOGY',
     })
-    async getBySegment(@Query('segment')  segmentParam: segment) {
+    async getBySegment(@Query('segment') segmentParam: segment) {
         return this.service.segmentFilter(segmentParam);
     }
 
