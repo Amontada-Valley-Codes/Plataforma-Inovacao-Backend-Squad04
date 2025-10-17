@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCommentFunnelDto } from './dto/create_comments_funnel.dto';
 import { Context } from '@prisma/client';
@@ -67,15 +67,51 @@ export class CommentsFunnelService {
         const checklist = await this.prisma.comments_funnel.findFirst({ where: { id, userId } })
         if (!checklist) throw new ForbiddenException('Apenas o usuario que crio o comentario pode atualiza-lo')
 
-            console.log(dto);
-            
+        console.log(dto);
+
         return this.prisma.comments_funnel.update({
             where: { id },
             data: {
                 comment: dto.comment,
-                context:dto.context
+                context: dto.context
             }
         })
     }
 
+
+    async delete(comment_funnelId: string,
+        user: { userId: string; type_user: string; enterpriseId?: string }) {
+        // 1️Busca o comentário e suas relações
+        const comment = await this.prisma.comments_funnel.findUnique({
+            where: { id: comment_funnelId },
+            include: {
+                challenge: {
+                    select: { enterpriseId: true },
+                },
+                users: true, // autor do comentário
+            }
+        })
+
+        if (!comment) throw new NotFoundException('Comentário não encontrado.');
+
+        // Verifica se é o autor do comentário
+        const isAuthor = comment.userId === user.userId;
+
+        // Verifica se é gestor da mesma empresa
+        const isGestorDaEmpresa =
+            user.type_user === 'MANAGER' &&
+            comment.challenge.enterpriseId === user.enterpriseId;
+
+        // Bloqueia se não for autor nem gestor da empresa
+        if (!isAuthor && !isGestorDaEmpresa) {
+            throw new ForbiddenException('Você não tem permissão para apagar este comentário.');
+        }
+
+        //Deleta o comentário
+        await this.prisma.comments_funnel.delete({
+            where: { id: comment_funnelId },
+        });
+
+        return { message: 'Comentário removido com sucesso.' };
+    }
 }

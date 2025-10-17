@@ -1,12 +1,13 @@
-import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { CommentsFunnelService } from './comments_funnel.service';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { CreateCommentFunnelDto } from './dto/create_comments_funnel.dto';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Context } from '@prisma/client';
 import { UpdateCommentFunnel } from './dto/update_comments_funnel.dto';
+import { Roles } from 'src/decorators/roles.decorator';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -75,6 +76,16 @@ export class CommentsFunnelController {
     @ApiBody({ type: UpdateCommentFunnel })
     async update(@Param('id') id: string, @CurrentUser() users: { userId: string }, @Body() dto: UpdateCommentFunnel) {
         return this.service.update(id, users.userId, dto)
+    }
+
+
+    @Delete(':id')
+    @ApiOperation({ summary: 'Excluir comentário', description: 'Remove um comentário feito em uma ideia.Somente o **gestor da empresa** ou o **autor do comentario** pode executar esta ação.', })
+    @ApiParam({ name: 'id', description: 'ID do comentário que será removido', example: '123e4567-e89b-12d3-a456-426614174000', })
+    @ApiForbiddenResponse({ description: 'Usuário não tem permissão para remover este comentário.', })
+    @ApiNotFoundResponse({ description: 'Comentário não encontrado.' })
+    async delete(@Param('id') id: string, @CurrentUser() user: { userId: string; type_user: string; enterpriseId: string }) {
+        return this.service.delete(id, user);
     }
 
 }
