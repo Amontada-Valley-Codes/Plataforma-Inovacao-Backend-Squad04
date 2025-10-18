@@ -9,50 +9,17 @@ import { CreateStartupDto } from './dto/create_startup';
 export class startupController {
     constructor(private readonly service: ServiceStartup) { }
 
-    // =====================
-    // CRUD
-    // =====================
-
     @Post()
     @ApiOperation({
         summary: 'Criar nova startup',
-        description: 'Cria uma nova startup no sistema a partir dos dados fornecidos.',
+        description: 'Cria uma nova startup no sistema a partir dos dados fornecidos.'
     })
-    @ApiBody({
-        description: 'Objeto com os dados necessários para cadastrar uma startup.',
-        type: CreateStartupDto,
-    })
-    @ApiResponse({
-        status: 201,
-        description: 'Startup criada com sucesso.',
-        content: {
-            'application/json': {
-                examples: {
-                    exemploBasico: {
-                        summary: 'Exemplo de criação de startup',
-                        value: {
-                            id: '1',
-                            name: 'HealthTrack',
-                            description: 'Plataforma de monitoramento de saúde por IA',
-                            segment: 'HEALTH',
-                            technologies: ['AI', 'IOT'],
-                            problemsSolved: ['HEALTHCARE'],
-                            createdAt: '2025-09-30T14:35:00.000Z',
-                            updatedAt: '2025-09-30T14:35:00.000Z',
-                        },
-                    },
-                },
-            },
-        },
-    })
-    @ApiResponse({
-        status: 400,
-        description: 'Dados inválidos. O payload enviado não segue o formato esperado.',
-    })
+    @ApiBody({ type: CreateStartupDto })
+    @ApiResponse({ status: 201, description: 'Startup criada com sucesso.' })
+    @ApiResponse({ status: 400, description: 'Dados inválidos. O payload enviado não segue o formato esperado.', })
     create(@Body() dto: CreateStartupDto) {
         return this.service.create(dto);
     }
-
 
 
     @Get()
@@ -61,22 +28,13 @@ export class startupController {
         status: 200,
         description: 'Lista de startups retornada com sucesso.',
         schema: {
-            example: [
-                {
-                    id: '1',
-                    name: 'HealthTrack',
-                    segment: 'HEALTH',
-                    technologies: ['AI', 'IOT'],
-                    problemsSolved: ['HEALTHCARE'],
-                },
-                {
-                    id: '2',
-                    name: 'EduTech',
-                    segment: 'EDUCATION',
-                    technologies: ['VR', 'CLOUD'],
-                    problemsSolved: ['EDUCATION'],
-                },
-            ],
+            example: {
+                id: '1',
+                name: 'HealthTrack',
+                segment: 'HEALTH',
+                technologies: ['AI', 'IOT'],
+                problemsSolved: ['HEALTHCARE'],
+            }
         },
     })
     async findAll() {
