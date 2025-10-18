@@ -274,4 +274,6 @@ model ChallengeVote {
 
   challenge Challenge @relation(fields: [challengeId], references: [id])
   users     Users     @relation(fields: [userId], references: [id])
+
+  @@unique([challengeId, userId])
 }

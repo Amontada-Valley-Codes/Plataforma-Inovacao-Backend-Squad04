@@ -139,6 +139,9 @@ export class ChallengeController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @ApiBody({ type: VoteChallengeDto })
+    @Roles('EVALUATOR', 'MANAGER')
+    @ApiResponse({ status: 200, description: 'Votação registrada com sucesso.' })
+    @ApiOperation({ summary: 'votação da etapa de PRE TRIAGEM' })
     async vote(
         @Param('challengeId') challengeId: string,
         @Body() body: { strategicAlignment: number; innovativePotential: number; businessRelevance: number },
@@ -150,6 +153,9 @@ export class ChallengeController {
     @Get('result/:challengeId')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
+    @ApiResponse({ status: 200, description: 'Dados retornados com sucesso.' })
+    @ApiOperation({ summary: 'Retorna a porcentagem e usuarios que votaram na etapa de PRE TRIAGEM' })
+    @Roles('EVALUATOR', 'MANAGER')
     async result(@Param('challengeId') challengeId: string) {
         return this.challengeService.calculateChallengePercentage(challengeId);
     }
