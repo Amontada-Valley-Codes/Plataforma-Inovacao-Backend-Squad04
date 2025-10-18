@@ -28,6 +28,12 @@ model Users {
   enterpriseId String?
   image        Json?
 
+  ideia         Ideia[]
+  IdeaLike      IdeaLike[]
+  challenge     Challenge[]
+  Comment_ideia Comment_ideia[]
+  checklist     checklist[]
+  ChallengeVote ChallengeVote[]
   ideia                Ideia[]
   IdeaLike             IdeaLike[]
   challenge            Challenge[]
@@ -156,6 +162,7 @@ model Challenge {
   usersId         String
   checklist       checklist[]
   experimentation experimentation[]
+  ChallengeVote   ChallengeVote[]
   Comments_funnel Comments_funnel[]
 }
 
@@ -265,6 +272,21 @@ enum TechnologyUsed {
   BIG_DATA
   BIOTECH
   OTHER
+}
+
+model ChallengeVote {
+  id                       String   @id @default(uuid())
+  challengeId              String
+  userId                   String
+  strategicAlignmentScore  Int
+  innovativePotentialScore Int
+  businessRelevanceScore   Int
+  createdAt                DateTime @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+  users     Users     @relation(fields: [userId], references: [id])
+
+  @@unique([challengeId, userId])
 }
 
 model Comments_funnel {
