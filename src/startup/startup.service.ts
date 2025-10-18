@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import * as fs from 'fs';
 import path from "path";
@@ -14,10 +14,7 @@ export class ServiceStartup {
   ) { }
   private readonly logger = new Logger(ServiceStartup.name)
 
-  // ======================
-  // CRUD STARTUPS
-  // ======================
-
+  //*criação de startup por administrador
   async create(data: CreateStartupDto) {
     const exist = await this.prisma.startup.findUnique({ where: { cnpj: data.cnpj } })
     if (exist) throw new ConflictException('Startup com esse CNPJ já existe.')
@@ -25,8 +22,11 @@ export class ServiceStartup {
     const emailexist = await this.prisma.users.findUnique({ where: { email: data.email } })
     if (emailexist) throw new ConflictException('Já existe um usuário cadastrado com este email')
 
-    const emailStartup = await this.prisma.convite.findUnique({ where: { email: data.liderEmail } })
-    if (emailStartup) throw new ConflictException('Já existe um usuário cadastrado com este email')
+    const emailLider = await this.prisma.convite.findUnique({ where: { email: data.liderEmail } })
+    if (emailLider) throw new ConflictException('Já existe um usuário cadastrado com este email')
+
+    const emailStartup = await this.prisma.startup.findUnique({ where: { email: data.email } })
+    if (emailStartup) throw new ConflictException('Já existe uma startup cadastrada com este email')
 
     const startup = await this.prisma.startup.create({
       data: {
@@ -39,35 +39,111 @@ export class ServiceStartup {
         maturity_stage: data.maturity_stage,
         location: data.location,
         founders: data.founders,
+        liderEmail:data.liderEmail,
         pitch: data.pitch,
         useful_links: data.useful_links,
         description: data.description,
+        status: 'REVIEW'
       }
     });
 
     const token = await this.inviteService.inviteStartupUser(startup.id, data.liderEmail)
 
-    return { startup, token: token};
+    return { startup, token: token };
   }
 
+  //*Retorna todas as startups aprovadas
   async findAll() {
-    return this.prisma.startup.findMany({include: { users: {select: {name: true}} }});
+    return this.prisma.startup.findMany({ where: { status: 'REVIEW' }, include: { users: { select: { name: true } } } });
   }
 
+  //*Retorna uma startup por id
   async findOne(id: string) {
-    const startup = await this.prisma.startup.findUnique({ where: { id }, include: {users: {select: {name: true}}} });
+    const startup = await this.prisma.startup.findUnique({ where: { id }, include: { users: { select: { name: true, email: true, id: true } } } });
     if (!startup) throw new NotFoundException(`Startup ${id} não encontrada`);
     return startup;
   }
 
-  async update(id: string, data: UpdateStartupDto) {
-    await this.findOne(id); // valida se existe
-    return this.prisma.startup.update({ where: { id }, data });
+  //*atualiza uma startup
+  async update(id: string, data: UpdateStartupDto, liderEmail: string) {
+   const exist = await this.prisma.startup.findFirst({
+            where: {
+                id,
+                liderEmail,
+            },
+        })
+
+        if (!exist) throw new ForbiddenException(`Usuário so pode atualizar informações de sua startup.`)
+        return await this.prisma.startup.update({ where: { id }, data })
   }
 
+  //*apaga uma startup
   async remove(id: string) {
     await this.findOne(id); // valida se existe
     return this.prisma.startup.delete({ where: { id } });
+  }
+
+  async createStartupPublic(data: CreateStartupDto) {
+    // Verifica duplicados
+    const exist = await this.prisma.startup.findUnique({ where: { cnpj: data.cnpj } })
+    if (exist) throw new ConflictException('Startup com esse CNPJ já existe.')
+
+    const emailexist = await this.prisma.users.findUnique({ where: { email: data.email } })
+    if (emailexist) throw new ConflictException('Já existe um usuário cadastrado com este email')
+
+    const emailLider = await this.prisma.convite.findUnique({ where: { email: data.liderEmail } })
+    if (emailLider) throw new ConflictException('Já existe um usuário cadastrado com este email')
+
+    const emailStartup = await this.prisma.startup.findUnique({ where: { email: data.email } })
+    if (emailStartup) throw new ConflictException('Já existe uma startup cadastrada com este email')
+
+    // Cria startup PENDING 
+    const startup = await this.prisma.startup.create({
+      data: {
+        name: data.name,
+        cnpj: data.cnpj,
+        email: data.email,
+        industry_segment: data.industry_segment,
+        problems_solved: data.problems_solved,
+        technologies_used: data.technologies_used,
+        maturity_stage: data.maturity_stage,
+        location: data.location,
+        liderEmail:data.liderEmail,
+        founders: data.founders,
+        pitch: data.pitch,
+        useful_links: data.useful_links,
+        description: data.description,
+        status: 'PENDING'
+      }
+    });
+
+    return startup;
+  }
+
+  async getPendingStartup() {
+    return this.prisma.startup.findMany({
+      where: { status: 'PENDING' },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async approveStartup(startupId: string) {
+    // Busca a empresa
+    const startup = await this.prisma.startup.findUnique({
+      where: { id: startupId },
+    });
+    if (!startup) throw new NotFoundException('startuo não encontrada.');
+
+    // Atualiza status
+    await this.prisma.startup.update({
+      where: { id: startupId },
+      data: { status: 'REVIEW' },
+    });
+
+    // Gera convite para lider automaticamente
+    const token = await this.inviteService.inviteStartupUser(startup.id, startup.liderEmail)
+
+    return { startup, token: token };
   }
 
   // ======================
@@ -77,21 +153,21 @@ export class ServiceStartup {
   //*Filtrar por segmento (enum único)
   async segmentFilter(segment: segment) {
     return this.prisma.startup.findMany({
-      where: { industry_segment: { equals: segment } },
+      where: { industry_segment: { equals: segment }, status: 'REVIEW' },
     });
   }
 
   //*Filtrar por tecnologias (ao menos uma)
   async technologyFilter(tech: TechnologyUsed[]) {
     return this.prisma.startup.findMany({
-      where: { technologies_used: { hasSome: tech } },
+      where: { technologies_used: { hasSome: tech }, status: 'REVIEW' },
     });
   }
 
   //*Filtrar por problemas resolvidos (ao menos um)
   async problemFilter(problems: ProblemSolved[]) {
     return this.prisma.startup.findMany({
-      where: { problems_solved: { hasSome: problems } },
+      where: { problems_solved: { hasSome: problems }, status: 'REVIEW' },
     });
   }
 

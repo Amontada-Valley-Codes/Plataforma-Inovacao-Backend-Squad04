@@ -1,17 +1,25 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ServiceStartup } from './startup.service';
-import { ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import { UpdateStartupDto } from './dto/update_startup';
 import { CreateStartupDto } from './dto/create_startup';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/decorators/roles.decorator';
+import { CurrentUser } from 'src/decorators/current-user.decorator';
+
 
 @Controller('startup')
 export class startupController {
     constructor(private readonly service: ServiceStartup) { }
 
     @Post()
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR')
     @ApiOperation({
-        summary: 'Criar nova startup',
+        summary: 'Criar nova startup(ADMINISTRADOR)',
         description: 'Cria uma nova startup no sistema a partir dos dados fornecidos.'
     })
     @ApiBody({ type: CreateStartupDto })
@@ -23,25 +31,22 @@ export class startupController {
 
 
     @Get()
-    @ApiOperation({ summary: 'Listar todas as startups' })
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR', 'MANAGER', 'EVALUATOR')
+    @ApiOperation({ summary: 'Listar todas as startups(APROVADAS)' })
     @ApiResponse({
         status: 200,
         description: 'Lista de startups retornada com sucesso.',
-        schema: {
-            example: {
-                id: '1',
-                name: 'HealthTrack',
-                segment: 'HEALTH',
-                technologies: ['AI', 'IOT'],
-                problemsSolved: ['HEALTHCARE'],
-            }
-        },
     })
     async findAll() {
         return await this.service.findAll();
     }
 
     @Get(':id')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER', 'STARTUP','COMMON')
     @ApiOperation({ summary: 'Buscar startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiResponse({
@@ -64,6 +69,9 @@ export class startupController {
     }
 
     @Put(':id')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('STARTUP')
     @ApiOperation({ summary: 'Atualizar startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiBody({
@@ -72,11 +80,14 @@ export class startupController {
     })
     @ApiResponse({ status: 200, description: 'Startup atualizada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
-    update(@Param('id') id: string, @Body() dto: UpdateStartupDto) {
-        return this.service.update(id, dto);
+    update(@Param('id') id: string, @Body() dto: UpdateStartupDto, @CurrentUser() users: { email: string }) {
+        return this.service.update(id, dto, users.email);
     }
 
     @Delete(':id')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR')
     @ApiOperation({ summary: 'Remover startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiResponse({ status: 200, description: 'Startup removida com sucesso.' })
@@ -85,8 +96,56 @@ export class startupController {
         return this.service.remove(id);
     }
 
+    //*Listar empresas que estão aguardando aprovação do ADMIN
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Listar startups pendentes de aprovação',
+        description: 'Retorna todas as startups que estão aguardando aprovação do administrador.',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de startups pendentes retornada com sucesso.' })
+    @Get('/pending/approve')
+    async getPending() {
+        return this.service.getPendingStartup();
+    }
+
+    //*ADMIN aprovar cadastro de empresa
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Aprovar cadastro de startup',
+        description: 'Aprova a criação de uma startups que está com o status pendente. Apenas **ADMINISTRADORES** têm acesso.',
+    })
+    @ApiResponse({ status: 200, description: 'startup aprovada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'startup não encontrada ou já aprovada.' })
+    @ApiParam({ name: 'id', description: 'ID da startup a ser aprovada', example: 'e1a4c3d0-1234-4abc-9f00-abc123def456' })
+    @Post(':id/approve')
+    async approve(
+        @Param('id') id: string
+    ) {
+        return this.service.approveStartup(id);
+    }
+
+
+    //*rota publica para se cadastrar
+    @Post('public')
+    @ApiOperation({
+        summary: 'Rota pública para cadastro de startup',
+        description: 'Rota pública que permite que startups realizem o cadastro inicial no sistema sem precisar de autenticação.',
+    })
+    @ApiResponse({ status: 201, description: 'startup cadastrada com sucesso. Aguardando aprovação do administrador.' })
+    @ApiResponse({ status: 400, description: 'Dados inválidos.' })
+    async createPublic(@Body() dto: CreateStartupDto) {
+        return this.service.createStartupPublic(dto);
+    }
+
     // Filtrar por segmento
     @Get('filter/segment')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER')
     @ApiOperation({ summary: 'Filtrar startups por segmento' })
     @ApiQuery({
         name: 'segment',
@@ -102,6 +161,9 @@ export class startupController {
 
     // Filtrar por tecnologias (query: tech=AI&tech=CLOUD)
     @Get('filter/technology')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER')
     @ApiOperation({ summary: 'Filtrar startups por tecnologias usadas' })
     @ApiQuery({
         name: 'tech',
@@ -126,6 +188,9 @@ export class startupController {
     }
 
     @Get('filter/problem')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER')
     @ApiOperation({
         summary: 'Filtrar startups por problema resolvido',
         description:
@@ -142,5 +207,7 @@ export class startupController {
     async getByProblem(@Query('problem') problem: ProblemSolved) {
         return this.service.problemFilter([problem]); // coloca em array para manter a lógica
     }
+
+
 
 }
