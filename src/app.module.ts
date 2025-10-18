@@ -11,11 +11,12 @@ import { ExperimentationModule } from './experimentation/experimentation.module'
 import { DashboardModule } from './dashboard/dashboard.module';
 import { UserModule } from './user/user.module';
 import { CommentsFunnelModule } from './comments_funnel/comments_funnel.module';
+import { AdminDashboardModule } from './dashboard-admin/admin-dashboard.module';
 
 @Module({
   controllers: [],
   providers: [],
-  imports: [AuthModule,UserModule,InviteModule,ChecklistModule, ChallengeModule,IdeiaModule,
-  CommentIdeiaModule,ExperimentationModule,EnterpriseModule,startupModule, DashboardModule, CommentsFunnelModule],
+  imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
+    CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule, CommentsFunnelModule],
 })
-export class AppModule {}
+export class AppModule { }
