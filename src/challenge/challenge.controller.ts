@@ -54,12 +54,13 @@ export class ChallengeController {
     @Get('/historical')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
+    @Roles('MANAGER', 'ADMINISTRATOR', 'EVALUATOR')
     @ApiOperation({
-        summary: 'Lista Histórico de dasafios da Empresa',
+        summary: 'Lista Histórico de desafios da Empresa',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
     })
-    async historical(@CurrentUser('enterpriseId') enterpriseId: string) {
-        return this.challengeService.historical(enterpriseId)
+    async historical(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.challengeService.historical(users.enterpriseId, users.type_user)
     }
 
     //*Retorna um desafio pelo id / admin pode acessar de qualquer desafio
