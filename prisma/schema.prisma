@@ -34,11 +34,6 @@ model Users {
   Comment_ideia Comment_ideia[]
   checklist     checklist[]
   ChallengeVote ChallengeVote[]
-  ideia                Ideia[]
-  IdeaLike             IdeaLike[]
-  challenge            Challenge[]
-  Comment_ideia        Comment_ideia[]
-  checklist            checklist[]
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
 }

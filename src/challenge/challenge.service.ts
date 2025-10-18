@@ -270,7 +270,7 @@ export class ChallengeService {
                 users: {
                     select: {
                         name: true,
-                        images:true
+                        image:true
                     },
                 },
             },

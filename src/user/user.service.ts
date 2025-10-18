@@ -94,7 +94,7 @@ export class UserService {
             if (TypeUser !== typeUser.ADMINISTRATOR) {
                 throw new ForbiddenException('Acesso negado');
             }
-            return this.prisma.users.findUnique({ where: { id } });
+            return this.prisma.users.findUnique({ where: { id }, omit: { password: true } });
         }
 
         const exist = await this.prisma.users.findFirst({
@@ -102,6 +102,9 @@ export class UserService {
                 id,
                 enterpriseId,
             },
+            omit: {
+                password: true
+            }
         })
         if (exist === null) throw new NotFoundException('Este usuario não pertence a sua empresa.')
         return exist
