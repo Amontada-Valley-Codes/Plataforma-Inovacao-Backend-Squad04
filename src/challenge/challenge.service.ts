@@ -197,7 +197,19 @@ export class ChallengeService {
         })
     }
 
-    async historical(enterpriseId: string) {
+    async historical(enterpriseId: string, TypeUser: typeUser) {
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.challenge.findMany({
+                where: {
+                    status: {
+                        in: ["APPROVE", "DISAPPROVE"],
+                    },
+                }
+            });
+        }
         return this.prisma.challenge.findMany({
             where: {
                 enterpriseId,
