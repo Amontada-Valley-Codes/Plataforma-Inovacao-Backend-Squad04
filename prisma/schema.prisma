@@ -196,6 +196,7 @@ model Ideia {
   IdeaLike      IdeaLike[]
   Comment_ideia Comment_ideia[]
 
+
   @@unique([userId, challengeId])
 }
 

@@ -69,7 +69,7 @@ export class IdeiaService {
             include: {
                 Ideia: {
                     include: {
-                        users: { select: { name: true, image:true } }, // usuário que criou a ideia
+                        users: { select: { name: true, image: true } }, // usuário que criou a ideia
                         _count: { select: { IdeaLike: true } }, // conta quantos likes cada ideia tem
                     },
                 },
@@ -191,7 +191,7 @@ export class IdeiaService {
                         select: {
                             name: true,
                             email: true,
-                            image:true,
+                            image: true,
                             Comment_ideia: {
                                 select: { comment: true },
                             },
