@@ -31,12 +31,12 @@ model Users {
   Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
-  ideia         Ideia[]
-  IdeaLike      IdeaLike[]
-  challenge     Challenge[]
-  Comment_ideia Comment_ideia[]
-  checklist     checklist[]
-  ChallengeVote ChallengeVote[]
+  ideia                Ideia[]
+  IdeaLike             IdeaLike[]
+  challenge            Challenge[]
+  Comment_ideia        Comment_ideia[]
+  checklist            checklist[]
+  ChallengeVote        ChallengeVote[]
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
 }
@@ -196,7 +196,6 @@ model Ideia {
   IdeaLike      IdeaLike[]
   Comment_ideia Comment_ideia[]
 
-
   @@unique([userId, challengeId])
 }
 
@@ -246,8 +245,8 @@ model Startup {
   description       String
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
-  coverImage      Json? // foto de capa
-  profileImage    Json? // foto de perfil
+  coverImage        Json? // foto de capa
+  profileImage      Json? // foto de perfil
 
   users   Users[]
   Convite Convite[]
@@ -261,6 +260,10 @@ enum segment {
   TOURISM
   SECURITY
   EDUCATION
+  AGRICULTURE
+  DESIGN
+  ENERGY
+  MANUFACTURING
 }
 
 enum maturity {
@@ -276,6 +279,10 @@ enum ProblemSolved {
   FINANCE
   ENVIRONMENT
   TRANSPORT
+  ENERGY
+  LOGISTICS
+  SOCIAL
+  BUSINESS
   OTHER
 }
 
@@ -286,6 +293,10 @@ enum TechnologyUsed {
   CLOUD
   BIG_DATA
   BIOTECH
+  ROBOTICS
+  VR_AR
+  MOBILE
+  CYBERSECURITY
   OTHER
 }
 

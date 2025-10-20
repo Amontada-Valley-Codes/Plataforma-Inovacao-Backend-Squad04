@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { ChallengeStatus, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -37,6 +37,16 @@ export class ChallengeController {
     @Get('public')
     async chePublic() {
         return this.challengeService.challengePublic()
+    }
+
+    //*Retornar detalhes de desafios publicos pelo ID
+    @Get(':id/public')
+    @ApiOperation({ summary: 'Retorna desafio por ID', description: 'Retorna um desafio específico pelo seu ID **desafios publicos**.' })
+    @ApiResponse({ status: 200, description: 'Desafio retornado com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+    @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
+    async publicById(@Param('id') id: string) {
+        return this.challengeService.publicById(id)
     }
 
     //*Lista os desafios da empresa do usuario logado / admin ver todos os desafios
@@ -135,8 +145,8 @@ export class ChallengeController {
         return this.challengeService.putVisibility(id, visibility, enterpriseId)
     }
 
-
-    @Post('vote/:challengeId')
+    //*Votar em um desafio na etapa de pre-triagem
+    @Post('vote/:id/pre-screening')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @ApiBody({ type: VoteChallengeDto })
@@ -144,21 +154,34 @@ export class ChallengeController {
     @ApiResponse({ status: 200, description: 'Votação registrada com sucesso.' })
     @ApiOperation({ summary: 'votação da etapa de PRE TRIAGEM' })
     async vote(
-        @Param('challengeId') challengeId: string,
+        @Param('id') id: string,
         @Body() body: { strategicAlignment: number; innovativePotential: number; businessRelevance: number },
         @CurrentUser('userId') userId: string
     ) {
-        return this.challengeService.voteChallenge(userId, challengeId, body);
+        return this.challengeService.voteChallenge(userId, id, body);
     }
 
-    @Get('result/:challengeId')
+    //*resultado da votação de etapa de pre triagem
+    @Get('result/:id/pre-screening')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @ApiResponse({ status: 200, description: 'Dados retornados com sucesso.' })
     @ApiOperation({ summary: 'Retorna a porcentagem e usuarios que votaram na etapa de PRE TRIAGEM' })
     @Roles('EVALUATOR', 'MANAGER')
-    async result(@Param('challengeId') challengeId: string) {
-        return this.challengeService.calculateChallengePercentage(challengeId);
+    async result(@Param('id') id: string) {
+        return this.challengeService.calculateChallengePercentage(id);
+    }
+
+    //*sugestões das startups que mais são aderentes a resolverem aquele desafio
+    @Get('startup/:id/suggestions')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('EVALUATOR', 'MANAGER')
+    @ApiParam({ name: 'id', description: 'ID do desafio (Challenge) do qual as startups serão indicadas.', example: '1e5b7c9a-1234-4f67-8d90-abcdef123456', })
+    @ApiOperation({ summary: ' lista com as 5 startups mais aderentes ao desafio.' })
+    async getSuggestions(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string }) {
+        return this.challengeService.suggestStartups(id, users.enterpriseId);
+
     }
 
 }
