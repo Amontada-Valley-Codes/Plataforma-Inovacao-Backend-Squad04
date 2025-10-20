@@ -127,7 +127,7 @@ export class startupController {
     }
 
     //*Atualizar apenas a foto de capa
-    @Patch('coverImage/:id')
+    @Patch('coverImage')
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar capa da startup' })
     @ApiBody({
@@ -135,16 +135,16 @@ export class startupController {
         schema: {
             type: 'object',
             properties: {
-                images: {
+                coverImage: {
                     type: 'string',
                     format: 'binary',
-                    description: 'Imagem da startup (máximo 1 arquivo)',
+                    description: 'Imagem da capa de startup (máximo 1 arquivo)',
                 },
             },
         },
     })
     @UseInterceptors(
-        FileInterceptor('images', {
+        FileInterceptor('coverImage', {
             limits: {
                 fileSize: 2 * 1024 * 1024, // 2MB
             },
@@ -177,7 +177,7 @@ export class startupController {
 
 
     //*atualizar foto de perfil
-    @Patch('profileImage/:id')
+    @Patch('profileImage')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.STARTUP)
@@ -188,7 +188,7 @@ export class startupController {
         schema: {
             type: 'object',
             properties: {
-                images: {
+                profileImage: {
                     type: 'string',
                     format: 'binary',
                     description: 'Imagem do perfil da startup (máximo 1 arquivo)',
@@ -197,7 +197,7 @@ export class startupController {
         },
     })
     @UseInterceptors(
-        FileInterceptor('images', {
+        FileInterceptor('profileImage', {
             limits: {
                 fileSize: 2 * 1024 * 1024, // 2MB
             },

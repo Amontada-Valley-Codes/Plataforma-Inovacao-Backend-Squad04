@@ -144,24 +144,24 @@ export class EnterpriseController {
 
 
     //*Atualizar apenas a foto de capa
-    @Patch('coverImage/:id/enterprise')
+    @Patch('coverImage')
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar capa da empresa' })
     @ApiBody({
-        description: 'Formulário de atualização de usuário',
+        description: 'Formulário de atualização de empresa',
         schema: {
             type: 'object',
             properties: {
-                images: {
+                coverImage: {
                     type: 'string',
                     format: 'binary',
-                    description: 'Imagem do usuário (máximo 1 arquivo)',
+                    description: 'Imagem de capa da empresa (máximo 1 arquivo)',
                 },
             },
         },
     })
     @UseInterceptors(
-        FileInterceptor('images', {
+        FileInterceptor('coverImage', {
             limits: {
                 fileSize: 2 * 1024 * 1024, // 2MB
             },
@@ -194,27 +194,27 @@ export class EnterpriseController {
 
 
     //*atualizar foto de perfil
-    @Patch('profileImage/:id/enterprise')
+    @Patch('profileImage')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.MANAGER)
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar foto de perfil da empresa' })
     @ApiBody({
-        description: 'Formulário de atualização de usuário',
+        description: 'Formulário de atualização da empresa',
         schema: {
             type: 'object',
             properties: {
-                images: {
+                profileImage: {
                     type: 'string',
                     format: 'binary',
-                    description: 'Imagem do usuário (máximo 1 arquivo)',
+                    description: 'Imagem de perfil da empresa (máximo 1 arquivo)',
                 },
             },
         },
     })
     @UseInterceptors(
-        FileInterceptor('images', {
+        FileInterceptor('profileImage', {
             limits: {
                 fileSize: 2 * 1024 * 1024, // 2MB
             },
