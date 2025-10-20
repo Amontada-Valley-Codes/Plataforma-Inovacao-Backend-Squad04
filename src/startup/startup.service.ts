@@ -46,7 +46,7 @@ export class ServiceStartup {
         pitch: data.pitch,
         useful_links: data.useful_links,
         description: data.description,
-        status: 'REVIEW'
+        status: 'ACCEPTED'
       }
     });
 
@@ -57,7 +57,7 @@ export class ServiceStartup {
 
   //*Retorna todas as startups aprovadas
   async findAll() {
-    return this.prisma.startup.findMany({ where: { status: 'REVIEW' }, include: { users: { select: { name: true } } } });
+    return this.prisma.startup.findMany({ where: { status: 'ACCEPTED' }, include: { users: { select: { name: true } } } });
   }
 
   //*Retorna uma startup por id
@@ -135,18 +135,18 @@ export class ServiceStartup {
     const startup = await this.prisma.startup.findUnique({
       where: { id: startupId },
     });
-    if (!startup) throw new NotFoundException('startuo não encontrada.');
+    if (!startup) throw new NotFoundException('startup não encontrada.');
 
     // Atualiza status
-    await this.prisma.startup.update({
+    const update = await this.prisma.startup.update({
       where: { id: startupId },
-      data: { status: 'REVIEW' },
+      data: { status: 'ACCEPTED' },
     });
 
     // Gera convite para lider automaticamente
     const token = await this.inviteService.inviteStartupUser(startup.id, startup.liderEmail)
 
-    return { startup, token: token };
+    return { update, token: token };
   }
 
   //*atualizar foto da capa
@@ -209,21 +209,21 @@ export class ServiceStartup {
   //*Filtrar por segmento (enum único)
   async segmentFilter(segment: segment) {
     return this.prisma.startup.findMany({
-      where: { industry_segment: { equals: segment }, status: 'REVIEW' },
+      where: { industry_segment: { equals: segment }, status: 'ACCEPTED' },
     });
   }
 
   //*Filtrar por tecnologias (ao menos uma)
   async technologyFilter(tech: TechnologyUsed[]) {
     return this.prisma.startup.findMany({
-      where: { technologies_used: { hasSome: tech }, status: 'REVIEW' },
+      where: { technologies_used: { hasSome: tech }, status: 'ACCEPTED' },
     });
   }
 
   //*Filtrar por problemas resolvidos (ao menos um)
   async problemFilter(problems: ProblemSolved[]) {
     return this.prisma.startup.findMany({
-      where: { problems_solved: { hasSome: problems }, status: 'REVIEW' },
+      where: { problems_solved: { hasSome: problems }, status: 'ACCEPTED' },
     });
   }
 

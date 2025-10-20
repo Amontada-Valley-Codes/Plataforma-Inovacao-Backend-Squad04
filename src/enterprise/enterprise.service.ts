@@ -28,7 +28,6 @@ export class EnterpriseService {
         })
 
         if (foundEmail) throw new ConflictException(`ja existe um gestor cadastrado com este email`)
-
         // Cria a empresa
         const enterprises = await this.prisma.enterprise.create({
             data: {
@@ -39,7 +38,7 @@ export class EnterpriseService {
                 address: data.address,
                 email: data.email,
                 gestorEmail: data.gestorEmail,
-                status: 'REVIEW',
+                status: 'ACCEPTED',
             },
 
         });
@@ -52,7 +51,7 @@ export class EnterpriseService {
     }
 
     //*retorna todas as empresas
-    async findMany() { return await this.prisma.enterprise.findMany({ where: { status: 'REVIEW' } }) }
+    async findMany() { return await this.prisma.enterprise.findMany({ where: { status: 'ACCEPTED' } }) }
 
     //*retorna uma empresa pelo ID
     async findOne(id: string, enterpriseId: string, usersId: string, TypeUser: typeUser) {
@@ -194,7 +193,7 @@ export class EnterpriseService {
         // Atualiza status
         await this.prisma.enterprise.update({
             where: { id: enterpriseId },
-            data: { status: 'REVIEW' },
+            data: { status: 'ACCEPTED' },
         });
 
         // Gera convite para gestor automaticamente

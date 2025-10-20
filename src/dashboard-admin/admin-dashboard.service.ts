@@ -27,7 +27,7 @@ export class AdminDashboardService {
       this.prisma.ideia.count(),
 
       // Empresas ativas → filtrar por status "APPROVED" ou equivalente
-      this.prisma.enterprise.count({ where: { status: 'REVIEW' } }),
+      this.prisma.enterprise.count({ where: { status: 'ACCEPTED' } }),
 
       // Todos os desafios com empresa associada (para gráficos)
       this.prisma.challenge.findMany({
