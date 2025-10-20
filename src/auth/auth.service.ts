@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -47,7 +47,8 @@ export class AuthService {
         if (!invite) throw new BadRequestException('Convite inválido');
         if (invite.used) throw new BadRequestException('Convite já usado');
         if (invite.expiresAt < new Date()) throw new BadRequestException('Convite expirado');
-
+        if (invite.email !== data.email) throw new BadRequestException('Email não é o esperado.')
+            
         const hashedPassword = await bcrypt.hash(data.password, 10);
         const user = await this.prisma.users.create({
             data: {
