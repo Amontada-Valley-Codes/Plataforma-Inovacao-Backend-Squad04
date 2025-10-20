@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import * as fs from 'fs';
 import path from "path";
@@ -6,11 +6,14 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { CreateStartupDto } from './dto/create_startup';
 import { UpdateStartupDto } from './dto/update_startup';
 import { InviteService } from 'src/invite/invite.service';
+import { CloudinaryService } from 'src/user/types/cloudinary.service';
+import { ImageObject } from 'src/user/types/image-object';
 @Injectable()
 export class ServiceStartup {
   constructor(
     private prisma: PrismaService,
     private inviteService: InviteService,
+    private cloudinaryService: CloudinaryService
   ) { }
   private readonly logger = new Logger(ServiceStartup.name)
 
@@ -39,7 +42,7 @@ export class ServiceStartup {
         maturity_stage: data.maturity_stage,
         location: data.location,
         founders: data.founders,
-        liderEmail:data.liderEmail,
+        liderEmail: data.liderEmail,
         pitch: data.pitch,
         useful_links: data.useful_links,
         description: data.description,
@@ -66,15 +69,15 @@ export class ServiceStartup {
 
   //*atualiza uma startup
   async update(id: string, data: UpdateStartupDto, liderEmail: string) {
-   const exist = await this.prisma.startup.findFirst({
-            where: {
-                id,
-                liderEmail,
-            },
-        })
+    const exist = await this.prisma.startup.findFirst({
+      where: {
+        id,
+        liderEmail,
+      },
+    })
 
-        if (!exist) throw new ForbiddenException(`Usuário so pode atualizar informações de sua startup.`)
-        return await this.prisma.startup.update({ where: { id }, data })
+    if (!exist) throw new ForbiddenException(`Usuário so pode atualizar informações de sua startup.`)
+    return await this.prisma.startup.update({ where: { id }, data })
   }
 
   //*apaga uma startup
@@ -108,7 +111,7 @@ export class ServiceStartup {
         technologies_used: data.technologies_used,
         maturity_stage: data.maturity_stage,
         location: data.location,
-        liderEmail:data.liderEmail,
+        liderEmail: data.liderEmail,
         founders: data.founders,
         pitch: data.pitch,
         useful_links: data.useful_links,
@@ -145,6 +148,59 @@ export class ServiceStartup {
 
     return { startup, token: token };
   }
+
+  //*atualizar foto da capa
+  async coverImage(id: string, newImage?: Buffer) {
+    const startup = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startup) throw new BadRequestException('startup não encontrada');
+
+    let image = startup.coverImage as ImageObject | null;
+
+    if (newImage) {
+      if (image && image.public_id) {
+        await this.cloudinaryService.deleteImage(image.public_id);
+      }
+
+      image = await this.cloudinaryService.uploadImage(newImage);
+    }
+
+    return this.prisma.startup.update({
+      where: { id },
+      data: {
+        ...(newImage ? { coverImage: JSON.parse(JSON.stringify(image)) } : {}),
+      },
+      select: {
+        coverImage: true,
+      },
+    });
+  }
+
+  //*atualizar foto de perfil
+  async profileImage(id: string, newImage?: Buffer) {
+    const startup = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startup) throw new BadRequestException('startup não encontrada');
+
+    let image = startup.profileImage as ImageObject | null;
+
+    if (newImage) {
+      if (image && image.public_id) {
+        await this.cloudinaryService.deleteImage(image.public_id);
+      }
+
+      image = await this.cloudinaryService.uploadImage(newImage);
+    }
+
+    return this.prisma.startup.update({
+      where: { id },
+      data: {
+        ...(newImage ? { profileImage: JSON.parse(JSON.stringify(image)) } : {}),
+      },
+      select: {
+        profileImage: true,
+      },
+    });
+  }
+
 
   // ======================
   // FILTROS PERSONALIZADOS

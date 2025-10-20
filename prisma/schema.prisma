@@ -245,6 +245,8 @@ model Startup {
   description       String
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
+  coverImage      Json? // foto de capa
+  profileImage    Json? // foto de perfil
 
   users   Users[]
   Convite Convite[]

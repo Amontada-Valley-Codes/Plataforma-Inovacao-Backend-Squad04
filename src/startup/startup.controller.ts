@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ServiceStartup } from './startup.service';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { ProblemSolved, segment, TechnologyUsed, typeUser } from '@prisma/client';
 import { UpdateStartupDto } from './dto/update_startup';
 import { CreateStartupDto } from './dto/create_startup';
@@ -8,6 +8,8 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { extname } from 'path';
 
 @Controller('startup')
 export class startupController {
@@ -45,7 +47,7 @@ export class startupController {
     @Get(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER', 'STARTUP','COMMON')
+    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER', 'STARTUP', 'COMMON')
     @ApiOperation({ summary: 'Buscar startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiResponse({ status: 200, description: 'Startup encontrada.', })
@@ -122,6 +124,102 @@ export class startupController {
     @ApiResponse({ status: 400, description: 'Dados inválidos.' })
     async createPublic(@Body() dto: CreateStartupDto) {
         return this.service.createStartupPublic(dto);
+    }
+
+    //*Atualizar apenas a foto de capa
+    @Patch('coverImage/:id')
+    @ApiConsumes('multipart/form-data')
+    @ApiOperation({ summary: 'Atualizar capa da startup' })
+    @ApiBody({
+        description: 'Formulário de atualização de startup',
+        schema: {
+            type: 'object',
+            properties: {
+                images: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Imagem da startup (máximo 1 arquivo)',
+                },
+            },
+        },
+    })
+    @UseInterceptors(
+        FileInterceptor('images', {
+            limits: {
+                fileSize: 2 * 1024 * 1024, // 2MB
+            },
+            fileFilter: (req, file, cb) => {
+                const allowedExtensions = ['.jpg', '.jpeg', '.png'];
+                const ext = extname(file.originalname).toLowerCase();
+                if (allowedExtensions.includes(ext)) {
+                    cb(null, true);
+                } else {
+                    cb(
+                        new BadRequestException(
+                            'Apenas arquivos JPG, JPEG e PNG são permitidos!',
+                        ),
+                        false,
+                    );
+                }
+            },
+        }),
+    )
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.STARTUP)
+    async updatecoverImage(
+        @UploadedFile() file: Express.Multer.File,
+        @CurrentUser() users: { startupId: string }
+    ) {
+        const newImage = file?.buffer;
+        return this.service.coverImage(users.startupId, newImage);
+    }
+
+
+    //*atualizar foto de perfil
+    @Patch('profileImage/:id')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.STARTUP)
+    @ApiConsumes('multipart/form-data')
+    @ApiOperation({ summary: 'Atualizar foto de perfil da startup' })
+    @ApiBody({
+        description: 'Formulário de atualização de startup',
+        schema: {
+            type: 'object',
+            properties: {
+                images: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Imagem do perfil da startup (máximo 1 arquivo)',
+                },
+            },
+        },
+    })
+    @UseInterceptors(
+        FileInterceptor('images', {
+            limits: {
+                fileSize: 2 * 1024 * 1024, // 2MB
+            },
+            fileFilter: (req, file, cb) => {
+                const allowedExtensions = ['.jpg', '.jpeg', '.png'];
+                const ext = extname(file.originalname).toLowerCase();
+                if (allowedExtensions.includes(ext)) {
+                    cb(null, true);
+                } else {
+                    cb(
+                        new BadRequestException(
+                            'Apenas arquivos JPG, JPEG e PNG são permitidos!',
+                        ),
+                        false,
+                    );
+                }
+            },
+        }),
+    )
+    async profileImage(@UploadedFile() file: Express.Multer.File, @CurrentUser() users: { startupId: string }) {
+        const newImage = file?.buffer;
+        return this.service.profileImage(users.startupId, newImage);
     }
 
     // Filtrar por segmento
