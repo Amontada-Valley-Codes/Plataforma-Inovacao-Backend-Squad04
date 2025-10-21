@@ -172,16 +172,4 @@ export class ChallengeController {
         return this.challengeService.calculateChallengePercentage(id);
     }
 
-    //*sugestões das startups que mais são aderentes a resolverem aquele desafio
-    @Get('startup/:id/suggestions')
-    @UseGuards(JwtAuthGuard, RolesGuard)
-    @ApiBearerAuth()
-    @Roles('EVALUATOR', 'MANAGER')
-    @ApiParam({ name: 'id', description: 'ID do desafio (Challenge) do qual as startups serão indicadas.', example: '1e5b7c9a-1234-4f67-8d90-abcdef123456', })
-    @ApiOperation({ summary: ' lista com as 5 startups mais aderentes ao desafio.' })
-    async getSuggestions(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string }) {
-        return this.challengeService.suggestStartups(id, users.enterpriseId);
-
-    }
-
 }

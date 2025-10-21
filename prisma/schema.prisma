@@ -63,8 +63,28 @@ model Kpis {
 
 enum request_status {
   PENDING
-  REVIEW
+  ACCEPTED
   DENIED
+  CANCELED
+}
+
+model Match {
+  id     String         @id @default(uuid())
+  statusMatch request_status @default(PENDING)
+  acceptStartup request_status @default(PENDING)
+  acceptEnterprise request_status @default(PENDING)
+
+  challengeId  String
+  enterpriseId String?
+  startupId    String?
+
+  // Relações
+  Challenge  Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  Enterprise Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  Startup    Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  // Evita candidatura duplicada da mesma startup no mesmo desafio
+  @@unique([challengeId, startupId])
 }
 
 model Enterprise {
@@ -85,7 +105,9 @@ model Enterprise {
   Users           Users[]
   Challenge       Challenge[]
   Comments_funnel Comments_funnel[]
+  Match           Match[]
 }
+
 
 enum CompanySector {
   ADMINISTRATIVE
@@ -162,6 +184,7 @@ model Challenge {
   experimentation experimentation[]
   ChallengeVote   ChallengeVote[]
   Comments_funnel Comments_funnel[]
+  Match           Match[]
 }
 
 model checklist {
@@ -250,6 +273,7 @@ model Startup {
 
   users   Users[]
   Convite Convite[]
+  Match   Match[]
 }
 
 enum segment {
