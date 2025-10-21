@@ -28,12 +28,13 @@ model Users {
   enterpriseId String?
   images       Json[]
 
-  ideia         Ideia[]
-  IdeaLike      IdeaLike[]
-  challenge     Challenge[]
-  Comment_ideia Comment_ideia[]
-  checklist     checklist[]
-  ChallengeVote ChallengeVote[]
+  ideia            Ideia[]
+  IdeaLike         IdeaLike[]
+  challenge        Challenge[]
+  Comment_ideia    Comment_ideia[]
+  checklist        checklist[]
+  ChallengeVote    ChallengeVote[]
+  TriagemDetalhada TriagemDetalhada[]
 }
 
 model experimentation {
@@ -146,13 +147,14 @@ model Challenge {
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
 
-  Enterprise      Enterprise        @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId    String
-  Users           Users             @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId         String
-  checklist       checklist[]
-  experimentation experimentation[]
-  ChallengeVote   ChallengeVote[]
+  Enterprise       Enterprise         @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId     String
+  Users            Users              @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId          String
+  checklist        checklist[]
+  experimentation  experimentation[]
+  ChallengeVote    ChallengeVote[]
+  TriagemDetalhada TriagemDetalhada[]
 }
 
 model checklist {
@@ -261,6 +263,45 @@ enum TechnologyUsed {
   BIG_DATA
   BIOTECH
   OTHER
+}
+
+model TriagemDetalhada {
+  id                  String @id @default(uuid())
+  api                 String
+  tipoApi             TipoApi
+  stackes             String
+  numeroDeSprints     String
+  viabilidade_tecnica Int
+
+  investimento       String
+  custo              String
+  beneficiosMensal   String
+  Impacto_financeiro Int
+
+  pilarEstrategico      String
+  Aderencia_estrategica Int
+
+  principalRisco String
+  mitigacao      String
+  responsavel    String
+  prazo          DateTime
+  Risco          Int
+
+  problema   String
+  solucao    String
+  beneficios String
+
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  users       Users     @relation(fields: [userId], references: [id])
+  challengeId String
+  userId      String
+}
+
+enum TipoApi {
+  NENHUMA
+  API_EXTERNA
+  API_INTERNA
+  OUTRO
 }
 
 model ChallengeVote {
