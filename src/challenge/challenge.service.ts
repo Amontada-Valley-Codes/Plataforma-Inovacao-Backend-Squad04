@@ -245,15 +245,14 @@ export class ChallengeService {
         if (!user) throw new NotFoundException('Usuário não encontrado.');
 
         // Verifica se o usuário pertence à mesma empresa do desafio
-        if (challenge.enterpriseId !== user.enterpriseId) throw new ForbiddenException('Usuário não autorizado a votar neste desafio.');
-
+        if (challenge.enterpriseId !== user.enterpriseId)
+            throw new ForbiddenException('Usuário não autorizado a votar neste desafio.');
 
         const existingVote = await this.prisma.challengeVote.findFirst({
             where: { userId, challengeId },
         });
 
         if (existingVote) throw new BadRequestException('Você já votou neste desafio.');
-
 
         const { strategicAlignment, innovativePotential, businessRelevance } = scores;
 
@@ -265,7 +264,8 @@ export class ChallengeService {
             throw new BadRequestException('As notas devem estar entre 1 e 5.');
         }
 
-        return this.prisma.challengeVote.create({
+        // Cria o voto
+        const vote = await this.prisma.challengeVote.create({
             data: {
                 challengeId,
                 userId,
@@ -274,6 +274,17 @@ export class ChallengeService {
                 businessRelevanceScore: businessRelevance,
             },
         });
+
+        // Após criar o voto, recalcula o percentual atualizado
+        const { percentage, voters } = await this.calculateChallengePercentage(challengeId);
+
+        // Retorna o voto + cálculo atualizado
+        return {
+            message: 'Voto registrado com sucesso.',
+            vote,
+            updatedPercentage: percentage,
+            voters,
+        };
     }
 
     //*calculo e retorno em porcentagem da votação de pre triagem
