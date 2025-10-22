@@ -35,6 +35,7 @@ model Users {
   checklist        checklist[]
   ChallengeVote    ChallengeVote[]
   TriagemDetalhada TriagemDetalhada[]
+  TriagemVoto      TriagemVoto[]
 }
 
 model experimentation {
@@ -266,35 +267,42 @@ enum TechnologyUsed {
 }
 
 model TriagemDetalhada {
-  id                  String @id @default(uuid())
-  api                 String
-  tipoApi             TipoApi
-  stackes             String
-  numeroDeSprints     String
-  viabilidade_tecnica Int
+  id               String   @id @default(uuid())
+  api              String
+  tipoApi          TipoApi
+  stackes          String
+  numeroDeSprints  String
+  investimento     String
+  custo            String
+  beneficiosMensal String
+  pilarEstrategico String
+  principalRisco   String
+  mitigacao        String
+  responsavel      String
+  prazo            DateTime
+  problema         String
+  solucao          String
+  beneficios       String
 
-  investimento       String
-  custo              String
-  beneficiosMensal   String
-  Impacto_financeiro Int
-
-  pilarEstrategico      String
-  Aderencia_estrategica Int
-
-  principalRisco String
-  mitigacao      String
-  responsavel    String
-  prazo          DateTime
-  Risco          Int
-
-  problema   String
-  solucao    String
-  beneficios String
-
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
-  users       Users     @relation(fields: [userId], references: [id])
+  challenge   Challenge     @relation(fields: [challengeId], references: [id])
+  users       Users         @relation(fields: [userId], references: [id])
   challengeId String
   userId      String
+  TriagemVoto TriagemVoto[]
+}
+
+model TriagemVoto {
+  id        String           @id @default(uuid())
+  user      Users            @relation(fields: [userId], references: [id])
+  userId    String
+  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id])
+  triagemId String
+
+  // Campos de avaliação
+  viabilidade_tecnica   Int
+  impacto_financeiro    Int
+  aderencia_estrategica Int
+  risco                 Int
 }
 
 enum TipoApi {
