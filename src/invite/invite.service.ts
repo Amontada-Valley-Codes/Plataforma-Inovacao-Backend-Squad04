@@ -44,7 +44,7 @@ export class InviteService {
 
         // Gera link e envia email
         const link = `http://localhost:3001/api#/Invite/InviteController_invite?token=${token}`;
-        await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
+        //await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
 
         return {
             message: 'Convite enviado com sucesso',
