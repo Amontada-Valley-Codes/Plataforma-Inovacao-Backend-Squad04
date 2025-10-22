@@ -74,6 +74,9 @@ model Match {
   acceptStartup request_status @default(PENDING)
   acceptEnterprise request_status @default(PENDING)
 
+  description_solution String?
+  relevant_experiences String?
+
   challengeId  String
   enterpriseId String?
   startupId    String?

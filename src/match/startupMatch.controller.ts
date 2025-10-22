@@ -1,10 +1,11 @@
-import { Controller, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/auth/guards/jwt.guard";
 import { RolesGuard } from "src/auth/guards/roles.guard";
-import { ApiBearerAuth, ApiOperation, ApiParam } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam } from "@nestjs/swagger";
 import { CurrentUser } from "src/decorators/current-user.decorator";
 import { MatchService } from "./match.service";
 import { Roles } from "src/decorators/roles.decorator";
+import { CreateMatchDto } from "./dto/create_match.dto";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -27,8 +28,9 @@ export class StartupMatchController {
     @ApiParam({ name: 'challengeId', description: 'ID do desafio', example: '123e34357-e89b-12d3-a346-42663434174000', })
     @ApiParam({ name: 'enterpriseId', description: 'ID da empresa responsavel pelo desafio.', example: '123e4567-e89b-12d3-a456-426614174000', })
     @ApiOperation({ summary: 'startup solicita participar do desafio.' })
-    async inviteStartup(@Param('challengeId') challengeId: string, @Param('enterpriseId') enterpriseId: string, @CurrentUser() users: { startupId: string }) {
-        return this.matchService.candidate(challengeId, users.startupId, enterpriseId)
+    @ApiBody({ type: CreateMatchDto })
+    async inviteStartup(@Param('challengeId') challengeId: string, @Param('enterpriseId') enterpriseId: string, @CurrentUser() users: { startupId: string }, @Body() dto: CreateMatchDto) {
+        return this.matchService.candidate(challengeId, users.startupId, enterpriseId, dto)
     }
 
     //*startup cancela convite/solicitação para desafio.

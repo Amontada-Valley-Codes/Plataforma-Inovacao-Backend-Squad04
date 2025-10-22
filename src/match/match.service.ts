@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ChallengeArea, ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateMatchDto } from './dto/create_match.dto';
 
 @Injectable()
 export class MatchService {
@@ -75,6 +76,8 @@ export class MatchService {
             },
             select: {
                 id: true,
+                description_solution: true,
+                relevant_experiences: true,
                 startupId: true,
                 Challenge: {
                     select: {
@@ -93,6 +96,8 @@ export class MatchService {
                 .filter((m) => m.startupId === group.startupId)
                 .map((m) => ({
                     matchId: m.id,
+                    description_solution: m.description_solution,
+                    relevant_experiences: m.relevant_experiences,
                     ...m.Challenge,
                 }));
             return {
@@ -148,7 +153,7 @@ export class MatchService {
     }
 
     //*rota para a startup se candidar a um desafio
-    async candidate(challengeId: string, startupId: string, enterpriseId: string) {
+    async candidate(challengeId: string, startupId: string, enterpriseId: string, dto: CreateMatchDto) {
         const existing = await this.prisma.match.findFirst({
             where: { challengeId, startupId }
         });
@@ -161,7 +166,9 @@ export class MatchService {
                 startupId,
                 acceptEnterprise: 'PENDING', // empresa ainda nao aceitou
                 acceptStartup: 'ACCEPTED',  // startup tem interesse
-                statusMatch: 'PENDING' //status inicial(pendente)
+                statusMatch: 'PENDING', //status inicial(pendente)
+                description_solution: dto.description_solution,
+                relevant_experiences: dto.relevant_experiences
             }
         });
     }
@@ -282,6 +289,8 @@ export class MatchService {
                 statusMatch: 'ACCEPTED',
             },
             select: {
+                description_solution: true,
+                relevant_experiences: true,
                 enterpriseId: true,
                 id: true,
                 Challenge: {
@@ -301,6 +310,8 @@ export class MatchService {
                 .filter((m) => m.enterpriseId === group.enterpriseId)
                 .map((m) => ({
                     matchId: m.id,
+                    description_solution: m.description_solution,
+                    relevant_experiences: m.relevant_experiences,
                     ...m.Challenge,
                 }));
 
