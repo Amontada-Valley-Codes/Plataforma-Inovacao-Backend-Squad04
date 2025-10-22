@@ -44,7 +44,7 @@ export class InviteService {
 
         // Gera link e envia email
         const link = `http://localhost:3001/api#/Invite/InviteController_invite?token=${token}`;
-        await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
+        //await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
 
         return {
             message: 'Convite enviado com sucesso',
@@ -73,7 +73,7 @@ export class InviteService {
 
         // Envia email
         const link = `http://localhost:3001/api?token=${token}`;
-        await this.email.sendRegistrationLink(emailGestor, enterpriseName, link);
+        //await this.email.sendRegistrationLink(emailGestor, enterpriseName, link);
 
         return {
             message: 'Convite de gestor enviado com sucesso',
@@ -114,7 +114,7 @@ export class InviteService {
 
         // Gera link e envia e-mail (exemplo comentado)
         const link = `http://localhost:3001/api#/Invite/InviteController_invite=${token}`;
-        await this.email.sendRegistrationLink(email, startup.name, link);
+        //await this.email.sendRegistrationLink(email, startup.name, link);
 
         return {
             message: 'Convite enviado com sucesso para usuário da startup',
