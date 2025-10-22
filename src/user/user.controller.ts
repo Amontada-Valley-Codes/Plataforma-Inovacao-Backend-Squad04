@@ -18,7 +18,7 @@ export class UserController {
 
     // ATUALIZAR USUÁRIO
     @Roles('ADMINISTRATOR', 'COMMON', 'EVALUATOR', 'MANAGER')
-    @Put(':id')
+    @Put()
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar um usuário e adicionar  imagem' })
     @ApiBody({
