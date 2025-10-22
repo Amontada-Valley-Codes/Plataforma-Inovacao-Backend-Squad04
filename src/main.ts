@@ -36,12 +36,8 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
-  const porta = process.env.PORT_API
-
-  if (!porta) throw new Error('variavel ausente.')
-
-  await app.listen(porta);
-  
-  Logger.log(`http://localhost:${porta}/api`)
+  const port = process.env.PORT || 3001;
+  await app.listen(port, '0.0.0.0');
+  Logger.log(`🚀 Server running on port ${port}`);
 }
 bootstrap();

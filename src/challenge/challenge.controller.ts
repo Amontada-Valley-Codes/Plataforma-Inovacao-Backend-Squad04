@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { ChallengeStatus, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -10,6 +10,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { VoteChallengeDto } from './dto/vote-challenge.dto';
 
 @Controller('challenge')
 export class ChallengeController {
@@ -38,6 +39,16 @@ export class ChallengeController {
         return this.challengeService.challengePublic()
     }
 
+    //*Retornar detalhes de desafios publicos pelo ID
+    @Get(':id/public')
+    @ApiOperation({ summary: 'Retorna desafio por ID', description: 'Retorna um desafio específico pelo seu ID **desafios publicos**.' })
+    @ApiResponse({ status: 200, description: 'Desafio retornado com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+    @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
+    async publicById(@Param('id') id: string) {
+        return this.challengeService.publicById(id)
+    }
+
     //*Lista os desafios da empresa do usuario logado / admin ver todos os desafios
     @ApiOperation({ summary: 'Listar desafios da empresa', description: 'Retorna todos os desafios da empresa do usuário logado.' })
     @ApiResponse({ status: 200, description: 'Lista de desafios da empresa retornada com sucesso.' })
@@ -54,12 +65,13 @@ export class ChallengeController {
     @Get('/historical')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
+    @Roles('MANAGER', 'ADMINISTRATOR', 'EVALUATOR')
     @ApiOperation({
-        summary: 'Lista Histórico de dasafios da Empresa',
+        summary: 'Lista Histórico de desafios da Empresa',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
     })
-    async historical(@CurrentUser('enterpriseId') enterpriseId: string) {
-        return this.challengeService.historical(enterpriseId)
+    async historical(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.challengeService.historical(users.enterpriseId, users.type_user)
     }
 
     //*Retorna um desafio pelo id / admin pode acessar de qualquer desafio
@@ -133,5 +145,31 @@ export class ChallengeController {
         return this.challengeService.putVisibility(id, visibility, enterpriseId)
     }
 
+    //*Votar em um desafio na etapa de pre-triagem
+    @Post('vote/:id/pre-screening')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiBody({ type: VoteChallengeDto })
+    @Roles('EVALUATOR', 'MANAGER')
+    @ApiResponse({ status: 200, description: 'Votação registrada com sucesso.' })
+    @ApiOperation({ summary: 'votação da etapa de PRE TRIAGEM' })
+    async vote(
+        @Param('id') id: string,
+        @Body() body: { strategicAlignment: number; innovativePotential: number; businessRelevance: number },
+        @CurrentUser('userId') userId: string
+    ) {
+        return this.challengeService.voteChallenge(userId, id, body);
+    }
+
+    //*resultado da votação de etapa de pre triagem
+    @Get('result/:id/pre-screening')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiResponse({ status: 200, description: 'Dados retornados com sucesso.' })
+    @ApiOperation({ summary: 'Retorna a porcentagem e usuarios que votaram na etapa de PRE TRIAGEM' })
+    @Roles('EVALUATOR', 'MANAGER')
+    async result(@Param('id') id: string) {
+        return this.challengeService.calculateChallengePercentage(id);
+    }
 
 }

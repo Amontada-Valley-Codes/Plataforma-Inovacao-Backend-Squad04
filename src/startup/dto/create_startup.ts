@@ -1,5 +1,18 @@
-import { IsArray, IsEnum, IsNotEmpty, IsObject, IsString } from 'class-validator';
-import { maturity, ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
+import {
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import {
+  maturity,
+  ProblemSolved,
+  request_status,
+  segment,
+  TechnologyUsed,
+} from '@prisma/client';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateStartupDto {
@@ -20,9 +33,17 @@ export class CreateStartupDto {
   cnpj: string;
 
   @ApiProperty({
+    description: 'Email principal de contato da startup.',
+    example: 'contato@healthtrack.com',
+  })
+  @IsString()
+  @IsNotEmpty()
+  email: string;
+
+  @ApiProperty({
     description: 'Segmento principal de atuação da startup.',
     enum: segment,
-    example: 'TECHNOLOGY',
+    example: segment.TECHNOLOGY,
   })
   @IsEnum(segment)
   industry_segment: segment;
@@ -31,7 +52,7 @@ export class CreateStartupDto {
     description: 'Lista dos principais problemas resolvidos pela startup.',
     enum: ProblemSolved,
     isArray: true,
-    example: ['HEALTHCARE', 'EDUCATION'],
+    example: [ProblemSolved.HEALTHCARE, ProblemSolved.EDUCATION],
   })
   @IsArray()
   @IsEnum(ProblemSolved, { each: true })
@@ -41,16 +62,16 @@ export class CreateStartupDto {
     description: 'Lista de tecnologias utilizadas pela startup.',
     enum: TechnologyUsed,
     isArray: true,
-    example: ['AI', 'IOT', 'BLOCKCHAIN'],
+    example: [TechnologyUsed.AI, TechnologyUsed.IOT, TechnologyUsed.BLOCKCHAIN],
   })
   @IsArray()
   @IsEnum(TechnologyUsed, { each: true })
   technologies_used: TechnologyUsed[];
 
   @ApiProperty({
-    description: 'Estágio de maturidade da startup, de acordo com o modelo de crescimento.',
+    description: 'Estágio de maturidade da startup.',
     enum: maturity,
-    example: 'IDEATION',
+    example: maturity.IDEATION,
   })
   @IsEnum(maturity)
   maturity_stage: maturity;
@@ -60,6 +81,7 @@ export class CreateStartupDto {
     example: 'São Paulo, SP',
   })
   @IsString()
+  @IsNotEmpty()
   location: string;
 
   @ApiProperty({
@@ -67,17 +89,21 @@ export class CreateStartupDto {
     example: ['Maria Silva', 'João Pereira', 'Lucas Andrade'],
   })
   @IsArray()
+  @IsNotEmpty()
   founders: string[];
 
   @ApiProperty({
     description: 'Descrição resumida do propósito e proposta de valor da startup.',
-    example: 'Plataforma de IA para monitoramento de saúde em tempo real com wearables.',
+    example:
+      'Plataforma de IA para monitoramento de saúde em tempo real com dispositivos vestíveis.',
   })
   @IsString()
+  @IsNotEmpty()
   pitch: string;
 
   @ApiProperty({
-    description: 'Links úteis relacionados à startup, como site, redes sociais e portfólio.',
+    description:
+      'Links úteis relacionados à startup (site, redes sociais, portfólio etc).',
     example: {
       website: 'https://healthtrack.com',
       linkedin: 'https://linkedin.com/company/healthtrack',
@@ -86,4 +112,22 @@ export class CreateStartupDto {
   })
   @IsObject()
   useful_links: Record<string, string>;
+
+  @ApiProperty({
+    description: 'Descrição detalhada sobre a startup e sua proposta.',
+    example:
+      'A HealthTrack desenvolve soluções baseadas em IA para acompanhamento remoto de pacientes crônicos.',
+  })
+  @IsString()
+  @IsNotEmpty()
+  description: string;
+
+ @ApiProperty({
+    example: "liderX@gmail.com",
+    description: "email do líder",
+  })
+  @IsString()
+  @IsNotEmpty()
+  liderEmail: string
+
 }

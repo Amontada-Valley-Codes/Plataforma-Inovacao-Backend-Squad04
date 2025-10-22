@@ -5,10 +5,11 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { MailerService } from 'src/mail/MailerService.service';
 import { InviteService } from 'src/invite/invite.service';
 import { AuthModule } from 'src/auth/auth.module';
+import { CloudinaryService } from 'src/user/types/cloudinary.service';
 
 @Module({
   imports: [AuthModule],
-  providers: [EnterpriseService, PrismaService, InviteService, MailerService],
+  providers: [EnterpriseService, PrismaService, InviteService, MailerService,CloudinaryService,],
   controllers: [EnterpriseController]
 })
 export class EnterpriseModule { }

@@ -1,13 +1,15 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { EnterpriseService } from './enterprise.service';
 import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
-import { ApiBody, ApiParam, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBody, ApiParam, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
 import { typeUser } from '@prisma/client';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { extname } from 'path';
 
 @Controller('enterprise')
 export class EnterpriseController {
@@ -70,7 +72,7 @@ export class EnterpriseController {
         summary: 'Atualizar uma empresa',
         description: 'Atualiza os dados de uma empresa existente pelo seu ID. Acesso restrito a **GESTORES**.',
     })
-    
+
     @ApiResponse({ status: 200, description: 'Empresa atualizada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
     @ApiParam({ name: 'id', type: String, description: 'ID da empresa', example: 'e1a4c3d0-1234-4abc-9f00-abc123def456' })
@@ -140,6 +142,102 @@ export class EnterpriseController {
         return this.enterpriseService.createEnterprisePublic(dto);
     }
 
+
+    //*Atualizar apenas a foto de capa
+    @Patch('coverImage')
+    @ApiConsumes('multipart/form-data')
+    @ApiOperation({ summary: 'Atualizar capa da empresa' })
+    @ApiBody({
+        description: 'Formulário de atualização de empresa',
+        schema: {
+            type: 'object',
+            properties: {
+                coverImage: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Imagem de capa da empresa (máximo 1 arquivo)',
+                },
+            },
+        },
+    })
+    @UseInterceptors(
+        FileInterceptor('coverImage', {
+            limits: {
+                fileSize: 2 * 1024 * 1024, // 2MB
+            },
+            fileFilter: (req, file, cb) => {
+                const allowedExtensions = ['.jpg', '.jpeg', '.png'];
+                const ext = extname(file.originalname).toLowerCase();
+                if (allowedExtensions.includes(ext)) {
+                    cb(null, true);
+                } else {
+                    cb(
+                        new BadRequestException(
+                            'Apenas arquivos JPG, JPEG e PNG são permitidos!',
+                        ),
+                        false,
+                    );
+                }
+            },
+        }),
+    )
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER)
+    async updatecoverImage(
+        @UploadedFile() file: Express.Multer.File,
+        @CurrentUser() users: { enterpriseId: string }
+    ) {
+        const newImage = file?.buffer;
+        return this.enterpriseService.coverImage(users.enterpriseId, newImage);
+    }
+
+
+    //*atualizar foto de perfil
+    @Patch('profileImage')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.MANAGER)
+    @ApiConsumes('multipart/form-data')
+    @ApiOperation({ summary: 'Atualizar foto de perfil da empresa' })
+    @ApiBody({
+        description: 'Formulário de atualização da empresa',
+        schema: {
+            type: 'object',
+            properties: {
+                profileImage: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Imagem de perfil da empresa (máximo 1 arquivo)',
+                },
+            },
+        },
+    })
+    @UseInterceptors(
+        FileInterceptor('profileImage', {
+            limits: {
+                fileSize: 2 * 1024 * 1024, // 2MB
+            },
+            fileFilter: (req, file, cb) => {
+                const allowedExtensions = ['.jpg', '.jpeg', '.png'];
+                const ext = extname(file.originalname).toLowerCase();
+                if (allowedExtensions.includes(ext)) {
+                    cb(null, true);
+                } else {
+                    cb(
+                        new BadRequestException(
+                            'Apenas arquivos JPG, JPEG e PNG são permitidos!',
+                        ),
+                        false,
+                    );
+                }
+            },
+        }),
+    )
+    async profileImage(@UploadedFile() file: Express.Multer.File, @CurrentUser() users: { enterpriseId: string }) {
+        const newImage = file?.buffer;
+        return this.enterpriseService.profileImage(users.enterpriseId, newImage);
+    }
 }
 
 

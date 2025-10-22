@@ -12,6 +12,7 @@ enum typeUser {
   ADMINISTRATOR
   EVALUATOR
   MANAGER
+  STARTUP
 }
 
 model Users {
@@ -26,13 +27,18 @@ model Users {
   createdAt    DateTime    @default(now())
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
-  image       Json?      
+  image        Json?
+  Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  startupId    String?
 
-  ideia         Ideia[]
-  IdeaLike      IdeaLike[]
-  challenge     Challenge[]
-  Comment_ideia Comment_ideia[]
-  checklist     checklist[]
+  ideia                Ideia[]
+  IdeaLike             IdeaLike[]
+  challenge            Challenge[]
+  Comment_ideia        Comment_ideia[]
+  checklist            checklist[]
+  ChallengeVote        ChallengeVote[]
+  Comments_funnel      Comments_funnel[]
+  Comments_funnel_Like Comments_funnel_Like[]
 }
 
 model experimentation {
@@ -57,26 +63,51 @@ model Kpis {
 
 enum request_status {
   PENDING
-  REVIEW
+  ACCEPTED
   DENIED
+  CANCELED
+}
+
+model Match {
+  id     String         @id @default(uuid())
+  statusMatch request_status @default(PENDING)
+  acceptStartup request_status @default(PENDING)
+  acceptEnterprise request_status @default(PENDING)
+
+  challengeId  String
+  enterpriseId String?
+  startupId    String?
+
+  // Relações
+  Challenge  Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  Enterprise Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  Startup    Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  // Evita candidatura duplicada da mesma startup no mesmo desafio
+  @@unique([challengeId, startupId])
 }
 
 model Enterprise {
-  id          String          @id @default(uuid())
-  name        String
-  cnpj        String          @unique
-  sector      CompanySector
-  description String
-  address     String
-  email       String          @unique
-  gestorEmail String
-  status      request_status? @default(PENDING)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  Convite     Convite[]
-  Users       Users[]
-  Challenge   Challenge[]
+  id              String            @id @default(uuid())
+  name            String
+  cnpj            String            @unique
+  sector          CompanySector
+  description     String
+  address         String
+  email           String            @unique
+  gestorEmail     String
+  coverImage      Json? // foto de capa
+  profileImage    Json? // foto de perfil
+  status          request_status?   @default(PENDING)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  Convite         Convite[]
+  Users           Users[]
+  Challenge       Challenge[]
+  Comments_funnel Comments_funnel[]
+  Match           Match[]
 }
+
 
 enum CompanySector {
   ADMINISTRATIVE
@@ -151,6 +182,9 @@ model Challenge {
   usersId         String
   checklist       checklist[]
   experimentation experimentation[]
+  ChallengeVote   ChallengeVote[]
+  Comments_funnel Comments_funnel[]
+  Match           Match[]
 }
 
 model checklist {
@@ -200,21 +234,27 @@ model IdeaLike {
 }
 
 model Convite {
-  id           String     @id @default(uuid())
-  email        String     @unique
-  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId String
-  createdAt    DateTime   @default(now())
-  type_user    typeUser   @default(COMMON)
-  token        String     @unique
-  expiresAt    DateTime
-  used         Boolean    @default(false)
+  id        String   @id @default(uuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  type_user typeUser @default(COMMON)
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+
+  enterpriseId String?
+  enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  startupId    String?
+  startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@unique([email, enterpriseId, startupId])
 }
 
 model Startup {
   id                String           @id @default(uuid())
   name              String
   cnpj              String           @unique
+  email             String           @unique
   industry_segment  segment
   problems_solved   ProblemSolved[]
   technologies_used TechnologyUsed[]
@@ -223,6 +263,17 @@ model Startup {
   founders          String[]
   pitch             String
   useful_links      Json
+  liderEmail        String
+  status            request_status?  @default(PENDING)
+  description       String
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  coverImage        Json? // foto de capa
+  profileImage      Json? // foto de perfil
+
+  users   Users[]
+  Convite Convite[]
+  Match   Match[]
 }
 
 enum segment {
@@ -233,6 +284,10 @@ enum segment {
   TOURISM
   SECURITY
   EDUCATION
+  AGRICULTURE
+  DESIGN
+  ENERGY
+  MANUFACTURING
 }
 
 enum maturity {
@@ -248,6 +303,10 @@ enum ProblemSolved {
   FINANCE
   ENVIRONMENT
   TRANSPORT
+  ENERGY
+  LOGISTICS
+  SOCIAL
+  BUSINESS
   OTHER
 }
 
@@ -258,5 +317,70 @@ enum TechnologyUsed {
   CLOUD
   BIG_DATA
   BIOTECH
+  ROBOTICS
+  VR_AR
+  MOBILE
+  CYBERSECURITY
   OTHER
+}
+
+model ChallengeVote {
+  id                       String   @id @default(uuid())
+  challengeId              String
+  userId                   String
+  strategicAlignmentScore  Int
+  innovativePotentialScore Int
+  businessRelevanceScore   Int
+  createdAt                DateTime @default(now())
+
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+  users     Users     @relation(fields: [userId], references: [id])
+
+  @@unique([challengeId, userId])
+}
+
+model Comments_funnel {
+  id                   String                 @id @default(uuid())
+  comment              String
+  timestap             DateTime               @default(now())
+  context              Context
+  enterprise           Enterprise             @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId         String
+  challengeId          String
+  challenge            Challenge              @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId               String
+  users                Users                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Comments_funnel_Like Comments_funnel_Like[]
+}
+
+model Comments_funnel_Like {
+  id                String          @id @default(uuid())
+  Users             Users           @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId           String
+  Comments_funnel   Comments_funnel @relation(fields: [Comments_funnelId], references: [id], onDelete: Cascade)
+  Comments_funnelId String
+  createdAt         DateTime        @default(now())
+
+  @@unique([usersId, Comments_funnelId])
+}
+
+enum Context {
+  DESCRIPTION
+  AI
+  PI
+  RN
+  P_AI
+  P_PI
+  P_RN
+  GENERAL
+  VT
+  IF
+  AE
+  R
+  TAG
+  SUGGESTION
+  CK
+  OBJECTIVE
+  ER
+  KPIS
 }
