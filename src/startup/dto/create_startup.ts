@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsEmail,
   IsEnum,
   IsNotEmpty,
   IsObject,
@@ -36,7 +37,7 @@ export class CreateStartupDto {
     description: 'Email principal de contato da startup.',
     example: 'contato@healthtrack.com',
   })
-  @IsString()
+  @IsEmail({}, { message: 'Informe um e-mail válido.' })
   @IsNotEmpty()
   email: string;
 
@@ -126,7 +127,7 @@ export class CreateStartupDto {
     example: "liderX@gmail.com",
     description: "email do líder",
   })
-  @IsString()
+  @IsEmail({}, { message: 'Informe um e-mail válido.' })
   @IsNotEmpty()
   liderEmail: string
 
