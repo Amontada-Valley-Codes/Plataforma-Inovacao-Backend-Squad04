@@ -39,6 +39,8 @@ model Users {
   ChallengeVote        ChallengeVote[]
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
+  TriagemDetalhada TriagemDetalhada[]
+  TriagemVoto      TriagemVoto[]
 }
 
 model experimentation {
@@ -185,6 +187,7 @@ model Challenge {
   ChallengeVote   ChallengeVote[]
   Comments_funnel Comments_funnel[]
   Match           Match[]
+  TriagemDetalhada TriagemDetalhada[]
 }
 
 model checklist {
@@ -322,6 +325,52 @@ enum TechnologyUsed {
   MOBILE
   CYBERSECURITY
   OTHER
+}
+
+model TriagemDetalhada {
+  id               String   @id @default(uuid())
+  api              String
+  tipoApi          TipoApi
+  stackes          String
+  numeroDeSprints  String
+  investimento     String
+  custo            String
+  beneficiosMensal String
+  pilarEstrategico String
+  principalRisco   String
+  mitigacao        String
+  responsavel      String
+  prazo            DateTime
+  problema         String
+  solucao          String
+  beneficios       String
+
+  challenge   Challenge     @relation(fields: [challengeId], references: [id],onDelete: Cascade)
+  users       Users         @relation(fields: [userId], references: [id],onDelete: Cascade)
+  challengeId String @unique
+  userId      String
+  TriagemVoto TriagemVoto[]
+}
+
+model TriagemVoto {
+  id        String           @id @default(uuid())
+  user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade )
+  userId    String
+  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id],onDelete: Cascade)
+  triagemId String
+
+  // Campos de avaliação
+  viabilidade_tecnica   Int
+  impacto_financeiro    Int
+  aderencia_estrategica Int
+  risco                 Int
+}
+
+enum TipoApi {
+  NENHUMA
+  API_EXTERNA
+  API_INTERNA
+  OUTRO
 }
 
 model ChallengeVote {
