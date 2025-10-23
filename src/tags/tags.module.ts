@@ -6,6 +6,6 @@ import { PrismaService } from 'src/prisma/prisma.service';
 @Module({
   controllers: [TagsController],
   providers: [TagsService, PrismaService],
-  exports: [TagsService],
+  exports: [],
 })
 export class TagsModule {}

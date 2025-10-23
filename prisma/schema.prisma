@@ -32,6 +32,7 @@ model Users {
   challenge     Challenge[]
   Comment_ideia Comment_ideia[]
   checklist     checklist[]
+  Tag           Tag[]
 }
 
 model experimentation {
@@ -150,6 +151,7 @@ model Challenge {
   usersId         String
   checklist       checklist[]
   experimentation experimentation[]
+  Tag             Tag[]
 }
 
 model checklist {
@@ -182,40 +184,21 @@ model Ideia {
   userId        String
   users         Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
   IdeaLike      IdeaLike[]
-  tags IdeaTag[]
   Comment_ideia Comment_ideia[]
 
   @@unique([userId, challengeId])
 }
 
 model Tag {
-  id          String           @id @default(uuid())
-  name        String
-  description String?        // opcional, descrição da tag
-  category    TagCategory
-  ideas       IdeaTag[]      // relacionamento N:N com ideias
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id          String    @id @default(uuid())
+  tag         String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId      String
+  users       Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-
-model IdeaTag {
-  ideiaId String
-  tagId  String
-  ideia   Ideia @relation(fields: [ideiaId], references: [id])
-  tag    Tag  @relation(fields: [tagId], references: [id])
-
-  @@id([ideiaId, tagId])
-}
-
-enum TagCategory {
-  THEME
-  TECHNOLOGY
-  MARKET
-  IMPACT
-  STAGE
-  TREND
-}
-
 
 model IdeaLike {
   id        String   @id @default(uuid())
