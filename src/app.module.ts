@@ -15,6 +15,6 @@ import { DetailedScreeningModule } from './detailed_screening/detailed_screening
   controllers: [],
   providers: [],
   imports: [AuthModule,InviteModule,ChecklistModule, ChallengeModule,IdeiaModule,
-  CommentIdeiaModule,ExperimentationModule,EnterpriseModule,startupModule, DashboardModule, DetailedScreeningModule,DetailedScreeningModule],
+  CommentIdeiaModule,ExperimentationModule,EnterpriseModule,startupModule, DashboardModule, DetailedScreeningModule],
 })
 export class AppModule {}

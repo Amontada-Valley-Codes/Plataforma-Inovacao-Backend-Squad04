@@ -4,89 +4,110 @@ import { IsString, IsInt, IsDateString, IsEnum } from 'class-validator';
 
 export class CreateTriagemDto {
 
-  @ApiProperty({ description: 'Descrição do problema que o projeto pretende resolver.' })
+  @ApiProperty({
+    description: 'Descrição detalhada do problema que o projeto busca resolver, incluindo contexto e impacto atual.',
+    example: 'Baixa eficiência no processamento de dados de clientes em tempo real.',
+  })
   @IsString()
   problema: string;
 
-  @ApiProperty({ description: 'Solução proposta pelo projeto para o problema identificado.' })
+  @ApiProperty({
+    description: 'Solução proposta para o problema identificado, destacando a abordagem técnica e os diferenciais.',
+    example: 'Desenvolvimento de uma plataforma em nuvem com processamento distribuído e escalabilidade automática.',
+  })
   @IsString()
   solucao: string;
 
-  @ApiProperty({ description: 'Benefícios gerais que o projeto trará.' })
+  @ApiProperty({
+    description: 'Principais benefícios esperados com a implementação do projeto.',
+    example: 'Redução de custos operacionais e aumento de 40% na eficiência do processamento de dados.',
+  })
   @IsString()
   beneficios: string;
 
-  // @ApiProperty({ description: 'id do desafio.' })
-  // @IsString()
-  // challengeId: string
-
-  @ApiProperty({ description: 'Nome da API envolvida no projeto ou desafio.' })
+  @ApiProperty({
+    description: 'Nome da API envolvida ou utilizada no contexto do projeto.',
+    example: 'OpenWeather API',
+  })
   @IsString()
   api: string;
 
   @ApiProperty({
-    description: 'Tipo da API.',
+    description: 'Tipo de API associada ao projeto, podendo ser interna, externa, pública ou privada.',
     enum: TipoApi,
     example: 'API_EXTERNA',
   })
   @IsEnum(TipoApi)
-  tipoApi: TipoApi
+  tipoApi: TipoApi;
 
-
-  @ApiProperty({ description: 'Tecnologias e stacks utilizadas no projeto.' })
+  @ApiProperty({
+    description: 'Tecnologias, linguagens e frameworks utilizados no desenvolvimento da solução.',
+    example: 'Node.js, NestJS, React, PostgreSQL',
+  })
   @IsString()
   stackes: string;
 
-  @ApiProperty({ description: 'Número de sprints estimadas para a entrega do projeto.' })
+  @ApiProperty({
+    description: 'Número estimado de sprints para entrega do projeto completo.',
+    example: '5',
+  })
   @IsString()
   numeroDeSprints: string;
 
-  @ApiProperty({ description: 'Avaliação da viabilidade técnica do projeto (ex.: de 1 a 5).' })
-  @IsInt()
-  viabilidade_tecnica: number;
-
-  @ApiProperty({ description: 'Valor estimado do investimento necessário para o projeto.' })
+  @ApiProperty({
+    description: 'Valor estimado do investimento total necessário para o desenvolvimento do projeto.',
+    example: 'R$ 120.000,00',
+  })
   @IsString()
   investimento: string;
 
-  @ApiProperty({ description: 'Custo do projeto ou solução.' })
+  @ApiProperty({
+    description: 'Custo operacional ou de manutenção previsto para o projeto.',
+    example: 'R$ 5.000,00/mês',
+  })
   @IsString()
   custo: string;
 
-  @ApiProperty({ description: 'Benefícios mensais esperados do projeto.' })
+  @ApiProperty({
+    description: 'Benefícios financeiros mensais esperados após a implementação da solução.',
+    example: 'R$ 20.000,00/mês',
+  })
   @IsString()
   beneficiosMensal: string;
 
-  @ApiProperty({ description: 'Impacto financeiro do projeto (ex.: de 1 a 5).' })
-  @IsInt()
-  Impacto_financeiro: number;
-
-  @ApiProperty({ description: 'Pilar estratégico ao qual o projeto se alinha.' })
+  @ApiProperty({
+    description: 'Pilar estratégico ao qual o projeto se alinha dentro da organização.',
+    example: 'Inovação Tecnológica',
+  })
   @IsString()
   pilarEstrategico: string;
 
-  @ApiProperty({ description: 'Aderência estratégica do projeto (ex.: de 1 a 5).' })
-  @IsInt()
-  Aderencia_estrategica: number;
-
-  @ApiProperty({ description: 'Principal risco identificado no projeto.' })
+  @ApiProperty({
+    description: 'Principal risco identificado durante o planejamento do projeto.',
+    example: 'Dependência de integração com serviços de terceiros.',
+  })
   @IsString()
   principalRisco: string;
 
-  @ApiProperty({ description: 'Mitigação prevista para o risco identificado.' })
+  @ApiProperty({
+    description: 'Medidas de mitigação planejadas para reduzir o impacto do risco identificado.',
+    example: 'Criação de APIs internas como alternativa e testes automatizados de integração.',
+  })
   @IsString()
   mitigacao: string;
 
-  @ApiProperty({ description: 'Responsável pelo acompanhamento ou execução do projeto.' })
+  @ApiProperty({
+    description: 'Nome do responsável técnico ou gestor pelo acompanhamento e execução do projeto.',
+    example: 'João Silva',
+  })
   @IsString()
   responsavel: string;
 
-  @ApiProperty({ description: 'Prazo final para a entrega do projeto.', example: '2025-10-20' })
+  @ApiProperty({
+    description: 'Data limite prevista para a entrega final do projeto.',
+    example: '2025-10-20',
+  })
   @IsDateString()
   prazo: string;
-
-  @ApiProperty({ description: 'Avaliação do risco do projeto (ex.: de 1 a 5).' })
-  @IsInt()
-  Risco: number;
 
 }

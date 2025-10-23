@@ -284,18 +284,18 @@ model TriagemDetalhada {
   solucao          String
   beneficios       String
 
-  challenge   Challenge     @relation(fields: [challengeId], references: [id])
-  users       Users         @relation(fields: [userId], references: [id])
-  challengeId String
+  challenge   Challenge     @relation(fields: [challengeId], references: [id],onDelete: Cascade)
+  users       Users         @relation(fields: [userId], references: [id],onDelete: Cascade)
+  challengeId String @unique
   userId      String
   TriagemVoto TriagemVoto[]
 }
 
 model TriagemVoto {
   id        String           @id @default(uuid())
-  user      Users            @relation(fields: [userId], references: [id])
+  user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade )
   userId    String
-  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id])
+  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id],onDelete: Cascade)
   triagemId String
 
   // Campos de avaliação
@@ -321,6 +321,6 @@ model ChallengeVote {
   businessRelevanceScore   Int
   createdAt                DateTime @default(now())
 
-  challenge Challenge @relation(fields: [challengeId], references: [id])
-  users     Users     @relation(fields: [userId], references: [id])
+  challenge Challenge @relation(fields: [challengeId], references: [id],onDelete: Cascade)
+  users     Users     @relation(fields: [userId], references: [id],onDelete: Cascade)
 }
