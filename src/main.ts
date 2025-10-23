@@ -40,7 +40,7 @@ async function bootstrap() {
 
   if (!porta) throw new Error('variavel ausente.')
 
-  await app.listen(porta);
+  await app.listen(porta || 3002);
   
   Logger.log(`http://localhost:${porta}/api`)
 }
