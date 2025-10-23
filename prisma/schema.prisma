@@ -31,7 +31,6 @@ model Users {
   Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
-<<<<<<< HEAD
   ideia                Ideia[]
   IdeaLike             IdeaLike[]
   challenge            Challenge[]
@@ -40,16 +39,9 @@ model Users {
   ChallengeVote        ChallengeVote[]
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
-  TriagemDetalhada TriagemDetalhada[]
-  TriagemVoto      TriagemVoto[]
-=======
-  ideia         Ideia[]
-  IdeaLike      IdeaLike[]
-  challenge     Challenge[]
-  Comment_ideia Comment_ideia[]
-  checklist     checklist[]
-  Tag           Tag[]
->>>>>>> feat/tagsIdea
+  TriagemDetalhada     TriagemDetalhada[]
+  TriagemVoto          TriagemVoto[]
+  Tag                  Tag[]
 }
 
 model experimentation {
@@ -80,9 +72,9 @@ enum request_status {
 }
 
 model Match {
-  id     String         @id @default(uuid())
-  statusMatch request_status @default(PENDING)
-  acceptStartup request_status @default(PENDING)
+  id               String         @id @default(uuid())
+  statusMatch      request_status @default(PENDING)
+  acceptStartup    request_status @default(PENDING)
   acceptEnterprise request_status @default(PENDING)
 
   challengeId  String
@@ -118,7 +110,6 @@ model Enterprise {
   Comments_funnel Comments_funnel[]
   Match           Match[]
 }
-
 
 enum CompanySector {
   ADMINISTRATIVE
@@ -187,20 +178,17 @@ model Challenge {
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
 
-  Enterprise      Enterprise        @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId    String
-  Users           Users             @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId         String
-  checklist       checklist[]
-  experimentation experimentation[]
-<<<<<<< HEAD
-  ChallengeVote   ChallengeVote[]
-  Comments_funnel Comments_funnel[]
-  Match           Match[]
+  Enterprise       Enterprise         @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId     String
+  Users            Users              @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId          String
+  checklist        checklist[]
+  experimentation  experimentation[]
+  ChallengeVote    ChallengeVote[]
+  Comments_funnel  Comments_funnel[]
+  Match            Match[]
   TriagemDetalhada TriagemDetalhada[]
-=======
-  Tag             Tag[]
->>>>>>> feat/tagsIdea
+  Tag              Tag[]
 }
 
 model checklist {
@@ -369,18 +357,18 @@ model TriagemDetalhada {
   solucao          String
   beneficios       String
 
-  challenge   Challenge     @relation(fields: [challengeId], references: [id],onDelete: Cascade)
-  users       Users         @relation(fields: [userId], references: [id],onDelete: Cascade)
-  challengeId String @unique
+  challenge   Challenge     @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  users       Users         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String        @unique
   userId      String
   TriagemVoto TriagemVoto[]
 }
 
 model TriagemVoto {
   id        String           @id @default(uuid())
-  user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade )
+  user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
-  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id],onDelete: Cascade)
+  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id], onDelete: Cascade)
   triagemId String
 
   // Campos de avaliação
