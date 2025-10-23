@@ -31,6 +31,7 @@ model Users {
   Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
+<<<<<<< HEAD
   ideia                Ideia[]
   IdeaLike             IdeaLike[]
   challenge            Challenge[]
@@ -41,6 +42,14 @@ model Users {
   Comments_funnel_Like Comments_funnel_Like[]
   TriagemDetalhada TriagemDetalhada[]
   TriagemVoto      TriagemVoto[]
+=======
+  ideia         Ideia[]
+  IdeaLike      IdeaLike[]
+  challenge     Challenge[]
+  Comment_ideia Comment_ideia[]
+  checklist     checklist[]
+  Tag           Tag[]
+>>>>>>> feat/tagsIdea
 }
 
 model experimentation {
@@ -184,10 +193,14 @@ model Challenge {
   usersId         String
   checklist       checklist[]
   experimentation experimentation[]
+<<<<<<< HEAD
   ChallengeVote   ChallengeVote[]
   Comments_funnel Comments_funnel[]
   Match           Match[]
   TriagemDetalhada TriagemDetalhada[]
+=======
+  Tag             Tag[]
+>>>>>>> feat/tagsIdea
 }
 
 model checklist {
@@ -223,6 +236,17 @@ model Ideia {
   Comment_ideia Comment_ideia[]
 
   @@unique([userId, challengeId])
+}
+
+model Tag {
+  id          String    @id @default(uuid())
+  tag         String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId      String
+  users       Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model IdeaLike {
