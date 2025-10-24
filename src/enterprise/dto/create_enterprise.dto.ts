@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional } from "class-validator";
+import { IsString, IsNotEmpty, IsOptional, IsEmail } from "class-validator";
 import { CompanySector, request_status } from "@prisma/client";
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -48,7 +48,7 @@ export class CreateEnterpriseDto {
     example: "empresaX@gmail.com",
     description: "email da empresa",
   })
-  @IsString()
+  @IsEmail({}, { message: 'Informe um e-mail válido.' })
   @IsNotEmpty()
   email: string;
 
@@ -58,6 +58,7 @@ export class CreateEnterpriseDto {
   })
   @IsString()
   @IsNotEmpty()
+  @IsEmail({}, { message: 'Informe um e-mail válido.' })
   gestorEmail: string
 
   @IsOptional()

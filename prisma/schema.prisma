@@ -39,6 +39,9 @@ model Users {
   ChallengeVote        ChallengeVote[]
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
+  TriagemDetalhada     TriagemDetalhada[]
+  TriagemVoto          TriagemVoto[]
+  Tag                  Tag[]
 }
 
 model experimentation {
@@ -69,9 +72,9 @@ enum request_status {
 }
 
 model Match {
-  id     String         @id @default(uuid())
-  statusMatch request_status @default(PENDING)
-  acceptStartup request_status @default(PENDING)
+  id               String         @id @default(uuid())
+  statusMatch      request_status @default(PENDING)
+  acceptStartup    request_status @default(PENDING)
   acceptEnterprise request_status @default(PENDING)
 
   challengeId  String
@@ -107,7 +110,6 @@ model Enterprise {
   Comments_funnel Comments_funnel[]
   Match           Match[]
 }
-
 
 enum CompanySector {
   ADMINISTRATIVE
@@ -176,15 +178,17 @@ model Challenge {
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
 
-  Enterprise      Enterprise        @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId    String
-  Users           Users             @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId         String
-  checklist       checklist[]
-  experimentation experimentation[]
-  ChallengeVote   ChallengeVote[]
-  Comments_funnel Comments_funnel[]
-  Match           Match[]
+  Enterprise       Enterprise         @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId     String
+  Users            Users              @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId          String
+  checklist        checklist[]
+  experimentation  experimentation[]
+  ChallengeVote    ChallengeVote[]
+  Comments_funnel  Comments_funnel[]
+  Match            Match[]
+  TriagemDetalhada TriagemDetalhada[]
+  Tag              Tag[]
 }
 
 model checklist {
@@ -220,6 +224,17 @@ model Ideia {
   Comment_ideia Comment_ideia[]
 
   @@unique([userId, challengeId])
+}
+
+model Tag {
+  id          String    @id @default(uuid())
+  tag         String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId      String
+  users       Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model IdeaLike {
@@ -322,6 +337,52 @@ enum TechnologyUsed {
   MOBILE
   CYBERSECURITY
   OTHER
+}
+
+model TriagemDetalhada {
+  id               String   @id @default(uuid())
+  api              String
+  tipoApi          TipoApi
+  stackes          String
+  numeroDeSprints  String
+  investimento     String
+  custo            String
+  beneficiosMensal String
+  pilarEstrategico String
+  principalRisco   String
+  mitigacao        String
+  responsavel      String
+  prazo            DateTime
+  problema         String
+  solucao          String
+  beneficios       String
+
+  challenge   Challenge     @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  users       Users         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String        @unique
+  userId      String
+  TriagemVoto TriagemVoto[]
+}
+
+model TriagemVoto {
+  id        String           @id @default(uuid())
+  user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id], onDelete: Cascade)
+  triagemId String
+
+  // Campos de avaliação
+  viabilidade_tecnica   Int
+  impacto_financeiro    Int
+  aderencia_estrategica Int
+  risco                 Int
+}
+
+enum TipoApi {
+  NENHUMA
+  API_EXTERNA
+  API_INTERNA
+  OUTRO
 }
 
 model ChallengeVote {

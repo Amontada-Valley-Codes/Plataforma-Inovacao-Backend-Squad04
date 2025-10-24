@@ -223,6 +223,12 @@ export class ChallengeService {
         });
     }
 
+    async deletar(id: string) {
+        const exist = await this.prisma.challenge.findUnique({ where: { id } })
+        if (!exist) throw new NotFoundException(`Desafio com id ${id} não foi encontrado`)
+        return this.prisma.challenge.delete({ where: { id } })
+    }
+
     //*votar na etapa de pre triagem de um desafio
     async voteChallenge(
         userId: string,

@@ -222,6 +222,16 @@ export class startupController {
         return this.service.profileImage(users.startupId, newImage);
     }
 
+
+    @Get('search/name/startup')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('ADMINISTRATOR', 'MANAGER')
+    @ApiOperation({ summary: 'Pesquisar startup por nome.', description: 'Apenas **ADMINISTRADORES,GESTORES E AVALIADORES** têm acesso.' })
+    async searchByName(@Query('name') name: string) {
+        return this.service.findByName(name);
+    }
+
     // Filtrar por segmento
     @Get('filter/segment')
     @UseGuards(JwtAuthGuard, RolesGuard)
