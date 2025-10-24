@@ -220,6 +220,39 @@ export class ServiceStartup {
     return startup;
   }
 
+  //*retornar os dados so daquela startup
+  async findStartup(id: string, usersId: string) {
+    const enterprise = await this.prisma.startup.findFirst({
+      where: {
+        id,
+        users: {
+          some: {
+            id: usersId,
+          },
+        },
+      },
+      include: {
+        users: {
+          select: {
+            name: true,
+            email: true,
+            type_user: true,
+            image: true
+          }
+        },
+        _count: {
+          select: { users: true },
+        },
+      },
+    });
+
+    if (!enterprise) {
+      throw new ForbiddenException('Acesso negado - você não pertence a esta empresa.');
+    }
+
+    return enterprise;
+  }
+
 
   // ======================
   // FILTROS PERSONALIZADOS

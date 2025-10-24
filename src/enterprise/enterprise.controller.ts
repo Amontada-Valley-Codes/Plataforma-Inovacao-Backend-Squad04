@@ -10,6 +10,7 @@ import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { extname } from 'path';
+import { use } from 'passport';
 
 @Controller('enterprise')
 export class EnterpriseController {
@@ -246,6 +247,17 @@ export class EnterpriseController {
     async profileImage(@UploadedFile() file: Express.Multer.File, @CurrentUser() users: { enterpriseId: string }) {
         const newImage = file?.buffer;
         return this.enterpriseService.profileImage(users.enterpriseId, newImage);
+    }
+
+    @Get('user/enterpriseMe')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Retorna os dados da empresa vinculada ao usuário logado.', description:
+            'Esta rota busca as informações completas da empresa associada ao usuário autenticado através do token JWT.',
+    })
+    async findEnterprise(@CurrentUser() users: { enterpriseId: string, userId: string }) {
+        return this.enterpriseService.findEnterprise(users.enterpriseId, users.userId)
     }
 }
 

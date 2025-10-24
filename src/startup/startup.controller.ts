@@ -299,6 +299,15 @@ export class startupController {
         return this.service.problemFilter([problem]); // coloca em array para manter a lógica
     }
 
-
+    @Get('user/startupMe')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Retorna os dados da startup vinculada ao usuário logado.', description:
+            'Esta rota busca as informações completas da startup associada ao usuário autenticado através do token JWT.',
+    })
+    async findEnterprise(@CurrentUser() users: { startupId: string, userId: string }) {
+        return this.service.findStartup(users.startupId, users.userId)
+    }
 
 }

@@ -53,6 +53,39 @@ export class EnterpriseService {
     //*retorna todas as empresas
     async findMany() { return await this.prisma.enterprise.findMany({ where: { status: 'ACCEPTED' } }) }
 
+    //*retornar os dados so daquela empresa
+    async findEnterprise(id: string, usersId: string) {
+        const enterprise = await this.prisma.enterprise.findFirst({
+            where: {
+                id,
+                Users: {
+                    some: {
+                        id: usersId,
+                    },
+                },
+            },
+            include: {
+                Users: {
+                    select: {
+                        name: true,
+                        email: true,
+                        type_user: true,
+                        image: true
+                    }
+                },
+                _count: {
+                    select: { Users: true },
+                },
+            },
+        });
+
+        if (!enterprise) {
+            throw new ForbiddenException('Acesso negado - você não pertence a esta empresa.');
+        }
+
+        return enterprise;
+    }
+
     //*retorna uma empresa pelo ID
     async findOne(id: string, enterpriseId: string, usersId: string, TypeUser: typeUser) {
 
