@@ -103,6 +103,10 @@ export class UserController {
     }
 
     @Get('profile/myProfile')
+    @ApiOperation({
+        summary: 'Retorna os dados do perfil referente ao usuário logado.', description:
+            'Esta rota busca as informações completas do usuário autenticado através do token JWT.',
+    })
     async ByUser(@CurrentUser() users: { userId: string }) {
         return this.UserService.ByUser(users.userId)
     }
