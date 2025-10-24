@@ -102,4 +102,8 @@ export class UserController {
         return this.UserService.remove(id, users.enterpriseId);
     }
 
+    @Get('profile/myProfile')
+    async ByUser(@CurrentUser() users: { userId: string }) {
+        return this.UserService.ByUser(users.userId)
+    }
 }
