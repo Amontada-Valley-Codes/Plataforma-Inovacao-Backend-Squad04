@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
@@ -170,6 +170,12 @@ export class ChallengeController {
     @Roles('EVALUATOR', 'MANAGER')
     async result(@Param('id') id: string) {
         return this.challengeService.calculateChallengePercentage(id);
+    }
+
+    @Delete(':id')
+    @ApiOperation({ summary: 'Deleta um desafio' })
+    async deleteChallenge(@Param('id') id: string) {
+        return this.challengeService.deletar(id)
     }
 
 }
