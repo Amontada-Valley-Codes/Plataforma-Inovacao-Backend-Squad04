@@ -1,7 +1,7 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { EnterpriseService } from './enterprise.service';
 import { CreateEnterpriseDto } from './dto/create_enterprise.dto';
-import { ApiBody, ApiParam, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
+import { ApiBody, ApiParam, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes, ApiQuery } from '@nestjs/swagger';
 import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
@@ -129,6 +129,15 @@ export class EnterpriseController {
         return this.enterpriseService.approveEnterprise(id);
     }
 
+    //*pesquisar por nome
+    @Get('search/name')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles(typeUser.ADMINISTRATOR)
+    @ApiOperation({ summary: 'Pesquisar empresa por nome.', description: 'Apenas **ADMINISTRADORES** têm acesso.' })
+    async searchByName(@Query('name') name: string) {
+        return this.enterpriseService.findByName(name);
+    }
 
     //*rota publica para se cadastrar
     @Post('public')

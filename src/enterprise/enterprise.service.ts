@@ -259,6 +259,23 @@ export class EnterpriseService {
         });
     }
 
+    async findByName(name: string) {
+        const enterprises = await this.prisma.enterprise.findMany({
+            where: {
+                name: {
+                    contains: name, // busca parcial
+                    mode: 'insensitive', // ignora maiúsculas/minúsculas
+                },
+            },
+            orderBy: {
+                name: 'asc',
+            },
+        });
+        if (!enterprises.length) return []
+
+        return enterprises;
+    }
+
 }
 
 

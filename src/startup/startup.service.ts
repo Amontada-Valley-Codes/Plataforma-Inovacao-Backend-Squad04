@@ -202,6 +202,25 @@ export class ServiceStartup {
   }
 
 
+  async findByName(name: string) {
+    const startup = await this.prisma.startup.findMany({
+      where: {
+        status: 'ACCEPTED',
+        name: {
+          contains: name, // busca parcial
+          mode: 'insensitive', // ignora maiúsculas/minúsculas
+        },
+      },
+      orderBy: {
+        name: 'asc',
+      },
+    });
+    if (!startup.length) return []
+
+    return startup;
+  }
+
+
   // ======================
   // FILTROS PERSONALIZADOS
   // ======================
