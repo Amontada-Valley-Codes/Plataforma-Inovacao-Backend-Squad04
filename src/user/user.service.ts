@@ -112,7 +112,7 @@ export class UserService {
 
     //*retorna os dados do usuario logado.
     async ByUser(id: string) {
-        const user = await this.prisma.users.findUnique({ where: { id } })
+        const user = await this.prisma.users.findUnique({ where: { id }, omit: { password: true } })
         if (!user) throw new NotFoundException('usuario não encontrado')
 
         return user
