@@ -16,7 +16,8 @@ export class ChallengeService {
 
     //*cria um novo desafio
     async createChallenge(dto: createChallengeDto, enterpriseId: string, usersId: string) {
-
+        const inicial = new Date(dto.startDate + 'T23:59:59Z');
+        const final = new Date(dto.endDate + 'T23:59:59Z');
         if (!usersId) throw new BadRequestException('Usuário logado não encontrado');
         if (!enterpriseId) throw new ForbiddenException('Usuário não está associado a nenhuma empresa.');
         const existName = await this.prisma.challenge.findUnique({ where: { name: dto.name } })
@@ -24,7 +25,7 @@ export class ChallengeService {
 
         const challenge = await this.prisma.challenge.create({
             data: {
-                ...dto, enterpriseId, usersId
+                ...dto, startDate: inicial, endDate: final, enterpriseId, usersId
 
             }
         })
@@ -146,12 +147,16 @@ export class ChallengeService {
             },
         })
         if (!exist) throw new ForbiddenException('Apenas o usuário que criou o desafio pode atualizá-lo!');
+
+        const updateData: any = { ...data };
+
+        if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
+        if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
+
         return await this.prisma.challenge.update({
             where: { id },
-            data: {
-                ...data
-            }
-        })
+            data: updateData,
+        });
     }
 
     //*retorna por status do kaban/funil

@@ -17,7 +17,7 @@ export class UserController {
     constructor(private UserService: UserService) { }
 
     // ATUALIZAR USUÁRIO
-    @Roles('ADMINISTRATOR', 'COMMON', 'EVALUATOR', 'MANAGER')
+    @Roles('ADMINISTRATOR', 'COMMON', 'EVALUATOR', 'MANAGER','STARTUP')
     @Put()
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar um usuário e adicionar  imagem' })
@@ -29,6 +29,7 @@ export class UserController {
                 name: { type: 'string', example: 'Flávia' },
                 email: { type: 'string', example: 'monteiroflaviaeduarda@gmail.com' },
                 phone: { type: 'string', example: '11999999999' },
+                password: { type: 'string', example: '123senha' },
                 images: {
                     type: 'string',
                     format: 'binary',
