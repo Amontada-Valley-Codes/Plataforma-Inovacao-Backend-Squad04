@@ -4,7 +4,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ImageObject } from './types/image-object';
 import { typeUser } from '@prisma/client';
-
+import * as bcrypt from 'bcrypt';
 @Injectable()
 export class UserService {
     constructor(private prisma: PrismaService, private readonly cloudinaryService: CloudinaryService) { }
@@ -23,6 +23,12 @@ export class UserService {
             image = await this.cloudinaryService.uploadImage(newImage);
         }
 
+        // Criptografa nova senha, se enviada
+        if (newdata.password) {
+            const salt = await bcrypt.genSalt(10);
+            newdata.password = await bcrypt.hash(newdata.password, salt);
+        }
+
         return this.prisma.users.update({
             where: { id },
             data: {
@@ -33,7 +39,7 @@ export class UserService {
                 name: true,
                 email: true,
                 phone: true,
-                image: true,
+                image: true
             },
         });
     }
