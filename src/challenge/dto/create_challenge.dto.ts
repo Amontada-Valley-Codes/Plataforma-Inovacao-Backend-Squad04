@@ -12,15 +12,15 @@ export class createChallengeDto {
   name: string;
 
   @ApiProperty({
-    example: '2025-10-27T00:00:00.000Z',
+    example: '2025-10-27',
     description: 'A data de início do desafio.',
   })
   @IsDateString()
   @IsNotEmpty()
   startDate: string;
-
+ 
   @ApiProperty({
-    example: '2025-12-27T00:00:00.000Z',
+    example: '2025-12-27',
     description: 'A data de término do desafio.',
   })
   @IsDateString()
