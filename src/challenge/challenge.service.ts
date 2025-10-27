@@ -228,6 +228,21 @@ export class ChallengeService {
         });
     }
 
+    //*trás o historico individual do usuario
+    async historialByUser(usersId: string) {
+        const exist = await this.prisma.users.findUnique({ where: { id: usersId } })
+        if (!exist) throw new NotFoundException('usuario não encontrado')
+
+        return this.prisma.challenge.findMany({
+            where: {
+                usersId,
+                status: {
+                    in: ["APPROVE", "DISAPPROVE"],
+                },
+            }
+        })
+    }
+
     async deletar(id: string) {
         const exist = await this.prisma.challenge.findUnique({ where: { id } })
         if (!exist) throw new NotFoundException(`Desafio com id ${id} não foi encontrado`)

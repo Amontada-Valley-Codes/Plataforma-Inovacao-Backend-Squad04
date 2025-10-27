@@ -67,7 +67,7 @@ export class ChallengeController {
     @ApiBearerAuth()
     @Roles('MANAGER', 'ADMINISTRATOR', 'EVALUATOR')
     @ApiOperation({
-        summary: 'Lista Histórico de desafios da Empresa',
+        summary: 'Lista Histórico de desafios da Empresa(Gestor tem acesso apenas ao histórico de sua empresa e administrador ao histórico de todas as empresa)',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
     })
     async historical(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
@@ -126,7 +126,7 @@ export class ChallengeController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles(typeUser.MANAGER, typeUser.EVALUATOR)
-    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, IDEATION, DETAILED_SCREENING, EXPERIMENTATION)' })
+    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, IDEATION, DETAILED_SCREENING, EXPERIMENTATION, APPROVE, DISAPPROVE' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
@@ -172,6 +172,19 @@ export class ChallengeController {
         return this.challengeService.calculateChallengePercentage(id);
     }
 
+    //*Visualizar histórico de desafios do usuário logado
+    @Get('historical/myhistory')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Visualizar histórico de desafios do usuário logado', description:
+            'Retorna a lista de desafios criados pelo usuário autenticado.'
+    })
+    async historicalByUser(@CurrentUser() users: { userId: string }) {
+        return this.challengeService.historialByUser(users.userId)
+    }
+
+    //*deleta um desafio(rota so para apagar avulso)
     @Delete(':id')
     @ApiOperation({ summary: 'Deleta um desafio' })
     async deleteChallenge(@Param('id') id: string) {
