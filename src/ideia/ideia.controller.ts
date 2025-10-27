@@ -1,4 +1,4 @@
-import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { CurrentUser } from 'src/decorators/current-user.decorator';
@@ -24,7 +24,7 @@ export class IdeiaController {
     @ApiResponse({ status: 400, description: 'Dados inválidos.' })
     @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
     @Post('/:id')
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR,typeUser.STARTUP)
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR, typeUser.STARTUP)
     async idea(@CurrentUser() user: { userId: string }, @Body('ideia') ideia: string, @Param('id') id: string,) {
         return this.ideaService.comments(user.userId, ideia, id);
     }
@@ -39,7 +39,7 @@ export class IdeiaController {
     @ApiResponse({ status: 200, description: 'Like adicionado ou removido com sucesso.' })
     @ApiResponse({ status: 401, description: 'Usuário não autenticado.' })
     @ApiResponse({ status: 404, description: 'Ideia não encontrada.' })
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR,typeUser.STARTUP)
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR, typeUser.STARTUP)
     async createLike(@CurrentUser() user: { userId: string }, @Param('id') id: string) {
         return this.ideaService.toggleLike(user.userId, id);
     }
@@ -53,7 +53,7 @@ export class IdeiaController {
     @ApiParam({ name: 'id', description: 'ID do desafio cujas ideias serão listadas', example: '123e4567-e89b-12d3-a456-426614174000', })
     @ApiResponse({ status: 200, description: 'Lista de ideias retornada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR,typeUser.STARTUP)
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR, typeUser.STARTUP)
     async Returnideias(@Param('id') id: string) {
         return this.ideaService.returnChallengeWithIdeasAndSortedLikes(id);
     }
@@ -65,7 +65,7 @@ export class IdeiaController {
     @ApiBody({ description: 'Dados que serão atualizados na ideia', type: UpdateIdeiaDto })
     @ApiForbiddenResponse({ description: 'Usuário não tem permissão para atualizar esta ideia.' })
     @ApiNotFoundResponse({ description: 'Ideia não encontrada.' })
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR,typeUser.STARTUP)
+    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR, typeUser.STARTUP)
     async update(@Body() dto: UpdateIdeiaDto, @Param('id') id: string, @CurrentUser() user: { userId: string },) {
         return this.ideaService.update(id, user.userId, dto);
     }
@@ -76,7 +76,7 @@ export class IdeiaController {
     @ApiParam({ name: 'id', description: 'ID da ideia a ser removida', example: '123e4567-e89b-12d3-a456-426614174000' })
     @ApiForbiddenResponse({ description: 'Usuário não tem permissão para remover esta ideia.' })
     @ApiNotFoundResponse({ description: 'Ideia não encontrada.' })
-    @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER,typeUser.STARTUP)
+    @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER, typeUser.STARTUP)
     async delete(@Param('id') id: string, @CurrentUser() user: { userId: string; type_user: string; enterpriseId: string }) {
         return this.ideaService.delete(id, user);
     }
@@ -105,4 +105,31 @@ export class IdeiaController {
         return this.ideaService.findPaginatedIdeias(page, limit, challengeId);
     }
 
+
+    @Patch('approved/:id')
+    @Roles('EVALUATOR', 'MANAGER')
+    @ApiOperation({
+        summary: 'Aprovar ideia',
+        description:
+            'Permite que um usuário autorizado (AVALIADOR OU GESTOR) aprove uma ideia pendente. O status da ideia será alterado para `APPROVED`.'
+    })
+    @ApiParam({ name: 'id', type: String, description: 'ID da ideia a ser aprovada', example: 'b7f46e2a-8a2a-4f2d-9b32-6a8f4c5d9f1a' })
+    @ApiResponse({ status: 200, description: 'Ideia aprovada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Ideia não encontrada.' })
+    async approved(@Param('id') id: string) {
+        return this.ideaService.approved(id)
+    }
+
+    @Patch('rejected/:id')
+    @Roles('EVALUATOR', 'MANAGER')
+    @ApiOperation({
+        summary: 'Rejeitar ideia',
+        description: 'Permite que um usuário autorizado(AVALIADOR OU GESTOR) rejeite uma ideia pendente. O status da ideia será alterado para `REJECTED`.'
+    })
+    @ApiParam({ name: 'id', type: String, description: 'ID da ideia a ser rejeitada', example: 'b7f46e2a-8a2a-4f2d-9b32-6a8f4c5d9f1a' })
+    @ApiResponse({ status: 200, description: 'Ideia rejeitada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Ideia não encontrada.' })
+    async rejected(@Param('id') id: string) {
+        return this.ideaService.rejected(id)
+    }
 }

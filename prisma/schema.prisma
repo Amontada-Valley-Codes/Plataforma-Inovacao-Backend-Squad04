@@ -215,6 +215,7 @@ model Comment_ideia {
 model Ideia {
   id            String          @id @default(uuid())
   ideia         String
+  status        statusIdeia     @default(PENDING)
   createdAt     DateTime        @default(now())
   challengeId   String
   challenge     Challenge       @relation(fields: [challengeId], references: [id], onDelete: Cascade)
@@ -224,6 +225,12 @@ model Ideia {
   Comment_ideia Comment_ideia[]
 
   @@unique([userId, challengeId])
+}
+
+enum statusIdeia {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 model Tag {

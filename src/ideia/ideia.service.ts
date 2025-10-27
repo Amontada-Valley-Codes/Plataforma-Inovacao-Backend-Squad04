@@ -20,7 +20,7 @@ export class IdeiaService {
                     challengeId: challengeIds,
                 },
                 include: {
-                    users: { select: { name: true, image:true } }
+                    users: { select: { name: true, image: true } }
                 }
             })
             return comment
@@ -82,6 +82,7 @@ export class IdeiaService {
         const ideasSorted = challenge.Ideia
             .map((i) => ({
                 id: i.id,
+                status: i.status,
                 ideia: i.ideia,
                 userName: i.users.name,
                 likesCount: i._count.IdeaLike,
@@ -187,6 +188,7 @@ export class IdeiaService {
                     id: true,
                     ideia: true,
                     createdAt: true,
+                    status:true,
                     users: {
                         select: {
                             name: true,
@@ -223,6 +225,15 @@ export class IdeiaService {
         };
     }
 
+    async approved(id: string) {
+        const exist = await this.prisma.ideia.findUnique({ where: { id } })
+        if (!exist) throw new NotFoundException('ideia não encontrada')
+        return this.prisma.ideia.update({ where: { id }, data: { status: 'APPROVED' } })
+    }
 
-
+    async rejected(id: string) {
+        const exist = await this.prisma.ideia.findUnique({ where: { id } })
+        if (!exist) throw new NotFoundException('ideia não encontrada')
+        return this.prisma.ideia.update({ where: { id }, data: { status: 'REJECTED' } })
+    }
 }
