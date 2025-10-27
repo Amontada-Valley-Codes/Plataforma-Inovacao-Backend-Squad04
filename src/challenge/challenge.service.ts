@@ -147,12 +147,16 @@ export class ChallengeService {
             },
         })
         if (!exist) throw new ForbiddenException('Apenas o usuário que criou o desafio pode atualizá-lo!');
+
+        const updateData: any = { ...data };
+
+        if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
+        if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
+
         return await this.prisma.challenge.update({
             where: { id },
-            data: {
-                ...data
-            }
-        })
+            data: updateData,
+        });
     }
 
     //*retorna por status do kaban/funil
