@@ -7,8 +7,7 @@ export class DashboardService {
 
     async getManagerMetrics(enterpriseId: string) {
 
-        const [totalDesafios, totalPocs, totalIdeas, totalUsers
-            // totalStartups     // Contagem total de Startups conectadas
+        const [totalDesafios, totalPocs, totalIdeas, totalUsers,totalMatchs     // Contagem total de Startups conectadas
         ] = await this.prisma.$transaction([
 
             //Nº de desafios lançados
@@ -36,18 +35,18 @@ export class DashboardService {
                 where: {
                     enterpriseId
                 }
-            })
+            }),
             // Nº de Startups Conectadas
-            // this.prisma.users.count({
-            //     where: {
-            //         typeUser: "STARTUP_ROLE"
-            //     }
-            // }),
+            this.prisma.match.count({
+                where: {
+                    enterpriseId,
+                },
+            }),
         ]);
 
         return {
             totalDesafios,
-            // totalStartups,
+            totalMatchs,
             totalPocs,
             totalIdeas,
             totalUsers
@@ -55,5 +54,5 @@ export class DashboardService {
     }
 
 
-    
+
 }
