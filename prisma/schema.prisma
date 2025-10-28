@@ -291,6 +291,7 @@ model Startup {
   pitch             String
   useful_links      Json
   liderEmail        String
+  liderPhone        String?
   status            request_status?  @default(PENDING)
   description       String
   createdAt         DateTime         @default(now())

@@ -6,6 +6,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  Matches,
 } from 'class-validator';
 import {
   maturity,
@@ -123,7 +124,7 @@ export class CreateStartupDto {
   @IsNotEmpty()
   description: string;
 
- @ApiProperty({
+  @ApiProperty({
     example: "liderX@gmail.com",
     description: "email do líder",
   })
@@ -131,4 +132,14 @@ export class CreateStartupDto {
   @IsNotEmpty()
   liderEmail: string
 
+  @ApiProperty({ example: '11999999999', description: 'Telefone do lider (apenas números, ex: 11999999999)' })
+  @IsString()
+  @IsNotEmpty({ message: 'O telefone é obrigatório.' })
+  @Matches(
+    /^(\+?\d{1,3}[\s\-]?)?(\(?\d{1,4}\)?[\s\-]?)?[\d\s\-]{7,}$/,
+    {
+      message: 'O telefone deve conter apenas números, espaços, parênteses ou hífens. Ex: +55 11 91234-5678',
+    },
+  )
+  liderPhone: string
 }

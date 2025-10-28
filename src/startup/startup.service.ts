@@ -30,7 +30,6 @@ export class ServiceStartup {
 
     const emailStartup = await this.prisma.startup.findUnique({ where: { email: data.email } })
     if (emailStartup) throw new ConflictException('Já existe uma startup cadastrada com este email')
-
     const startup = await this.prisma.startup.create({
       data: {
         name: data.name,
@@ -43,6 +42,7 @@ export class ServiceStartup {
         location: data.location,
         founders: data.founders,
         liderEmail: data.liderEmail,
+        liderPhone: data.liderPhone,
         pitch: data.pitch,
         useful_links: data.useful_links,
         description: data.description,
@@ -112,6 +112,7 @@ export class ServiceStartup {
         maturity_stage: data.maturity_stage,
         location: data.location,
         liderEmail: data.liderEmail,
+        liderPhone: data.liderPhone,
         founders: data.founders,
         pitch: data.pitch,
         useful_links: data.useful_links,

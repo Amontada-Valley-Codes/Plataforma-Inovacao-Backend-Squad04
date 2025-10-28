@@ -27,7 +27,6 @@ export class InviteService {
         // Verifica se já existe usuário com esse email
         const existingUser = await this.prisma.users.findUnique({ where: { email: dto.email } });
         if (existingUser) throw new ConflictException('Usuário já cadastrado.');
-
         // Verifica se já existe convite pendente
         const existingInvite = await this.prisma.convite.findFirst({
             where: {
