@@ -103,6 +103,7 @@ model Enterprise {
   address         String
   email           String            @unique
   gestorEmail     String
+  numeroGestor    String
   coverImage      Json? // foto de capa
   profileImage    Json? // foto de perfil
   status          request_status?   @default(PENDING)
