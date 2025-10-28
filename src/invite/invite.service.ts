@@ -44,7 +44,7 @@ export class InviteService {
 
         // Gera link e envia email
         const link = `http://localhost:3001/api#/Invite/InviteController_invite?token=${token}`;
-        const zap = `https://plataforma-inovacao-squad04-fronten.vercel.app/auth/register=${token}`
+        const zap = `https://plataforma-inovacao-squad04-fronten.vercel.app/auth/register?token=${token}`
         //await this.email.sendRegistrationLink(dto.email, enterprise.name, link);
 
         return {
@@ -75,7 +75,7 @@ export class InviteService {
 
         // Envia email
         const link = `http://localhost:3001/api?token=${token}`;
-        const zap = `https://plataforma-inovacao-squad04-fronten.vercel.app/auth/register=${token}`
+        const zap = `https://plataforma-inovacao-squad04-fronten.vercel.app/auth/register?token=${token}`
         //await this.email.sendRegistrationLink(emailGestor, enterpriseName, link);
 
         return {
@@ -118,7 +118,7 @@ export class InviteService {
 
         // Gera link e envia e-mail (exemplo comentado)
         const link = `http://localhost:3001/api#/Invite/InviteController_invite=${token}`;
-        const zap = `https://plataforma-inovacao-squad04-fronten.vercel.app/auth/register=${token}`
+        const zap = `https://plataforma-inovacao-squad04-fronten.vercel.app/auth/register?token=${token}`
         //await this.email.sendRegistrationLink(email, startup.name, link);
 
         return {
