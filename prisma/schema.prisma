@@ -42,6 +42,7 @@ model Users {
   TriagemDetalhada     TriagemDetalhada[]
   TriagemVoto          TriagemVoto[]
   Tag                  Tag[]
+  experimentation      experimentation[]
 }
 
 model experimentation {
@@ -51,8 +52,11 @@ model experimentation {
   deadline        String
   testEnvironment String
   maturityLevel   Int
+  responsible     Json
   challengeId     String    @unique
   challenge       Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId         String
   Kpis            Kpis[]
 }
 

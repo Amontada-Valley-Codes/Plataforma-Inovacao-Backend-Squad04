@@ -3,11 +3,11 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateExperimentationDto } from './dto/create_experimentation.dto';
 import { UpdateExperimentationDto } from './dto/update_experimentation.dto';
 import { CreateKpisDto } from './dto/create_kpis.dto';
+import { UpdateKpisDto } from './dto/update_kpis.dto';
 
 @Injectable()
 export class ExperimentationService {
     constructor(private readonly prisma: PrismaService) { }
-
 
     //*cria nova experimentation
     async create(challengeId: string, dto: CreateExperimentationDto, usersId: string) {
@@ -18,8 +18,10 @@ export class ExperimentationService {
         if (existingExperimentation) throw new ConflictException(`já existe uma experimentação para este desafio`)
         return this.prisma.experimentation.create({
             data: {
+                usersId,
                 ...dto,
-                challengeId
+                challengeId,
+                responsible: dto.responsible ?? [],
             }
         })
     }
@@ -32,6 +34,7 @@ export class ExperimentationService {
             include: {
                 Kpis: {
                     select: {
+                        id: true,
                         name: true,
                         target: true
                     }
@@ -50,6 +53,23 @@ export class ExperimentationService {
         return this.prisma.experimentation.update({ where: { id }, data: { ...dto } })
     }
 
+    //*verifica relaçao de user e challenge com empresa
+    async relation(challengeId: string, usersId: string) {
+
+        const challenge = await this.prisma.challenge.findUnique({
+            where: { id: challengeId },
+            select: { enterpriseId: true }
+        });
+        if (!challenge) throw new NotFoundException('Desafio não encontrado');
+
+        const user = await this.prisma.users.findUnique({
+            where: { id: usersId },
+            select: { enterpriseId: true },
+        });
+
+        if (!user) throw new NotFoundException('Usuário não encontrado');
+        if (user.enterpriseId !== challenge.enterpriseId) throw new ForbiddenException('Usuário não pertence à empresa responsável por este desafio',);
+    }
 
     //*cria novo KPIs
     async createKpis(id: string, dto: CreateKpisDto, usersId: string) {
@@ -66,23 +86,29 @@ export class ExperimentationService {
         });
     }
 
-    //*verifica relaçao de user e challenge com empresa
-    async relation(challengeId: string, usersId: string) {
-
-        const challenge = await this.prisma.challenge.findUnique({
-            where: { id: challengeId },
-            select: { enterpriseId: true }
+    //*atualiza um kpis
+    async updateKpis(id: string, dto: UpdateKpisDto) {
+        const existing = await this.prisma.kpis.findUnique({ where: { id } });
+        if (!existing) throw new NotFoundException('KPI não encontrado.');
+        return this.prisma.kpis.update({
+            where: { id },
+            data: dto,
         });
-        if (!challenge) throw new NotFoundException('Desafio não encontrado');
+    }
 
-        const user = await this.prisma.users.findUnique({
-            where: { id: usersId },
-            select: { enterpriseId: true },
-        });
+    //*Deleta KPI
+    async removeKpis(id: string) {
+        const existing = await this.prisma.kpis.findUnique({ where: { id } });
+        if (!existing) throw new NotFoundException('KPI não encontrado.');
 
-        if (!user) throw new NotFoundException('Usuário não encontrado');
+        await this.prisma.kpis.delete({ where: { id } });
+        return { message: 'KPI removido com sucesso.' };
+    }
 
-        if (user.enterpriseId !== challenge.enterpriseId) throw new ForbiddenException('Usuário não pertence à empresa responsável por este desafio',);
-
+    //*Busca um KPI específico
+    async findOneKpis(id: string) {
+        const kpi = await this.prisma.kpis.findUnique({ where: { id } });
+        if (!kpi) throw new NotFoundException('KPI não encontrado.');
+        return kpi;
     }
 }

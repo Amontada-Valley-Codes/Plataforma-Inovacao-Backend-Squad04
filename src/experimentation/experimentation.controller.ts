@@ -47,14 +47,4 @@ export class ExperimentationController {
         return this.service.update(id, dto, user.userId)
     }
 
-    @Post('/:id/KPIs')
-    @Roles('MANAGER', 'EVALUATOR')
-    @ApiOperation({ summary: 'Adiciona um novo KPI a uma Experimentação existente.', description: 'Cria um novo KPI e o vincula à Experimentação.', })
-    @ApiParam({ name: 'id', description: 'O ID da Experimentação que receberá o novo KPI.', type: String, })
-    @ApiBody({ type: CreateKpisDto })
-    @ApiResponse({ status: 201, description: 'KPI criado e vinculado à Experimentação com sucesso.', })
-    @ApiResponse({ status: 404, description: 'Experimentação não encontrada.' })
-    async createKPIs(@Param('id') id: string, @Body() dto: CreateKpisDto, @CurrentUser() user: { userId: string }) {
-        return this.service.createKpis(id, dto, user.userId)
-    }
 }

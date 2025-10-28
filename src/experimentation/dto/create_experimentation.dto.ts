@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsJSON, IsNumber, IsString } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsJSON, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateExperimentationDto {
     @ApiProperty({
@@ -38,5 +38,14 @@ export class CreateExperimentationDto {
     })
     @IsNumber()
     maturityLevel: number;
+
+    @ApiProperty({
+        example: [
+            { "empresa": "Maria Silva", "startup": "Gerente" }
+        ],
+        description: 'Responsáveis',
+    })
+    @IsArray()
+    responsible: Record<string, any>[];
 
 }
