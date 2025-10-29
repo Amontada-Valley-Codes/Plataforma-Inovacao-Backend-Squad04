@@ -51,12 +51,18 @@ export class UserService {
             if (TypeUser !== typeUser.ADMINISTRATOR) {
                 throw new ForbiddenException('Acesso negado');
             }
-            return this.prisma.users.findMany({ omit: { password: true } });
+            return this.prisma.users.findMany({
+                include: {
+                    Enterprise: { select: { name: true } },
+                    Startup: { select: { name: true } }
+                },
+                omit: { password: true }
+            });
         }
         const users = await this.prisma.users.findMany({
             where: {
                 enterpriseId,
-            },
+            }, include: { Enterprise: { select: { name: true } } },
             omit: {
                 password: true
             }
@@ -108,6 +114,9 @@ export class UserService {
                 id,
                 enterpriseId,
             },
+            include: {
+                Enterprise: { select: { name: true } }
+            },
             omit: {
                 password: true
             }
@@ -118,7 +127,13 @@ export class UserService {
 
     //*retorna os dados do usuario logado.
     async ByUser(id: string) {
-        const user = await this.prisma.users.findUnique({ where: { id }, omit: { password: true } })
+        const user = await this.prisma.users.findUnique({
+            where: { id },
+            include: {
+                Enterprise: { select: { name: true } },
+                Startup: { select: { name: true } }
+            }, omit: { password: true }
+        })
         if (!user) throw new NotFoundException('usuario não encontrado')
 
         return user
