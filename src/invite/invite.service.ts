@@ -31,6 +31,7 @@ export class InviteService {
         const existingInvite = await this.prisma.convite.findFirst({
             where: {
                 email: dto.email,
+                phone: dto.phone,
                 enterpriseId,
                 type_user: dto.type_user,
             },
@@ -39,7 +40,7 @@ export class InviteService {
 
         // Cria o convite usando a função reutilizável
         //Pega as chaves invite, token e expiresAt do objeto retornado e cria variáveis locais com esses mesmos nomes.
-        const { invite, token, expiresAt } = await this.generateInvite(dto.email, enterpriseId, dto.type_user);
+        const { invite, token, expiresAt } = await this.generateInvite(dto.email, enterpriseId, dto.type_user, dto.phone);
 
         // Gera link e envia email
         const link = `http://localhost:3001/api#/Invite/InviteController_invite?token=${token}`;
@@ -57,7 +58,7 @@ export class InviteService {
 
 
     //*processo de convite para o usuario gestor inicial de uma empresa
-    async InviteGestor(enterpriseId: string, emailGestor: string, enterpriseName: string) {
+    async InviteGestor(enterpriseId: string, emailGestor: string, enterpriseName: string, phone: string) {
 
         // Verifica se já existe convite pendente para gestor
         const existingInvite = await this.prisma.convite.findFirst({
@@ -70,7 +71,7 @@ export class InviteService {
         if (existingInvite) throw new ConflictException('Convite para gestor já enviado.');
 
         // Cria convite usando função reutilizável
-        const { invite, token, expiresAt } = await this.generateInvite(emailGestor, enterpriseId, 'MANAGER');
+        const { invite, token, expiresAt } = await this.generateInvite(emailGestor, enterpriseId, 'MANAGER', phone);
 
         // Envia email
         const link = `http://localhost:3001/api?token=${token}`;
@@ -87,7 +88,7 @@ export class InviteService {
     }
 
 
-    async inviteStartupUser(startupId: string, email: string) {
+    async inviteStartupUser(startupId: string, email: string, phone: string) {
         // Verifica se a startup existe
         const startup = await this.prisma.startup.findUnique({ where: { id: startupId } });
         if (!startup) throw new ForbiddenException('Startup não encontrada.');
@@ -107,7 +108,7 @@ export class InviteService {
         if (existingInvite) throw new ConflictException('Convite já enviado para essa startup.');
 
         // Cria o convite usando a função reutilizável
-        const { invite, token, expiresAt } = await this.generateStartupInvite(email, startupId);
+        const { invite, token, expiresAt } = await this.generateStartupInvite(email, startupId, phone);
 
         // Atualiza o convite para vincular à startup
         await this.prisma.convite.update({
@@ -130,7 +131,7 @@ export class InviteService {
     }
 
     //*Função para gerar o token usado no registro
-    async generateInvite(email: string, enterpriseId: string, type_user: typeUser,) {
+    async generateInvite(email: string, enterpriseId: string, type_user: typeUser, phone?: string) {
         // 1. Gera token e data de expiração
         const token = randomUUID();
         const expiresAt = new Date();
@@ -139,6 +140,7 @@ export class InviteService {
         // 2. Cria o convite no banco
         const invite = await this.prisma.convite.create({
             data: {
+                phone,
                 email,
                 enterpriseId,
                 type_user,
@@ -150,7 +152,7 @@ export class InviteService {
         return { invite, token, expiresAt };
     }
 
-    async generateStartupInvite(email: string, startupId: string) {
+    async generateStartupInvite(email: string, startupId: string, phone: string) {
         // 1. Gera token e data de expiração
         const token = randomUUID();
         const expiresAt = new Date();
@@ -160,6 +162,7 @@ export class InviteService {
         const invite = await this.prisma.convite.create({
             data: {
                 email,
+                phone,
                 startupId,
                 type_user: 'STARTUP',
                 token,

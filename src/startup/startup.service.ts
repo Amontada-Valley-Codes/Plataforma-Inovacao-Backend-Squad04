@@ -50,7 +50,7 @@ export class ServiceStartup {
       }
     });
 
-    const token = await this.inviteService.inviteStartupUser(startup.id, data.liderEmail)
+    const token = await this.inviteService.inviteStartupUser(startup.id, data.liderEmail, data.liderPhone)
 
     return { startup, token: token };
   }
@@ -137,7 +137,7 @@ export class ServiceStartup {
       where: { id: startupId },
     });
     if (!startup) throw new NotFoundException('startup não encontrada.');
-
+    if (startup.liderPhone === null) throw new NotFoundException('É necessário um número de telefone.')
     // Atualiza status
     const update = await this.prisma.startup.update({
       where: { id: startupId },
@@ -145,7 +145,7 @@ export class ServiceStartup {
     });
 
     // Gera convite para lider automaticamente
-    const token = await this.inviteService.inviteStartupUser(startup.id, startup.liderEmail)
+    const token = await this.inviteService.inviteStartupUser(startup.id, startup.liderEmail, startup.liderPhone)
 
     return { update, token: token };
   }

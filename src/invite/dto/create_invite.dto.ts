@@ -1,4 +1,4 @@
-import { IsEmail, IsEnum, IsNotEmpty } from 'class-validator';
+import { IsEmail, IsEnum, IsNotEmpty, IsString, Matches } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { typeUser } from '@prisma/client';
 
@@ -9,6 +9,16 @@ export class InviteDto {
     })
     @IsEmail({}, { message: 'Email inválido' })
     email: string;
+
+    @ApiProperty({ example: '11999999999', description: 'Telefone do usuário (apenas números, ex: 11999999999)' })
+    @IsString()
+    @Matches(
+        /^(\+?\d{1,3}[\s\-]?)?(\(?\d{1,4}\)?[\s\-]?)?[\d\s\-]{7,}$/,
+        {
+            message: 'O telefone deve conter apenas números, espaços, parênteses ou hífens. Ex: +55 11 91234-5678',
+        },
+    )
+    phone?: string;
 
     @ApiProperty({
         enum: typeUser,

@@ -46,7 +46,7 @@ export class EnterpriseService {
 
 
         //! envia convite/email para email do gestor
-        const token = await this.inviteService.InviteGestor(enterprises.id, data.gestorEmail, enterprises.name)
+        const token = await this.inviteService.InviteGestor(enterprises.id, data.gestorEmail, enterprises.name, data.numeroGestor)
 
         return { enterprises, token: token };
     }
@@ -194,7 +194,7 @@ export class EnterpriseService {
         // Cria empresa PENDING com gestorEmail
         const enterprise = await this.prisma.enterprise.create({
             data: {
-                numeroGestor:data.numeroGestor,
+                numeroGestor: data.numeroGestor,
                 name: data.name,
                 cnpj: data.cnpj,
                 sector: data.sector,
@@ -235,7 +235,8 @@ export class EnterpriseService {
         const inviteResult = await this.inviteService.InviteGestor(
             enterprise.id,
             enterprise.gestorEmail,
-            enterprise.name
+            enterprise.name,
+            enterprise.numeroGestor
         );
 
         return inviteResult;
