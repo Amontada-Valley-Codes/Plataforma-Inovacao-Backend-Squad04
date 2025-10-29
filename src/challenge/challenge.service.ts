@@ -20,8 +20,6 @@ export class ChallengeService {
         const final = new Date(dto.endDate + 'T23:59:59Z');
         if (!usersId) throw new BadRequestException('Usuário logado não encontrado');
         if (!enterpriseId) throw new ForbiddenException('Usuário não está associado a nenhuma empresa.');
-        const existName = await this.prisma.challenge.findUnique({ where: { name: dto.name } })
-        if (existName) throw new ConflictException('Desafio com esse nome já existe.')
 
         const challenge = await this.prisma.challenge.create({
             data: {
