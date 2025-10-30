@@ -188,14 +188,17 @@ export class IdeiaService {
                     id: true,
                     ideia: true,
                     createdAt: true,
-                    status:true,
+                    status: true,
                     users: {
                         select: {
                             name: true,
                             email: true,
                             image: true,
                             Comment_ideia: {
-                                select: { comment: true },
+                                select: {
+                                    id: true,
+                                    comment: true
+                                },
                             },
                         },
                     },
