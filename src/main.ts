@@ -38,6 +38,6 @@ async function bootstrap() {
   SwaggerModule.setup('api', app, document);
   const port = process.env.PORT || 3002;
   await app.listen(port, '0.0.0.0');
-  Logger.log(`🚀 Server running on port ${port}`);
+  Logger.log(`🚀 Server running on port http://localhost:${port}/api/`);
 }
 bootstrap();
