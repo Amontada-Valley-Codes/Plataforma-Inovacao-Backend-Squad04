@@ -20,7 +20,7 @@ export class ChallengeController {
     @Post()
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.COMMON)
+    @Roles(typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
     @ApiBody({ type: createChallengeDto })
     @ApiOperation({ summary: 'Criar novo desafio', description: 'Cria um desafio vinculado à empresa do usuário logado.' })
     @ApiResponse({ status: 201, description: 'Desafio criado com sucesso.' })
