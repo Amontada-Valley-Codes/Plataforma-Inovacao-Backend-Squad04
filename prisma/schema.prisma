@@ -282,6 +282,7 @@ model Convite {
 model PasswordReset {
   id        String   @id @default(uuid())
   userId    String   @unique
+  email     String   @unique
   token     String   @unique
   used      Boolean  @default(false)
   expiresAt DateTime
