@@ -174,7 +174,7 @@ export class InviteService {
     }
 
     //*Solititar recuperação de senha
-    async PasswordReset(email: string) {
+    async requestPasswordReset(email: string) {
         // Busca o usuário pelo e-mail
         const userFound = await this.prisma.users.findUnique({
             where: { email }
@@ -190,10 +190,10 @@ export class InviteService {
         const PasswordReset = await this.prisma.passwordReset.upsert({
             where: { userId: userFound.id },
             update: { token, expiresAt },
-            create: { userId: userFound.id, token, expiresAt },
+            create: { userId: userFound.id, token, expiresAt, email: userFound.email },
         });
 
-        const link = `=${token}`; // falta url da rota
+        const link = `http://localhost:3001/auth/reset=${token}`; 
         const zap = `=${token}`; // falta url do front
 
         return {

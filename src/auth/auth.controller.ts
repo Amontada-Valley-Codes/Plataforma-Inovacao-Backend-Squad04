@@ -1,9 +1,10 @@
 import { Body, Controller, Post } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
-import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiOperation } from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiOperation, ApiResponse } from "@nestjs/swagger";
 import { LoginResponseDto } from "./dto/login-response.dto";
 import { RegisterUserDto } from "./dto/register-user.dto";
+import { ResetPasswordDto } from "./dto/reset-password.dto";
 
 @Controller('auth')
 export class AuthController {
@@ -41,6 +42,40 @@ export class AuthController {
     return this.authService.register({
       ...data,
     })
+  }
+
+  @Post('reset')
+  @ApiOperation({
+    summary: 'Redefinir senha',
+    description:
+      'Redefine a senha do usuário validando token, expiração, e-mail e status do token.',
+  })
+  @ApiBody({
+    type: ResetPasswordDto,
+    description: 'Dados completos para redefinir a senha.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Senha redefinida com sucesso.',
+    schema: {
+      example: {
+        message: 'Senha redefinida com sucesso!',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Token inválido, expirado ou dados inconsistentes.',
+    schema: {
+      example: {
+        statusCode: 400,
+        message: 'Token inválido ou expirado',
+        error: 'Bad Request',
+      },
+    },
+  })
+  async resetPassword(@Body() data: ResetPasswordDto) {
+    return this.authService.resetPassword(data);
   }
 
 }
