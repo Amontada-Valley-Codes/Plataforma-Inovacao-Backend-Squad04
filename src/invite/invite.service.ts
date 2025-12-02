@@ -180,7 +180,7 @@ export class InviteService {
             where: { email }
         })
         if (!userFound) {
-            return { message: 'Se este e-mail estiver cadastrado, enviaremos instruções de recuperação.' }
+            return { message: 'Se o e-mail estiver cadastrado, você receberá um email para redefinir sua senha.' }
         }
 
         const token = randomUUID();
