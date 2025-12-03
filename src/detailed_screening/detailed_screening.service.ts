@@ -103,21 +103,37 @@ export class DetailedScreeningService {
     }
 
     //*Buscar triagem por desafio (GET)
-    async findByChallenge(challengeId: string) {
+    async findByChallenge(challengeId: string, userId: string) {
         const triagem = await this.prisma.triagemDetalhada.findUnique({
             where: { challengeId },
             include: {
                 TriagemVoto: {
-                    include: { user: { select: { id: true, name: true } } },
+                    include: {
+                        user: {
+                            select: { id: true, name: true,image:true},
+                        },
+                    },
                 },
             },
         });
-        if (!triagem) throw new NotFoundException('Triagem não encontrada.');
 
-        // Calcula porcentagem atual antes de retornar
+        if (!triagem) {
+            throw new NotFoundException('Triagem não encontrada.');
+        }
+
         const porcentagemMedia = await this.calcularMediaGeral(challengeId);
 
-        return { ...triagem, porcentagemMedia };
+        //Separar o voto do usuário
+        const myVote = triagem.TriagemVoto.find(
+            (v) => v.userId === userId,
+        ) || null;
+
+        return {
+            ...triagem,
+            porcentagemMedia,
+            myVote,
+
+        };
     }
 
 

@@ -28,8 +28,8 @@ export class DetailedScreeningController {
     @Get(':challengeId')
     @Roles('MANAGER', 'EVALUATOR')
     @ApiOperation({ summary: 'Buscar triagem detalhada de um desafio' })
-    async findByChallenge(@Param('challengeId') challengeId: string) {
-        return this.detailedScreeningService.findByChallenge(challengeId);
+    async findByChallenge(@Param('challengeId') challengeId: string, @CurrentUser('userId') userId: string ) {
+        return this.detailedScreeningService.findByChallenge(challengeId,userId);
     }
 
     //*Atualizar triagem detalhada (somente o criador)
