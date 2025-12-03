@@ -76,10 +76,10 @@ export class AuthService {
         const resetPassword = await this.prisma.passwordReset.findUnique({
             where: { token: data.token }
         })
-        if (!resetPassword) throw new BadRequestException('Token inválido ou expirado');
-        if (resetPassword.used) throw new BadRequestException('Token inválido ou expirado');
-        if (resetPassword.expiresAt < new Date()) throw new BadRequestException('Token inválido ou expirado');
-        if (resetPassword.email !== data.email) throw new BadRequestException('Token inválido ou expirado');
+        if (!resetPassword) throw new BadRequestException('Convite inválido');
+        if (resetPassword.used) throw new BadRequestException('Convite ja usado');
+        if (resetPassword.expiresAt < new Date()) throw new BadRequestException('Convite expirado');
+        if (resetPassword.email !== data.email) throw new BadRequestException('Email invalido');
 
         const hashedPassword = await bcrypt.hash(data.newPassword, 10);
         const user = await this.prisma.users.update({

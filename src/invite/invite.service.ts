@@ -180,7 +180,7 @@ export class InviteService {
             where: { email }
         })
         if (!userFound) {
-            return { message: 'Se o e-mail estiver cadastrado, você receberá um email para redefinir sua senha.' }
+            return { message: 'Email não encontrato' }
         }
 
         const token = randomUUID();
@@ -197,7 +197,7 @@ export class InviteService {
         const zap = `=${token}`; // falta url do front
 
         return {
-            message: 'Se o e-mail estiver cadastrado, você receberá um email para redefinir sua senha.',
+            message: 'Você receberá um email para redefinir sua senha.',
             passwordResetId: PasswordReset.id,
             token,
             zap,
