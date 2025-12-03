@@ -168,8 +168,8 @@ export class ChallengeController {
     @ApiResponse({ status: 200, description: 'Dados retornados com sucesso.' })
     @ApiOperation({ summary: 'Retorna a porcentagem e usuarios que votaram na etapa de PRE TRIAGEM' })
     @Roles('EVALUATOR', 'MANAGER')
-    async result(@Param('id') id: string) {
-        return this.challengeService.calculateChallengePercentage(id);
+    async result(@Param('id') id: string, @CurrentUser() users: { userId: string }) {
+        return this.challengeService.calculateChallengePercentage(id, users.userId);
     }
 
     //*Visualizar histórico de desafios do usuário logado

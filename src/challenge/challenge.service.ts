@@ -301,7 +301,7 @@ export class ChallengeService {
     }
 
     //*calculo e retorno em porcentagem da votação de pre triagem
-    async calculateChallengePercentage(challengeId: string) {
+    async calculateChallengePercentage(challengeId: string, userId: string) {
         const votes = await this.prisma.challengeVote.findMany({
             where: { challengeId },
             select: {
@@ -310,6 +310,7 @@ export class ChallengeService {
                 businessRelevanceScore: true,
                 users: {
                     select: {
+                        id:true,
                         name: true,
                         image: true
                     },
@@ -341,9 +342,16 @@ export class ChallengeService {
         const percentage = Number(((totalScore / maxScore) * 100).toFixed(2));
 
         //Lista de usuários que votaram
-        const voters = votes.map((v) => v.users);
+        const voters = votes.map((v) => ({
+            user: v.users,
+            strategicAlignmentScore: v.strategicAlignmentScore,
+            innovativePotentialScore: v.innovativePotentialScore,
+            businessRelevanceScore: v.businessRelevanceScore,
+        }));
 
-        return { percentage, voters };
+        const myVote = votes.find(v => v.users.id === userId) || null;
+
+        return { percentage, voters, myVote };
     }
 
     //*rota public de retornar por id
