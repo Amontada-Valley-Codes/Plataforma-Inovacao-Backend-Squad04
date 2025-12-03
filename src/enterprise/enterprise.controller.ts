@@ -76,10 +76,9 @@ export class EnterpriseController {
 
     @ApiResponse({ status: 200, description: 'Empresa atualizada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
-    @ApiParam({ name: 'id', type: String, description: 'ID da empresa', example: 'e1a4c3d0-1234-4abc-9f00-abc123def456' })
     @ApiBody({ type: UpdateEnterpriseDto })
-    update(@Param('id') id: string, @Body() data: UpdateEnterpriseDto, @CurrentUser('email') email: string) {
-        return this.enterpriseService.update(id, data, email);
+    update(@Body() data: UpdateEnterpriseDto, @CurrentUser() user: { email: string, enterpriseId: string }) {
+        return this.enterpriseService.update(user.enterpriseId, data, user.email);
     }
 
     //*deletar empresa
