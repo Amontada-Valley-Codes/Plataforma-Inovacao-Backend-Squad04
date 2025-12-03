@@ -43,6 +43,7 @@ model Users {
   TriagemVoto          TriagemVoto[]
   Tag                  Tag[]
   experimentation      experimentation[]
+  passwordReset        PasswordReset?
 }
 
 model experimentation {
@@ -276,6 +277,17 @@ model Convite {
   startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
 
   @@unique([email, enterpriseId, startupId])
+}
+
+model PasswordReset {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  email     String   @unique
+  token     String   @unique
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  user      Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 }
 
 model Startup {

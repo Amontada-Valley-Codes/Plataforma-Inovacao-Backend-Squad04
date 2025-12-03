@@ -73,7 +73,6 @@ export class EnterpriseController {
         summary: 'Atualizar uma empresa',
         description: 'Atualiza os dados de uma empresa existente pelo seu ID. Acesso restrito a **GESTORES**.',
     })
-
     @ApiResponse({ status: 200, description: 'Empresa atualizada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Empresa não encontrada.' })
     @ApiBody({ type: UpdateEnterpriseDto })

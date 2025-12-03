@@ -1,8 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -48,7 +49,7 @@ export class AuthService {
         if (invite.used) throw new BadRequestException('Convite já usado');
         if (invite.expiresAt < new Date()) throw new BadRequestException('Convite expirado');
         if (invite.email !== data.email) throw new BadRequestException('Email não é o esperado.')
-            
+
         const hashedPassword = await bcrypt.hash(data.password, 10);
         const user = await this.prisma.users.create({
             data: {
@@ -60,7 +61,7 @@ export class AuthService {
                 enterpriseId: invite.enterpriseId,
                 startupId: invite.startupId
             },
-            select: { id: true, name: true, email: true, type_user: true, enterpriseId: true, startupId: true},
+            select: { id: true, name: true, email: true, type_user: true, enterpriseId: true, startupId: true },
         });
 
         await this.prisma.convite.update({
@@ -69,6 +70,33 @@ export class AuthService {
         });
 
         return { message: 'Usuário cadastrado com sucesso', userId: user.id };
+    }
+
+    async resetPassword(data: ResetPasswordDto) {
+        const resetPassword = await this.prisma.passwordReset.findUnique({
+            where: { token: data.token }
+        })
+        if (!resetPassword) throw new BadRequestException('Convite inválido');
+        if (resetPassword.used) throw new BadRequestException('Convite ja usado');
+        if (resetPassword.expiresAt < new Date()) throw new BadRequestException('Convite expirado');
+        if (resetPassword.email !== data.email) throw new BadRequestException('Email invalido');
+
+        const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+        const user = await this.prisma.users.update({
+            where: { id: resetPassword.userId },
+            data: {
+                password: hashedPassword,
+            },
+        });
+
+        await this.prisma.passwordReset.update({
+            where: { id: resetPassword.id },
+            data: { used: true },
+        });
+
+        return {
+            message: 'Senha redefinida com sucesso!'
+        };
     }
 
 

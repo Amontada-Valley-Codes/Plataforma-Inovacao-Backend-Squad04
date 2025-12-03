@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, Logger } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { typeUser } from "@prisma/client";
 import { MailerService } from "src/mail/MailerService.service";
@@ -171,6 +171,38 @@ export class InviteService {
         });
 
         return { invite, token, expiresAt };
+    }
+
+    //*Solititar recuperação de senha
+    async requestPasswordReset(email: string) {
+        // Busca o usuário pelo e-mail
+        const userFound = await this.prisma.users.findUnique({
+            where: { email }
+        })
+        if (!userFound) {
+            return { message: 'Email não encontrato' }
+        }
+
+        const token = randomUUID();
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas
+
+        // Cria ou atualiza o token de reset
+        const PasswordReset = await this.prisma.passwordReset.upsert({
+            where: { userId: userFound.id },
+            update: { token, expiresAt },
+            create: { userId: userFound.id, token, expiresAt, email: userFound.email },
+        });
+
+        const link = `http://localhost:3001/auth/reset=${token}`; 
+        const zap = `=${token}`; // falta url do front
+
+        return {
+            message: 'Você receberá um email para redefinir sua senha.',
+            passwordResetId: PasswordReset.id,
+            token,
+            zap,
+            expiresAt,
+        };
     }
 
     //* Seed de admin

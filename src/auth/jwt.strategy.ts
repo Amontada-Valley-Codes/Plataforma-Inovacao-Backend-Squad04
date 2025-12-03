@@ -9,7 +9,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     const secret = process.env.SECRET_KEY
     if (!secret) throw new Error(`variavel indefinida`)
-      
+
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -18,6 +18,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    return { userId: payload.sub, email: payload.email, type_user: payload.type_user, enterpriseId: payload.enterpriseId, startupId: payload.startupId };
+    return {
+      userId: payload.sub,
+      email: payload.email,
+      type_user: payload.type_user,
+      enterpriseId: payload.enterpriseId,
+      startupId: payload.startupId
+    };
   }
 }
