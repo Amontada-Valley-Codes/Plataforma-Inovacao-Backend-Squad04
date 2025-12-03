@@ -61,12 +61,11 @@ export class startupController {
     @ApiBearerAuth()
     @Roles('STARTUP')
     @ApiOperation({ summary: 'Atualizar startup por ID' })
-    @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiBody({ description: 'Dados para atualização da startup', type: UpdateStartupDto })
     @ApiResponse({ status: 200, description: 'Startup atualizada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Startup não encontrada.' })
-    update(@Param('id') id: string, @Body() dto: UpdateStartupDto, @CurrentUser() users: { email: string }) {
-        return this.service.update(id, dto, users.email);
+    update(@Body() dto: UpdateStartupDto, @CurrentUser() users: { email: string, startupId: string }) {
+        return this.service.update(users.startupId, dto, users.email);
     }
 
     @Delete(':id')
