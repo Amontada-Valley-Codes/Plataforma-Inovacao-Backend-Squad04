@@ -34,7 +34,7 @@ export class startupController {
     @Get()
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('ADMINISTRATOR', 'MANAGER', 'EVALUATOR')
+    @Roles('ADMINISTRATOR', 'MANAGER', )
     @ApiOperation({ summary: 'Listar todas as startups(APROVADAS)' })
     @ApiResponse({
         status: 200,
@@ -47,7 +47,7 @@ export class startupController {
     @Get(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER', 'STARTUP', 'COMMON')
+    @Roles('ADMINISTRATOR', 'MANAGER', 'STARTUP', 'COLLABORATOR')
     @ApiOperation({ summary: 'Buscar startup por ID' })
     @ApiParam({ name: 'id', description: 'ID da startup' })
     @ApiResponse({ status: 200, description: 'Startup encontrada.', })
@@ -235,7 +235,7 @@ export class startupController {
     @Get('filter/segment')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER')
+    @Roles('ADMINISTRATOR', 'MANAGER')
     @ApiOperation({ summary: 'Filtrar startups por segmento' })
     @ApiQuery({
         name: 'segment',
@@ -253,7 +253,7 @@ export class startupController {
     @Get('filter/technology')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER')
+    @Roles('ADMINISTRATOR', 'MANAGER')
     @ApiOperation({ summary: 'Filtrar startups por tecnologias usadas' })
     @ApiQuery({
         name: 'tech',
@@ -280,7 +280,7 @@ export class startupController {
     @Get('filter/problem')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('ADMINISTRATOR', 'EVALUATOR', 'MANAGER')
+    @Roles('ADMINISTRATOR', 'MANAGER')
     @ApiOperation({
         summary: 'Filtrar startups por problema resolvido',
         description:

@@ -40,7 +40,7 @@ export class CommentIdeiaController {
     @ApiParam({ name: 'id', description: 'ID do comentário que será removido', example: '123e4567-e89b-12d3-a456-426614174000', })
     @ApiForbiddenResponse({ description: 'Usuário não tem permissão para remover este comentário.', })
     @ApiNotFoundResponse({ description: 'Comentário não encontrado.' })
-    @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
+    @Roles(typeUser.ADMINISTRATOR, 'COLLABORATOR', 'MANAGER')
     async delete(@Param('id') id: string, @CurrentUser() user: { userId: string; type_user: string; enterpriseId: string }) {
         return this.commentService.delete(id, user);
     }

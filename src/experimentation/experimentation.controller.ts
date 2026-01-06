@@ -16,7 +16,7 @@ export class ExperimentationController {
     constructor(private readonly service: ExperimentationService) { }
 
     @Post('/:id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Cria uma nova Experimentação para um Desafio.', description: 'Associa os detalhes de Experimentação (Objetivo, Escopo, Prioridade) a um Challenge ID existente.', })
     @ApiParam({ name: 'id', description: 'O ID do Desafio (Challenge ID) ao qual a Experimentação será vinculada.', type: String })
     @ApiBody({ type: CreateExperimentationDto })
@@ -27,7 +27,7 @@ export class ExperimentationController {
     }
 
     @Get(':id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Busca a Experimentação pelo Challenge ID.', description: 'Retorna os detalhes da Experimentação e seus KPIs vinculados, utilizando o ID do Desafio.', })
     @ApiParam({ name: 'id', description: 'O ID do Desafio (Challenge ID) para buscar a Experimentação.', type: String, })
     @ApiResponse({ status: 200, description: 'Experimentação encontrada e retornada.' })
@@ -37,7 +37,7 @@ export class ExperimentationController {
     }
 
     @Put(':id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Atualiza a Experimentação.', description: 'Atualiza os campos principais (Objetivo, Escopo, etc.) da Experimentação vinculada ao Challenge ID.', })
     @ApiParam({ name: 'id', description: 'O ID da Experimentação a ser atualizada.', type: String, })
     @ApiBody({ type: UpdateExperimentationDto })

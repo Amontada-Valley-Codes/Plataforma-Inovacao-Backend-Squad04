@@ -8,12 +8,16 @@ datasource db {
 }
 
 enum typeUser {
-  COMMON
-  ADMINISTRATOR
-  EVALUATOR
-  MANAGER
-  STARTUP
+  ORGANIZER           // Organizador
+  COLLABORATOR        // Colaborador
+  OBSERVER            // Observador
+  INNOVATION_OFFICE   // Escritório de Transformação / Inovação
+  STEERING_COMMITTEE  // Comitê
+  ADMINISTRATOR       // Administrador
+  MANAGER             // Gestor
+  STARTUP             // Startup
 }
+
 
 model Users {
   id           String      @id @default(uuid())
@@ -23,7 +27,7 @@ model Users {
   password     String?
   googleId     String?     @unique
   lastAccessAt String?
-  type_user    typeUser    @default(COMMON)
+  type_user    typeUser    @default(COLLABORATOR)
   createdAt    DateTime    @default(now())
   Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
@@ -266,7 +270,7 @@ model Convite {
   email     String   @unique
   phone     String?
   createdAt DateTime @default(now())
-  type_user typeUser @default(COMMON)
+  type_user typeUser @default(COLLABORATOR)
   token     String   @unique
   expiresAt DateTime
   used      Boolean  @default(false)

@@ -14,7 +14,7 @@ export class MatchController {
 
     //*sugestões das startups que mais são aderentes a resolverem aquele desafio
     @Get('startup/:id/suggestions')
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     @ApiParam({ name: 'id', description: 'ID do desafio (Challenge) do qual as startups serão indicadas.', example: '1e5b7c9a-1234-4f67-8d90-abcdef123456', })
     @ApiOperation({ summary: ' Lista com as 5 startups mais aderentes ao desafio.' })
     async getSuggestions(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string }) {
@@ -23,7 +23,7 @@ export class MatchController {
 
     //*Cria um convite da empresa para a startup
     @Post(':idStartup/challenge/:challengeId')
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Empresa convida startup para o desafio.' })
     @ApiParam({ name: 'idStartup', description: 'ID da startup', example: '123e4567-e89b-12d3-a456-426614174000' })
     @ApiParam({ name: 'challengeId', description: 'ID do desafio', example: '123e4567-e89b-12d3-a456-426614174000', })
@@ -33,7 +33,7 @@ export class MatchController {
 
     //*Empresa aceita solicitação de startup para participar do desafio.
     @Patch(':id/accept')
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Empresa aceita solicitação de startup para participar do desafio.' })
     @ApiParam({ name: 'id', description: 'ID da solicitação de convite', example: '123e4567-e89b-12d3-a456-426614174000' })
     async accept(@Param('id') id: string) {
@@ -42,7 +42,7 @@ export class MatchController {
 
     //*Empresa cancela convite/solicitação para paticipar de desafio.
     @Patch('/:id/deny/invite')
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     @ApiOperation({
         summary: 'Cancelar convite ou solicitação de participação em desafio',
         description: 'Permite que a empresa cancele um convite enviado ou uma solicitação de participação feita pela startup em um desafio. Após o cancelamento, não será possível criar um novo convite ou candidatura para o mesmo par de empresa e desafio.',
@@ -54,7 +54,7 @@ export class MatchController {
 
     //*Lista startups que tem match com desafios da empresa(retorno de resposta(startup e desafio))
     @Get('/accept')
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Retornar startups com a quantidade de matches em desafios da empresa do usuário.' })
     async matchs(@CurrentUser() users: { enterpriseId: string }) {
         return this.matchService.matchByStartup(users.enterpriseId)
@@ -62,7 +62,7 @@ export class MatchController {
 
     //*Lista as solicitações para participar de desafio da empresa
     @Get('pending')
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Retorna todas as solicitações pendentes para participar de desafio na empresa.' })
     async pending(@CurrentUser() users: { enterpriseId: string }) {
         return this.matchService.pendingByEnterprise(users.enterpriseId)

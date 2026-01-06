@@ -15,7 +15,7 @@ export class KpisController {
     constructor(private readonly service: ExperimentationService) { }
 
     @Post('/:id/KPIs')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Adiciona um novo KPI a uma Experimentação existente.', description: 'Cria um novo KPI e o vincula à Experimentação.', })
     @ApiParam({ name: 'id', description: 'O ID da Experimentação que receberá o novo KPI.', type: String, })
     @ApiBody({ type: CreateKpisDto })
@@ -26,7 +26,7 @@ export class KpisController {
     }
 
     @Get(':id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiParam({ name: 'id', description: 'O ID do KPI para retornar.', type: String })
     @ApiOperation({ summary: 'Buscar KPI pelo seu ID', description: 'Busca um KPI pelo ID.' })
     findOne(@Param('id') id: string) {
@@ -34,7 +34,7 @@ export class KpisController {
     }
 
     @Patch(':id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiParam({ name: 'id', description: 'O ID do KPI a ser atualizado.', type: String })
     @ApiOperation({ summary: 'Atualizar KPI pelo seu ID', description: 'Atualiza as informações de um KPI.' })
     update(@Param('id') id: string, @Body() dto: UpdateKpisDto) {
@@ -42,7 +42,7 @@ export class KpisController {
     }
 
     @Delete(':id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiParam({ name: 'id', description: 'O ID do KPI a ser deletado.', type: String })
     @ApiOperation({ summary: 'Excluir KPI pelo seu ID', description: 'Remove um KPI do banco de dados.' })
     remove(@Param('id') id: string) {

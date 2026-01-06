@@ -17,7 +17,7 @@ export class InviteController {
     @Post()
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiForbiddenResponse({ description: 'Empresa não encontrada.' })
     @ApiConflictResponse({ description: 'Usuário já cadastrado ou convite já enviado.' })
     @ApiOperation({

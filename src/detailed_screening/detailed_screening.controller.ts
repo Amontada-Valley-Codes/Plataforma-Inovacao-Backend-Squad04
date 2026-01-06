@@ -17,7 +17,7 @@ export class DetailedScreeningController {
 
     //*Cria uma nova triagem detalhada
     @Post(':challengeId')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Criar triagem detalhada (somente 1 por desafio)' })
     @ApiBody({ type: CreateTriagemDto })
     async create(@Param('challengeId') challengeId: string, @Body() data: CreateTriagemDto, @CurrentUser('userId') userId: string) {
@@ -26,7 +26,7 @@ export class DetailedScreeningController {
 
     //*Buscar triagem detalhada de um desafio
     @Get(':challengeId')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Buscar triagem detalhada de um desafio' })
     async findByChallenge(@Param('challengeId') challengeId: string, @CurrentUser('userId') userId: string ) {
         return this.detailedScreeningService.findByChallenge(challengeId,userId);
@@ -34,7 +34,7 @@ export class DetailedScreeningController {
 
     //*Atualizar triagem detalhada (somente o criador)
     @Put(':id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Atualizar triagem detalhada (somente o criador)' })
     @ApiBody({ type: UpdateTriagemDto })
     async update(@Param('id') id: string, @Body() data: UpdateTriagemDto, @CurrentUser('userId') userId: string) {
@@ -43,7 +43,7 @@ export class DetailedScreeningController {
 
     //*Deletar triagem detalhada (somente o criador)
     @Delete(':id')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Deletar triagem detalhada (somente o criador)' })
     async remove(@Param('id') id: string, @CurrentUser('userId') userId: string) {
         return this.detailedScreeningService.remove(id, userId);
@@ -51,7 +51,7 @@ export class DetailedScreeningController {
 
     //*Enviar voto na triagem
     @Post(':triagemId/vote')
-    @Roles('MANAGER', 'EVALUATOR')
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Enviar voto em uma triagem' })
     @ApiBody({ type: CreateTriagemVotoDto })
     async vote(@Param('triagemId') triagemId: string, @Body() data: CreateTriagemVotoDto, @CurrentUser('userId') userId: string) {

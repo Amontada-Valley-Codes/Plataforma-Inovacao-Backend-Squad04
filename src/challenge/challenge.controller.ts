@@ -20,7 +20,7 @@ export class ChallengeController {
     @Post()
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
+    @Roles('COLLABORATOR', 'MANAGER',)
     @ApiBody({ type: createChallengeDto })
     @ApiOperation({ summary: 'Criar novo desafio', description: 'Cria um desafio vinculado à empresa do usuário logado.' })
     @ApiResponse({ status: 201, description: 'Desafio criado com sucesso.' })
@@ -55,7 +55,7 @@ export class ChallengeController {
     @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
     @Get()
     async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findAll(enterpriseId, typeUser)
@@ -65,7 +65,7 @@ export class ChallengeController {
     @Get('/historical')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'ADMINISTRATOR', 'EVALUATOR')
+    @Roles('MANAGER', 'ADMINISTRATOR', )
     @ApiOperation({
         summary: 'Lista Histórico de desafios da Empresa(Gestor tem acesso apenas ao histórico de sua empresa e administrador ao histórico de todas as empresa)',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
@@ -81,7 +81,7 @@ export class ChallengeController {
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
     @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
     async findUnique(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findChallenge(id, enterpriseId, typeUser)
@@ -95,7 +95,7 @@ export class ChallengeController {
     @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @ApiResponse({ status: 403, description: 'Usuario não é o criador do desafio.' })
-    @Roles(typeUser.COMMON)
+    @Roles('COLLABORATOR')
     @ApiOperation({ summary: 'Atualizar um desafio' })
     async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('userId') userId: string) {
         return this.challengeService.updateChallege(id, data, enterpriseId, userId)
@@ -113,7 +113,7 @@ export class ChallengeController {
     })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.COMMON, typeUser.EVALUATOR, typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
     @ApiOperation({ summary: 'Filtrar desafios por status', description: 'Lista os desafios filtrando pelo status informado.' })
     @ApiResponse({ status: 200, description: 'Desafios filtrados retornados com sucesso.' })
     async statusChallenge(@Query('status') status: ChallengeStatus, @CurrentUser('enterpriseId') enterpriseId: string,
@@ -125,7 +125,7 @@ export class ChallengeController {
     @Patch('/:id/status')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER, typeUser.EVALUATOR)
+    @Roles('MANAGER', )
     @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, IDEATION, DETAILED_SCREENING, EXPERIMENTATION, APPROVE, DISAPPROVE' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
@@ -137,7 +137,7 @@ export class ChallengeController {
     @Patch('/:id/visibility')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Alterar visibilidade do desafio', description: 'Permite atualizar a visibilidade de um desafio (PUBLIC ou INTERNAL).' })
     @ApiResponse({ status: 200, description: 'Visibilidade do desafio alterada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
@@ -150,7 +150,7 @@ export class ChallengeController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @ApiBody({ type: VoteChallengeDto })
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     @ApiResponse({ status: 200, description: 'Votação registrada com sucesso.' })
     @ApiOperation({ summary: 'votação da etapa de PRE TRIAGEM' })
     async vote(
@@ -167,7 +167,7 @@ export class ChallengeController {
     @ApiBearerAuth()
     @ApiResponse({ status: 200, description: 'Dados retornados com sucesso.' })
     @ApiOperation({ summary: 'Retorna a porcentagem e usuarios que votaram na etapa de PRE TRIAGEM' })
-    @Roles('EVALUATOR', 'MANAGER')
+    @Roles('MANAGER')
     async result(@Param('id') id: string, @CurrentUser() users: { userId: string }) {
         return this.challengeService.calculateChallengePercentage(id, users.userId);
     }
