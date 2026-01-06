@@ -22,7 +22,7 @@ export class InviteDto {
 
     @ApiProperty({
         enum: typeUser,
-        example: typeUser.MANAGER,
+        example: 'MANAGER',
         description: 'Tipo de usuário a ser criado com este convite',
     })
     @IsEnum(typeUser, { message: 'Tipo de usuário inválido' })

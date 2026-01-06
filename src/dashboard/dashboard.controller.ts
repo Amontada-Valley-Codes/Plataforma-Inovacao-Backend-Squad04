@@ -14,7 +14,7 @@ export class DashboardController {
     constructor(private readonly dashboardService: DashboardService) { }
 
     @Get('/gestor')
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Obter métricas do gestor', description: 'Retorna as principais métricas relacionadas à empresa do gestor autenticado.', })
     async getMetrics(@CurrentUser() user: { enterpriseId: string }) {
         return this.dashboardService.getManagerMetrics(user.enterpriseId);

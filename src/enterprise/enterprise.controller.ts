@@ -51,7 +51,7 @@ export class EnterpriseController {
     @Get(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.ADMINISTRATOR, typeUser.COMMON, typeUser.EVALUATOR, typeUser.MANAGER)
+    @Roles(typeUser.ADMINISTRATOR, 'COLLABORATOR', 'MANAGER')
     @ApiOperation({
         summary: 'Buscar empresa pelo ID',
         description: 'Retorna as informações de uma empresa específica com base no seu ID.',
@@ -68,7 +68,7 @@ export class EnterpriseController {
     @Put(':id')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiOperation({
         summary: 'Atualizar uma empresa',
         description: 'Atualiza os dados de uma empresa existente pelo seu ID. Acesso restrito a **GESTORES**.',
@@ -191,7 +191,7 @@ export class EnterpriseController {
     )
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     async updatecoverImage(
         @UploadedFile() file: Express.Multer.File,
         @CurrentUser() users: { enterpriseId: string }
@@ -205,7 +205,7 @@ export class EnterpriseController {
     @Patch('profileImage')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar foto de perfil da empresa' })
     @ApiBody({

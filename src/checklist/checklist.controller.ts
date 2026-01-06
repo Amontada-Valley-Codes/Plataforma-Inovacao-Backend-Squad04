@@ -16,7 +16,7 @@ export class ChecklistController {
     constructor(private readonly checklistService: ChecklistService) { }
 
     @Post(':id')
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiOperation({
         summary: 'Criar um novo item de checklist', description:
             'Cria um novo item de checklist vinculado a um desafio existente. O usuário precisa pertencer à empresa do desafio.',
@@ -40,7 +40,7 @@ export class ChecklistController {
     }
 
     @Patch(':id')
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Atualizar status do checklist', description: 'Alterna o status de um item de checklist (completo/incompleto).', })
     @ApiParam({ name: 'id', description: 'ID do item de checklist', example: 'b0d2f93a-6789-4bcd-ae12-0987654321ff', })
     @ApiResponse({ status: 200, description: 'Status atualizado com sucesso.' })
@@ -50,7 +50,7 @@ export class ChecklistController {
     }
 
     @Delete(':id')
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     @ApiOperation({ summary: 'Excluir item de checklist', description: 'Remove um item de checklist existente. Somente o MANAGER pode excluir.', })
     @ApiParam({ name: 'id', description: 'ID do item de checklist a ser excluído', example: 'b0d2f93a-6789-4bcd-ae12-0987654321ff', })
     @ApiResponse({ status: 200, description: 'Item excluído com sucesso.' })
@@ -64,7 +64,7 @@ export class ChecklistController {
     @ApiParam({ name: 'id', description: 'ID do item de checklist', example: 'b0d2f93a-6789-4bcd-ae12-0987654321ff', })
     @ApiResponse({ status: 200, description: 'Checklist atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Checklist não encontrado.' })
-    @Roles(typeUser.MANAGER)
+    @Roles('MANAGER')
     async update(@Param('id') id: string, @Body() dto: UpdateChecklistDto, @CurrentUser() user: { userId: string }) {
         return this.checklistService.update(id, dto, user.userId)
     }

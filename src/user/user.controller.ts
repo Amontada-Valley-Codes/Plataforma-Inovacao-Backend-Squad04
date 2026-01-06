@@ -17,7 +17,7 @@ export class UserController {
     constructor(private UserService: UserService) { }
 
     // ATUALIZAR USUÁRIO
-    @Roles('ADMINISTRATOR', 'COMMON', 'EVALUATOR', 'MANAGER','STARTUP')
+    @Roles('ADMINISTRATOR', 'COLLABORATOR', 'MANAGER','STARTUP')
     @Put()
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar um usuário e adicionar  imagem' })
@@ -70,7 +70,7 @@ export class UserController {
 
     //* retorna todos os usuarios (admin tem acesso a todos e gestores apenas os de sua empresa)
     @Get()
-    @Roles('ADMINISTRATOR', 'MANAGER', 'EVALUATOR')
+    @Roles('ADMINISTRATOR', 'MANAGER', )
     @ApiOperation({ summary: 'Listar todos os usuários' })
     async findAll(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
         return await this.UserService.findAll(users.enterpriseId, users.type_user);
@@ -78,7 +78,7 @@ export class UserController {
 
     //*retornar um unico usuario por ID
     @Get(':id')
-    @Roles('ADMINISTRATOR', 'COMMON', 'EVALUATOR', 'MANAGER')
+    @Roles('ADMINISTRATOR', 'COLLABORATOR', 'MANAGER')
     @ApiOperation({ summary: 'Buscar usuário pelo ID' })
     @ApiParam({
         name: 'id',
