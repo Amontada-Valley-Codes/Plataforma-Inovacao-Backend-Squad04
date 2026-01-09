@@ -126,7 +126,7 @@ export class ChallengeController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, IDEATION, DETAILED_SCREENING, EXPERIMENTATION, APPROVE, DISAPPROVE' })
+    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
