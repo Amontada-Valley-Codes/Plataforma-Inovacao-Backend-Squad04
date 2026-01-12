@@ -476,3 +476,15 @@ enum Context {
   ER
   KPIS
 }
+
+
+//**********************************************************************************************
+//Objetivos estrategicos
+model StrategicObjective {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
