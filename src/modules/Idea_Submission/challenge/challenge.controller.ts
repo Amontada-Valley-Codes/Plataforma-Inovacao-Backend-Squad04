@@ -3,14 +3,13 @@ import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
-import { ChallengeStatus, typeUser } from '@prisma/client';
+import { ChallengeArea, ChallengeStatus, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
 import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { Roles } from 'src/Common/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
-import { VoteChallengeDto } from '../../Pre-Screening/Screening/dto/vote-challenge.dto';
 
 @Controller('challenge')
 export class ChallengeController {
@@ -65,7 +64,7 @@ export class ChallengeController {
     @Get('/historical')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'ADMINISTRATOR', )
+    @Roles('MANAGER', 'ADMINISTRATOR',)
     @ApiOperation({
         summary: 'Lista Histórico de desafios da Empresa(Gestor tem acesso apenas ao histórico de sua empresa e administrador ao histórico de todas as empresa)',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
@@ -125,8 +124,8 @@ export class ChallengeController {
     @Patch('/:id/status')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE' })
+    @Roles('MANAGER',)
+    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE,FUTURE_BACKLOG' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
@@ -164,4 +163,34 @@ export class ChallengeController {
         return this.challengeService.deletar(id)
     }
 
+
+    @Get('filter/area/:area')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('COLLABORATOR', 'MANAGER')
+    @ApiQuery({
+        name: 'challengeArea',
+        enum: ChallengeArea, // dropdown
+        required: true,
+        description:
+            'Selecione uma area para filtrar os desafios. Será retornado os que tiverem esta area.',
+        example: 'TECHNOLOGY',
+    })
+    filterByArea(
+        @Query('challengeArea') ChallengeArea: ChallengeArea,
+        @CurrentUser() user,
+    ) {
+        return this.challengeService.filterByArea(ChallengeArea, user)
+    }
+
+
+    @Get('filter-by-start-date')
+    async filterByStartDate(@Query('date') date: string) {
+        return this.challengeService.filterByDate(date);
+    }
+
+    @Get('search')
+    async searchByKeyword(@Query('keyword') keyword: string) {
+        return this.challengeService.searchByKeyword(keyword.trim());
+    }
 }

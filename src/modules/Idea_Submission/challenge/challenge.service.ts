@@ -3,7 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { UpdateStatusDto } from './dto/update_status.dto';
-import { ChallengeStatus, typeUser } from '@prisma/client';
+import { ChallengeArea, ChallengeStatus, typeUser } from '@prisma/client';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { MailerService } from 'src/Common/mail/MailerService.service';
 
@@ -202,7 +202,7 @@ export class ChallengeService {
         })
     }
 
-    //*Retorna um historico dos desafio(aprovados e negados)
+    //*Retorna um historico dos desafio(aprovados,negados e backlog)
     async historical(enterpriseId: string, TypeUser: typeUser) {
         if (!enterpriseId) {
             if (TypeUser !== typeUser.ADMINISTRATOR) {
@@ -211,7 +211,7 @@ export class ChallengeService {
             return this.prisma.challenge.findMany({
                 where: {
                     status: {
-                        in: ["APPROVE", "DISAPPROVE"],
+                        in: ["APPROVE", "DISAPPROVE", "FUTURE_BACKLOG"], //acesso geral
                     },
                 }
             });
@@ -220,7 +220,7 @@ export class ChallengeService {
             where: {
                 enterpriseId,
                 status: {
-                    in: ["APPROVE", "DISAPPROVE"],
+                    in: ["APPROVE", "DISAPPROVE", "FUTURE_BACKLOG"],
                 },
             },
         });
@@ -254,6 +254,77 @@ export class ChallengeService {
         if (!Challengepublic) throw new NotFoundException('Não existe desafio publico com esse ID')
         return await this.prisma.challenge.findUnique({ where: { id: challengeId }, include: { Enterprise: { select: { name: true } } } })
     }
+
+    async filterByArea(area: ChallengeArea, CurrentUser: { typeUser: string, enterpriseId?: string }) {
+        return this.prisma.challenge.findMany({
+            where: {
+                area,
+                ...(CurrentUser.typeUser === 'GESTOR' && {
+                    enterpriseId: CurrentUser.enterpriseId,
+                }),
+            },
+        })
+    }
+
+    async filterByDate(date: string) {
+        // Espera formato DD/MM/YYYY
+        const [day, month, year] = date.split('/').map(Number);
+
+        if (!day || !month || !year) {
+            throw new BadRequestException(
+                'Formato de data inválido. Use DD/MM/YYYY',
+            );
+        }
+
+        const parsedDate = new Date(year, month - 1, day);
+
+        if (isNaN(parsedDate.getTime())) {
+            throw new BadRequestException('Data inválida');
+        }
+
+        const startOfDay = new Date(parsedDate);
+        startOfDay.setHours(0, 0, 0, 0);
+
+        const endOfDay = new Date(parsedDate);
+        endOfDay.setHours(23, 59, 59, 999);
+
+        return this.prisma.challenge.findMany({
+            where: {
+                startDate: {
+                    gte: startOfDay,
+                    lte: endOfDay,
+                },
+            },
+        });
+    }
+
+    async searchByKeyword(keyword: string) {
+        return this.prisma.challenge.findMany({
+            where: {
+                OR: [
+                    {
+                        name: {
+                            contains: keyword,
+                            mode: 'insensitive',
+                        },
+                    },
+                    {
+                        description: {
+                            contains: keyword,
+                            mode: 'insensitive',
+                        },
+                    },
+                    {
+                        strategic_alignment: {
+                            contains: keyword,
+                            mode: 'insensitive',
+                        },
+                    },
+                ],
+            },
+        });
+    }
+
 
 
 }
