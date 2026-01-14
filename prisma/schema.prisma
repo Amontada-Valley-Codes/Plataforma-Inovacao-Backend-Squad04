@@ -172,19 +172,43 @@ enum ChallengeArea {
   OTHER
 }
 
+enum ProponentParticipation {
+  IDEATOR           //Apenas como idealizador
+  COLLABORATOR      //Colaborador ativo no desenvolvimento
+  PROJECT_LEAD      //Liderar o projeto
+  OBSERVER          //Atuar como mentor/consultor
+  NO_PARTICIPATION  //Não participar diretamente
+}
+
+
 model Challenge {
-  id                   String              @id @default(uuid())
-  name                 String //titulo do desafio
-  startDate            DateTime //data de inicio
-  endDate              DateTime //data de fim
-  area                 ChallengeArea //area do desafio
-  description          String
-  visibility           ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
-  status               ChallengeStatus     @default(GENERATION)
-  createdAt            DateTime            @default(now())
-  strategic_alignment  String? //alinhamento estrategico
-  innovative_potential String? //potencial inovador
-  business_relevance   String? //relevancia para o negocio
+  id                     String              @id @default(uuid())
+  name                   String   //titulo do desafio
+  proponentName          String   // Nome completo do proponente
+  proponentEmail         String   // E-mail do proponente
+  proponentArea          CompanySector   // Área/departamento do proponente
+
+  problemDescription     String   // Descrição da dor ou problema identificado
+  problemDuration        String   // Há quanto tempo o problema existe
+  currentSolution        String   // Como o problema é resolvido atualmente
+  problemRelevance       String   // Relevância da dor (por que isso importa)
+
+  strategicObjective     ChallengeStrategicObjective[]   // Objetivo estratégico da organização atendido
+  currentIndicators      String   // Indicadores ou metas atuais da área
+
+  expectedImpacts        String   // Impactos esperados com a implementação da ideia
+  involvedAreas          CompanySector[]   // Áreas envolvidas ou impactadas
+
+  initialConstraints     String   // Restrições ou dependências iniciais
+  proponentParticipation ProponentParticipation   // Como o proponente deseja participar se aprovado
+
+  strategic_alignment    String? //alinhamento estrategico
+  innovative_potential   String? //potencial inovador
+  business_relevance     String? //relevancia para o negocio
+
+  visibility             ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
+  status                 ChallengeStatus     @default(GENERATION)
+  createdAt              DateTime            @default(now())
 
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
@@ -490,6 +514,22 @@ model StrategicObjective {
   title       String
   description String
 
+  challenges  ChallengeStrategicObjective[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ChallengeStrategicObjective {
+  id                   String @id @default(uuid())
+
+  challengeId           String
+  strategicObjectiveId  String
+
+  challenge             Challenge          @relation(fields: [challengeId], references: [id])
+  strategicObjective    StrategicObjective  @relation(fields: [strategicObjectiveId], references: [id])
+
+  createdAt             DateTime @default(now())
+
+  @@unique([challengeId, strategicObjectiveId])
 }

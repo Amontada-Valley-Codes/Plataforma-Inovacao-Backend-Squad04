@@ -10,7 +10,6 @@ import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { Roles } from 'src/Common/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
-import { VoteChallengeDto } from '../../Pre-Screening/Screening/dto/vote-challenge.dto';
 
 @Controller('challenge')
 export class ChallengeController {

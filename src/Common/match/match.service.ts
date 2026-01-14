@@ -1,10 +1,42 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { ChallengeArea, ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
+import { ChallengeArea, CompanySector, ProblemSolved, segment, TechnologyUsed } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class MatchService {
     constructor(private readonly prisma: PrismaService) { }
+
+    private unique<T>(arr: T[]): T[] {
+        return [...new Set(arr)];
+    }
+
+    private mergeChallengeMaps(areas: CompanySector[]) {
+        const merged = areas.reduce(
+            (acc, area) => {
+                const map = this.challengeMap[area];
+                if (!map) return acc;
+
+                acc.segments.push(...map.segments);
+                acc.problems.push(...map.problems);
+                acc.technologies.push(...map.technologies);
+
+                return acc;
+            },
+            {
+                segments: [] as string[],
+                problems: [] as string[],
+                technologies: [] as string[],
+            },
+        );
+
+        // AQUI entra o unique (uma única vez)
+        return {
+            segments: this.unique(merged.segments),
+            problems: this.unique(merged.problems),
+            technologies: this.unique(merged.technologies),
+        };
+    }
+
 
     //*convidar startup para desafio
     async inviteChallenge(startupId: string, challengeId: string, enterpriseId: string) {
@@ -288,7 +320,7 @@ export class MatchService {
                     select: {
                         id: true,
                         name: true,
-                        endDate: true,
+                        // endDate: true,
                     },
                 },
             },
@@ -431,22 +463,30 @@ export class MatchService {
             },
         });
 
+
+
         //Calcular score de aderência para cada startup
         const scored = startups.map(startup => {
             let score = 0;
-            const map = this.challengeMap[challenge.area]; // pegar regras da área do desafio
 
-            //Segmento: +3 pontos se o segmento da startup estiver no mapa
+            // Combina regras de TODAS as áreas envolvidas
+            const map = this.mergeChallengeMaps(challenge.involvedAreas);
+
+            // Segmento: +3 pontos
             const scoreSegment = map.segments.includes(startup.industry_segment) ? 3 : 0;
             score += scoreSegment;
 
-            //Problemas resolvidos: +2 pontos por cada problema compatível
-            const matchingProblems = startup.problems_solved.filter(p => map.problems.includes(p));
+            // Problemas resolvidos: +2 por match
+            const matchingProblems = startup.problems_solved.filter(p =>
+                map.problems.includes(p),
+            );
             const scoreProblems = matchingProblems.length * 2;
             score += scoreProblems;
 
-            //Tecnologias: +1 ponto por cada tecnologia compatível
-            const matchingTech = startup.technologies_used.filter(t => map.technologies.includes(t));
+            // Tecnologias: +1 por match
+            const matchingTech = startup.technologies_used.filter(t =>
+                map.technologies.includes(t),
+            );
             const scoreTech = matchingTech.length;
             score += scoreTech;
 
