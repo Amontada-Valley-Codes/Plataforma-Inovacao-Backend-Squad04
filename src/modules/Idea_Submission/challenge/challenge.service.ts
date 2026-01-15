@@ -6,6 +6,7 @@ import { UpdateStatusDto } from './dto/update_status.dto';
 import { ChallengeArea, ChallengeStatus, CompanySector, Prisma, typeUser } from '@prisma/client';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { MailerService } from 'src/Common/mail/MailerService.service';
+import { UpdateChallengeStrategicObjectiveDto } from './dto/update_strategicObjective';
 
 @Injectable()
 export class ChallengeService {
@@ -112,6 +113,11 @@ export class ChallengeService {
                             name: true,
                             image: true
                         },
+                    },
+                    strategicObjective: {
+                        include: {
+                            strategicObjective: true
+                        }
                     }
                 }
             });
@@ -131,6 +137,11 @@ export class ChallengeService {
                         name: true,
                         image: true
                     },
+                },
+                strategicObjective: {
+                    include: {
+                        strategicObjective: true
+                    }
                 }
             }
         })
@@ -288,6 +299,7 @@ export class ChallengeService {
                     has: involvedAreas,
                 },
                 ...(enterpriseId && { enterpriseId }),
+                status: 'PRE_SCREENING'
             },
         })
     }
@@ -312,6 +324,7 @@ export class ChallengeService {
                     },
                 },
                 ...(enterpriseId && { enterpriseId }),
+                status: 'PRE_SCREENING'
             },
         });
     }
@@ -338,6 +351,7 @@ export class ChallengeService {
                     lte: endOfDay,
                 },
                 ...(enterpriseId && { enterpriseId }),
+                status: 'PRE_SCREENING'
             },
         });
     }
@@ -369,10 +383,60 @@ export class ChallengeService {
                     },
                 ],
                 ...(enterpriseId && { enterpriseId }),
+                status: 'PRE_SCREENING'
             },
         });
     }
 
+    //*rota para atualizar apenas o objetivo estrategico
+    async updateStrategicObjectives(challengeId: string, strategicObjectiveIds: string[]) {
+        //Verifica se o desafio existe
+        const challenge = await this.prisma.challenge.findUnique({
+            where: { id: challengeId },
+        });
+
+        if (!challenge) {
+            throw new NotFoundException('Desafio não encontrado.');
+        }
+
+        //Verifica se os objetivos estratégicos existem
+        const objectives = await this.prisma.strategicObjective.findMany({
+            where: {
+                id: {
+                    in: strategicObjectiveIds,
+                },
+            },
+            select: { id: true },
+        });
+
+        //Compara quantidade
+        if (objectives.length !== strategicObjectiveIds.length) {
+            throw new BadRequestException(
+                'Um ou mais objetivos estratégicos não foram encontrados.',
+            );
+        }
+        return this.prisma.challenge.update({
+            where: { id: challengeId },
+            data: {
+                strategicObjective: {
+                    deleteMany: {}, // remove todos os vínculos
+                    create: strategicObjectiveIds.map(id => ({
+                        strategicObjective: {
+                            connect: { id }
+                        }
+                    }))
+                },
+                status: 'PRE_SCREENING'
+            },
+            include: {
+                strategicObjective: {
+                    select: {
+                        strategicObjective: true
+                    }
+                }
+            }
+        })
+    }
 
 
 }
