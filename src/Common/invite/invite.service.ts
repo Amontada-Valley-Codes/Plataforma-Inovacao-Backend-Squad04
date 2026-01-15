@@ -6,6 +6,7 @@ import { PrismaService } from "src/prisma/prisma.service";
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from "crypto";
 import { InviteDto } from "./dto/create_invite.dto";
+import { RequestPasswordResetDto } from "./dto/request-password-reset.dto";
 
 @Injectable()
 export class InviteService {
@@ -174,14 +175,15 @@ export class InviteService {
     }
 
     //*Solititar recuperação de senha
-    async requestPasswordReset(email: string) {
+    async requestPasswordReset(data: RequestPasswordResetDto) {
         // Busca o usuário pelo e-mail
         const userFound = await this.prisma.users.findUnique({
-            where: { email }
+            where: { email: data.email}
         })
         if (!userFound) {
             return { message: 'Email não encontrato' }
         }
+        if (userFound.phone !== data.phone) throw new ConflictException('Telefone não compativel com o cadastrado!')
 
         const token = randomUUID();
         const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 horas
@@ -193,7 +195,7 @@ export class InviteService {
             create: { userId: userFound.id, token, expiresAt, email: userFound.email },
         });
 
-        const link = `http://localhost:3001/auth/reset=${token}`; 
+        const link = `http://localhost:3001/auth/reset=${token}`;
         const zap = `=${token}`; // falta url do front
 
         return {
