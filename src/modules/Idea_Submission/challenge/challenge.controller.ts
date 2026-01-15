@@ -54,7 +54,7 @@ export class ChallengeController {
     @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @Get()
     async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findAll(enterpriseId, typeUser)
@@ -80,7 +80,7 @@ export class ChallengeController {
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
     async findUnique(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findChallenge(id, enterpriseId, typeUser)
@@ -112,7 +112,7 @@ export class ChallengeController {
     })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @ApiOperation({ summary: 'Filtrar desafios por status', description: 'Lista os desafios filtrando pelo status informado.' })
     @ApiResponse({ status: 200, description: 'Desafios filtrados retornados com sucesso.' })
     async statusChallenge(@Query('status') status: ChallengeStatus, @CurrentUser('enterpriseId') enterpriseId: string,
@@ -193,28 +193,34 @@ export class ChallengeController {
     @Get('filters/start-date')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @ApiOperation({
-        summary: 'Filtrar desafios por data de início',
+        summary: 'Filtrar desafios por data',
         description:
             'Retorna os desafios cadastrados a partir da data informada. ' +
             'Administradores visualizam todos os desafios. Gestores e colaboradores visualizam apenas os desafios da sua empresa.',
     })
     @ApiQuery({
-        name: 'date', type: String, required: true,
+        name: 'Start-Date', type: String, required: true,
         description:
             'Data inicial no formato ISO (YYYY-MM-DD). Serão retornados desafios criados a partir desta data.',
         example: '2026-01-01',
     })
+    @ApiQuery({
+        name: 'End-Date', type: String, required: true,
+        description:
+            'Data final no formato ISO (YYYY-MM-DD). Serão retornados desafios criados ate esta data.',
+        example: '2026-01-15',
+    })
     @ApiResponse({ status: 200, description: 'Lista de desafios filtrados por data.' })
-    async filterByStartDate(@Query('date') date: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
-        return this.challengeService.filterByDate(date, users.enterpriseId, users.type_user);
+    async filterByStartDate(@Query('Start-Date') Start_Date: string, @Query('End-Date') End_Date: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.challengeService.filterByDate(Start_Date, End_Date, users.enterpriseId, users.type_user);
     }
 
     @Get('filter/search')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @ApiOperation({
         summary: 'Buscar desafios por palavra-chave',
         description:
@@ -235,7 +241,7 @@ export class ChallengeController {
     @Get('filter/strategic-objective')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @ApiOperation({
         summary: 'Filtrar desafios por objetivo estratégico',
         description:

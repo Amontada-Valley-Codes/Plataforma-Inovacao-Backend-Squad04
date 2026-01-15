@@ -317,17 +317,18 @@ export class ChallengeService {
     }
 
     //*rota para filtrar por data de criação
-    async filterByDate(date: string, enterpriseId: string | null,
-        TypeUser: typeUser) {
-        const [year, month, day] = date.split('-').map(Number);
+    async filterByDate(Start_Date: string, End_Date: string, enterpriseId: string | null, TypeUser: typeUser) {
+        const [Start_year, Start_month, Start_day] = Start_Date.split('-').map(Number);
+        const [End_year, End_month, End_day] = End_Date.split('-').map(Number);
 
-        if (!day || !month || !year) throw new BadRequestException('Formato de data inválido. Use YYYY-MM-DD');
+        if (!Start_day || !Start_month || !Start_year) throw new BadRequestException('Formato de data inicial inválida. Use YYYY-MM-DD');
+        if (!End_day || !End_month || !End_year) throw new BadRequestException('Formato de data final inválida. Use YYYY-MM-DD');
 
-        const startOfDay = new Date(year, month - 1, day, 0, 0, 0, 0);
-        const endOfDay = new Date(year, month - 1, day, 23, 59, 59, 999);
+        const startOfDay = new Date(Start_year, Start_month - 1, Start_day, 0, 0, 0, 0);
+        const endOfDay = new Date(End_year, End_month - 1, End_day, 23, 59, 59, 999);
 
-        if (isNaN(startOfDay.getTime())) throw new BadRequestException('Data inválida');
-
+        if (isNaN(startOfDay.getTime()) || isNaN(endOfDay.getTime())) throw new BadRequestException('Data inválida');
+        if (startOfDay > endOfDay) throw new BadRequestException('A data inicial não pode ser maior que a data final');
         if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
 
         return this.prisma.challenge.findMany({
