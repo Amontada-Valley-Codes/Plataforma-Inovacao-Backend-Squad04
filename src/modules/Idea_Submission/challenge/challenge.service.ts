@@ -3,7 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { UpdateStatusDto } from './dto/update_status.dto';
-import { ChallengeArea, ChallengeStatus, typeUser } from '@prisma/client';
+import { ChallengeArea, ChallengeStatus, CompanySector, Prisma, typeUser } from '@prisma/client';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { MailerService } from 'src/Common/mail/MailerService.service';
 
@@ -36,7 +36,7 @@ export class ChallengeService {
                     })),
                 },
             },
-            include:{
+            include: {
                 strategicObjective: {
                     select: {
                         strategicObjective: {
@@ -279,50 +279,72 @@ export class ChallengeService {
         return await this.prisma.challenge.findUnique({ where: { id: challengeId }, include: { Enterprise: { select: { name: true } } } })
     }
 
-    async filterByArea(area: ChallengeArea, CurrentUser: { typeUser: string, enterpriseId?: string }) {
+    //* rota para filtrar por area
+    async filterByArea(involvedAreas: CompanySector, enterpriseId: string | null, TypeUser: typeUser) {
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
         return this.prisma.challenge.findMany({
             where: {
-                area,
-                ...(CurrentUser.typeUser === 'GESTOR' && {
-                    enterpriseId: CurrentUser.enterpriseId,
-                }),
+                involvedAreas: {
+                    has: involvedAreas,
+                },
+                ...(enterpriseId && { enterpriseId }),
             },
         })
     }
 
-    async filterByDate(date: string) {
-        // Espera formato DD/MM/YYYY
-        const [day, month, year] = date.split('/').map(Number);
+    //*rota para filtrar por objetivo estratégico
+    async filterByStrategicObjective(ids: string, enterpriseId: string | null, TypeUser: typeUser) {
+        const strategicObjectiveIds = ids
+            .split(',')
+            .map(id => id.trim())
 
-        if (!day || !month || !year) {
-            throw new BadRequestException(
-                'Formato de data inválido. Use DD/MM/YYYY',
-            );
-        }
-
-        const parsedDate = new Date(year, month - 1, day);
-
-        if (isNaN(parsedDate.getTime())) {
-            throw new BadRequestException('Data inválida');
-        }
-
-        const startOfDay = new Date(parsedDate);
-        startOfDay.setHours(0, 0, 0, 0);
-
-        const endOfDay = new Date(parsedDate);
-        endOfDay.setHours(23, 59, 59, 999);
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
 
         return this.prisma.challenge.findMany({
             where: {
-                startDate: {
-                    gte: startOfDay,
-                    lte: endOfDay,
+                strategicObjective: {
+                    some: {
+                        strategicObjective: {
+                            id: {
+                                in: strategicObjectiveIds,
+                            },
+                        },
+                    },
                 },
+                ...(enterpriseId && { enterpriseId }),
             },
         });
     }
 
-    async searchByKeyword(keyword: string) {
+    //*rota para filtrar por data de criação
+    async filterByDate(date: string, enterpriseId: string | null,
+        TypeUser: typeUser) {
+        const [year, month, day] = date.split('-').map(Number);
+
+        if (!day || !month || !year) throw new BadRequestException('Formato de data inválido. Use YYYY-MM-DD');
+
+        const startOfDay = new Date(year, month - 1, day, 0, 0, 0, 0);
+        const endOfDay = new Date(year, month - 1, day, 23, 59, 59, 999);
+
+        if (isNaN(startOfDay.getTime())) throw new BadRequestException('Data inválida');
+
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
+
+        return this.prisma.challenge.findMany({
+            where: {
+                createdAt: {
+                    gte: startOfDay,
+                    lte: endOfDay,
+                },
+                ...(enterpriseId && { enterpriseId }),
+            },
+        });
+    }
+
+    //*rota para filtrar por palavra chave
+    async searchByKeyword(keyword: string, enterpriseId: string | null, TypeUser: typeUser) {
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
+
         return this.prisma.challenge.findMany({
             where: {
                 OR: [
@@ -333,18 +355,19 @@ export class ChallengeService {
                         },
                     },
                     {
-                        description: {
+                        problemDescription: {
                             contains: keyword,
                             mode: 'insensitive',
                         },
                     },
                     {
-                        strategic_alignment: {
+                        problemRelevance: {
                             contains: keyword,
                             mode: 'insensitive',
                         },
                     },
                 ],
+                ...(enterpriseId && { enterpriseId }),
             },
         });
     }

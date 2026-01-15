@@ -3,7 +3,7 @@ import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
-import { ChallengeArea, ChallengeStatus, typeUser } from '@prisma/client';
+import { ChallengeArea, ChallengeStatus, CompanySector, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
 import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
@@ -163,34 +163,97 @@ export class ChallengeController {
         return this.challengeService.deletar(id)
     }
 
-
-    @Get('filter/area/:area')
+    //* rota para filtrar por area
+    @Get('filter/area')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('COLLABORATOR', 'MANAGER')
-    @ApiQuery({
-        name: 'challengeArea',
-        enum: ChallengeArea, // dropdown
-        required: true,
+    @Roles('COLLABORATOR', 'MANAGER', 'ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Filtrar desafios por área envolvida',
         description:
-            'Selecione uma area para filtrar os desafios. Será retornado os que tiverem esta area.',
-        example: 'TECHNOLOGY',
+            'Retorna os desafios que possuem a área informada como área envolvida. ' +
+            'Administradores visualizam todos os desafios. Gestores e colaboradores visualizam apenas os desafios da sua empresa.',
     })
-    filterByArea(
-        @Query('challengeArea') ChallengeArea: ChallengeArea,
-        @CurrentUser() user,
+    @ApiQuery({
+        name: 'involvedAreas', enum: CompanySector, required: true,
+        description:
+            'Área/departamento envolvido no desafio. Apenas desafios que contenham esta área serão retornados.',
+        example: CompanySector.TECHNOLOGY,
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios filtrados com sucesso.' })
+    @ApiResponse({ status: 403, description: 'Usuário não autorizado a acessar os desafios.' })
+    async filterByArea(
+        @Query('involvedAreas') involvedAreas: CompanySector,
+        @CurrentUser() users: { enterpriseId: string, type_user: typeUser },
     ) {
-        return this.challengeService.filterByArea(ChallengeArea, user)
+        return this.challengeService.filterByArea(involvedAreas, users.enterpriseId, users.type_user)
     }
 
 
-    @Get('filter-by-start-date')
-    async filterByStartDate(@Query('date') date: string) {
-        return this.challengeService.filterByDate(date);
+    @Get('filters/start-date')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @ApiOperation({
+        summary: 'Filtrar desafios por data de início',
+        description:
+            'Retorna os desafios cadastrados a partir da data informada. ' +
+            'Administradores visualizam todos os desafios. Gestores e colaboradores visualizam apenas os desafios da sua empresa.',
+    })
+    @ApiQuery({
+        name: 'date', type: String, required: true,
+        description:
+            'Data inicial no formato ISO (YYYY-MM-DD). Serão retornados desafios criados a partir desta data.',
+        example: '2026-01-01',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios filtrados por data.' })
+    async filterByStartDate(@Query('date') date: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.challengeService.filterByDate(date, users.enterpriseId, users.type_user);
     }
 
-    @Get('search')
-    async searchByKeyword(@Query('keyword') keyword: string) {
-        return this.challengeService.searchByKeyword(keyword.trim());
+    @Get('filter/search')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @ApiOperation({
+        summary: 'Buscar desafios por palavra-chave',
+        description:
+            'Realiza uma busca textual nos desafios com base na palavra-chave informada. ' +
+            'A busca considera campos como nome, descrição ou relevância da dor (por que isso importa).',
+    })
+    @ApiQuery({
+        name: 'keyword', type: String, required: true,
+        description:
+            'Palavra-chave utilizada para buscar desafios relacionados.',
+        example: 'inovação',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios encontrados com base na palavra-chave.' })
+    async searchByKeyword(@Query('keyword') keyword: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.challengeService.searchByKeyword(keyword, users.enterpriseId, users.type_user);
+    }
+
+    @Get('filter/strategic-objective')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @ApiOperation({
+        summary: 'Filtrar desafios por objetivo estratégico',
+        description:
+            'Retorna os desafios associados a um ou mais objetivos estratégicos. ' +
+            'Administradores visualizam desafios de todas as empresas. ' +
+            'Gestores e colaboradores visualizam apenas desafios da sua empresa.',
+    })
+    @ApiQuery({
+        name: 'ids', type: String, required: true,
+        description:
+            'Lista de IDs dos objetivos estratégicos separados por vírgula.',
+        example: 'c1533d36-535c-4aec-8dad-c532ee4379de,c1533d36-535c-4aec-8dad-c532ee4379de'
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios filtrados por objetivo estratégico.' })
+    @ApiResponse({ status: 403, description: 'Usuário não autorizado a acessar os desafios.' })
+    async filterByStrategicObjective(
+        @Query('ids') ids: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }
+    ) {
+        return this.challengeService.filterByStrategicObjective(ids, users.enterpriseId, users.type_user)
     }
 }
