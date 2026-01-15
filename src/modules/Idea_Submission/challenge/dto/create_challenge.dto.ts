@@ -1,66 +1,115 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { ChallengeArea } from '@prisma/client';
-import { IsString, IsNotEmpty, IsDateString, IsEnum, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsArray, IsEmail, IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  ChallengeStatus,
+  ChallengeVisibility,
+  CompanySector,
+  ProponentParticipation,
+} from '@prisma/client';
 
 export class createChallengeDto {
-  @ApiProperty({
-    example: 'Desafio de Inovação em IA',
-    description: 'O nome do desafio.',
-  })
+  @ApiProperty({ description: 'Título do desafio' })
   @IsString()
-  @IsNotEmpty()
   name: string;
 
-  @ApiProperty({
-    example: '2025-10-27',
-    description: 'A data de início do desafio.',
-  })
-  @IsDateString()
-  @IsNotEmpty()
-  startDate: string;
- 
-  @ApiProperty({
-    example: '2025-12-27',
-    description: 'A data de término do desafio.',
-  })
-  @IsDateString()
-  @IsNotEmpty()
-  endDate: string;
-
-  @ApiProperty({
-    example: 'TECHNOLOGY',
-    enum: ChallengeArea,
-    description: 'A área do desafio.',
-  })
-  @IsEnum(ChallengeArea)
-  area: ChallengeArea;
-
-  @ApiProperty({
-    example: 'Crie uma solução inovadora para otimizar processos de logística usando inteligência artificial.',
-    description: 'Uma descrição detalhada do desafio.',
-  })
+  @ApiProperty({ description: 'Nome completo do proponente' })
   @IsString()
-  @IsNotEmpty()
-  description: string;
+  proponentName: string;
+
+  @ApiProperty({ description: 'E-mail do proponente', example: 'proponente@empresa.com' })
+  @IsEmail()
+  proponentEmail: string;
 
   @ApiProperty({
-    example: 'Alinhado às metas estratégicas da empresa.',
-    description: 'Explica como o desafio se alinha à estratégia organizacional.',
+    description: 'Área/departamento do proponente',
+    enum: CompanySector,
   })
+  @IsEnum(CompanySector)
+  proponentArea: CompanySector;
+
+  @ApiProperty({ description: 'Descrição do problema identificado' })
   @IsString()
-  strategic_alignment: string;
+  problemDescription: string;
+
+  @ApiProperty({ description: 'Há quanto tempo o problema existe' })
+  @IsString()
+  problemDuration: string;
+
+  @ApiProperty({ description: 'Solução atual para o problema' })
+  @IsString()
+  currentSolution: string;
+
+  @ApiProperty({ description: 'Relevância do problema para a organização' })
+  @IsString()
+  problemRelevance: string;
 
   @ApiProperty({
-    example: 'Apresenta alto potencial de inovação no uso de tecnologias emergentes.',
-    description: 'Descreve o potencial inovador da proposta.',
+    description: 'IDs dos objetivos estratégicos associados ao desafio',
+    type: [String],
+    example: ['uuid-1', 'uuid-2'],
   })
+  @IsArray()
+  @IsString({ each: true })
+  strategicObjectiveIds: string[];
+
+  @ApiProperty({ description: 'Indicadores ou metas atuais da área' })
   @IsString()
-  innovative_potential: string;
+  currentIndicators: string;
+
+  @ApiProperty({ description: 'Impactos esperados com a implementação da ideia' })
+  @IsString()
+  expectedImpacts: string;
 
   @ApiProperty({
-    example: 'Contribui para a eficiência operacional e aumento de receita.',
-    description: 'Indica a relevância do desafio para o negócio.',
+    description: 'Áreas envolvidas ou impactadas',
+    enum: CompanySector,
+    isArray: true,
   })
+  @IsArray()
+  @IsEnum(CompanySector, { each: true })
+  involvedAreas: CompanySector[];
+
+  @ApiProperty({ description: 'Restrições ou dependências iniciais' })
   @IsString()
-  business_relevance: string;
+  initialConstraints: string;
+
+  @ApiProperty({
+    description: 'Forma de participação do proponente se aprovado',
+    enum: ProponentParticipation,
+  })
+  @IsEnum(ProponentParticipation)
+  proponentParticipation: ProponentParticipation;
+
+  // @ApiPropertyOptional({ description: 'Alinhamento estratégico' })
+  // @IsOptional()
+  // @IsString()
+  // strategic_alignment?: string;
+
+  // @ApiPropertyOptional({ description: 'Potencial inovador' })
+  // @IsOptional()
+  // @IsString()
+  // innovative_potential?: string;
+
+  // @ApiPropertyOptional({ description: 'Relevância para o negócio' })
+  // @IsOptional()
+  // @IsString()
+  // business_relevance?: string;
+
+  // @ApiPropertyOptional({
+  //   description: 'Visibilidade do desafio',
+  //   enum: ChallengeVisibility,
+  //   default: ChallengeVisibility.PRIVATE,
+  // })
+  // @IsOptional()
+  // @IsEnum(ChallengeVisibility)
+  // visibility?: ChallengeVisibility;
+
+  // @ApiPropertyOptional({
+  //   description: 'Status do desafio',
+  //   enum: ChallengeStatus,
+  //   default: ChallengeStatus.GENERATION,
+  // })
+  // @IsOptional()
+  // @IsEnum(ChallengeStatus)
+  // status?: ChallengeStatus;
 }

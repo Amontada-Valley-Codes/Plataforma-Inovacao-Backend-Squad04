@@ -16,17 +16,41 @@ export class ChallengeService {
 
     //*cria um novo desafio
     async createChallenge(dto: createChallengeDto, enterpriseId: string, usersId: string) {
-        const inicial = new Date(dto.startDate + 'T23:59:59Z');
-        const final = new Date(dto.endDate + 'T23:59:59Z');
         if (!usersId) throw new BadRequestException('Usuário logado não encontrado');
         if (!enterpriseId) throw new ForbiddenException('Usuário não está associado a nenhuma empresa.');
 
+        // REMOVE strategicObjectiveIds do DTO
+        const { strategicObjectiveIds, ...challengeData } = dto;
+
         const challenge = await this.prisma.challenge.create({
             data: {
-                ...dto, startDate: inicial, endDate: final, enterpriseId, usersId
+                ...challengeData, // ✅ agora só campos válidos do Challenge
+                enterpriseId,
+                usersId,
 
+                strategicObjective: {
+                    create: strategicObjectiveIds.map((id) => ({
+                        strategicObjective: {
+                            connect: { id },
+                        },
+                    })),
+                },
+            },
+            include:{
+                strategicObjective: {
+                    select: {
+                        strategicObjective: {
+                            select: {
+                                id: true,
+                                title: true,
+                                description: true,
+                            }
+                        },
+                    }
+                }
             }
-        })
+        });
+
         // Busca todos os usuários da empresa
         const users = await this.prisma.users.findMany({
             where: { enterpriseId },
@@ -56,8 +80,8 @@ export class ChallengeService {
             select: {
                 id: true,
                 name: true,
-                endDate: true,
                 status: true,
+                createdAt: true,
                 visibility: true,
                 Enterprise: {
                     select: {
@@ -148,8 +172,8 @@ export class ChallengeService {
 
         const updateData: any = { ...data };
 
-        if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
-        if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
+        // if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
+        // if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
 
         return await this.prisma.challenge.update({
             where: { id },
