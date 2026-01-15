@@ -15,13 +15,14 @@ import { AdminDashboardModule } from './Common/dashboard/dashboard-admin/admin-d
 import { MatchModule } from './Common/match/match.module';
 import { DetailedScreeningModule } from './modules/Detailed_Screening/detailed_screening/detailed_screening.module';
 import { TagsModule } from './modules/Ideation/tags/tags.module';
-import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screening.module';
+import { StrategicObjectivesModule } from './modules/Pre-Screening/strategic_objectives/strategic_objectives.module';
+// import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screening.module';
 
 @Module({
   controllers: [],
   providers: [],
   imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
-    CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, PreScreeningModule]
+    CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, /*PreScreeningModule*/]
 })
 export class AppModule { }

@@ -57,6 +57,6 @@ export class InviteController {
         },
     })
     async requestPasswordReset(@Body() body: RequestPasswordResetDto) {
-        return this.inviteService.requestPasswordReset(body.email);
+        return this.inviteService.requestPasswordReset(body);
     }
 }

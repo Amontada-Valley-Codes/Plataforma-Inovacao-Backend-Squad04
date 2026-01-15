@@ -3,7 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { UpdateStatusDto } from './dto/update_status.dto';
-import { ChallengeStatus, typeUser } from '@prisma/client';
+import { ChallengeArea, ChallengeStatus, CompanySector, Prisma, typeUser } from '@prisma/client';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { MailerService } from 'src/Common/mail/MailerService.service';
 
@@ -16,17 +16,41 @@ export class ChallengeService {
 
     //*cria um novo desafio
     async createChallenge(dto: createChallengeDto, enterpriseId: string, usersId: string) {
-        const inicial = new Date(dto.startDate + 'T23:59:59Z');
-        const final = new Date(dto.endDate + 'T23:59:59Z');
         if (!usersId) throw new BadRequestException('Usuário logado não encontrado');
         if (!enterpriseId) throw new ForbiddenException('Usuário não está associado a nenhuma empresa.');
 
+        // REMOVE strategicObjectiveIds do DTO
+        const { strategicObjectiveIds, ...challengeData } = dto;
+
         const challenge = await this.prisma.challenge.create({
             data: {
-                ...dto, startDate: inicial, endDate: final, enterpriseId, usersId
+                ...challengeData, // ✅ agora só campos válidos do Challenge
+                enterpriseId,
+                usersId,
 
+                strategicObjective: {
+                    create: strategicObjectiveIds.map((id) => ({
+                        strategicObjective: {
+                            connect: { id },
+                        },
+                    })),
+                },
+            },
+            include: {
+                strategicObjective: {
+                    select: {
+                        strategicObjective: {
+                            select: {
+                                id: true,
+                                title: true,
+                                description: true,
+                            }
+                        },
+                    }
+                }
             }
-        })
+        });
+
         // Busca todos os usuários da empresa
         const users = await this.prisma.users.findMany({
             where: { enterpriseId },
@@ -56,8 +80,8 @@ export class ChallengeService {
             select: {
                 id: true,
                 name: true,
-                endDate: true,
                 status: true,
+                createdAt: true,
                 visibility: true,
                 Enterprise: {
                     select: {
@@ -148,8 +172,8 @@ export class ChallengeService {
 
         const updateData: any = { ...data };
 
-        if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
-        if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
+        // if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
+        // if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
 
         return await this.prisma.challenge.update({
             where: { id },
@@ -202,7 +226,7 @@ export class ChallengeService {
         })
     }
 
-    //*Retorna um historico dos desafio(aprovados e negados)
+    //*Retorna um historico dos desafio(aprovados,negados e backlog)
     async historical(enterpriseId: string, TypeUser: typeUser) {
         if (!enterpriseId) {
             if (TypeUser !== typeUser.ADMINISTRATOR) {
@@ -211,7 +235,7 @@ export class ChallengeService {
             return this.prisma.challenge.findMany({
                 where: {
                     status: {
-                        in: ["APPROVE", "DISAPPROVE"],
+                        in: ["APPROVE", "DISAPPROVE", "FUTURE_BACKLOG"], //acesso geral
                     },
                 }
             });
@@ -220,7 +244,7 @@ export class ChallengeService {
             where: {
                 enterpriseId,
                 status: {
-                    in: ["APPROVE", "DISAPPROVE"],
+                    in: ["APPROVE", "DISAPPROVE", "FUTURE_BACKLOG"],
                 },
             },
         });
@@ -254,6 +278,101 @@ export class ChallengeService {
         if (!Challengepublic) throw new NotFoundException('Não existe desafio publico com esse ID')
         return await this.prisma.challenge.findUnique({ where: { id: challengeId }, include: { Enterprise: { select: { name: true } } } })
     }
+
+    //* rota para filtrar por area
+    async filterByArea(involvedAreas: CompanySector, enterpriseId: string | null, TypeUser: typeUser) {
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
+        return this.prisma.challenge.findMany({
+            where: {
+                involvedAreas: {
+                    has: involvedAreas,
+                },
+                ...(enterpriseId && { enterpriseId }),
+            },
+        })
+    }
+
+    //*rota para filtrar por objetivo estratégico
+    async filterByStrategicObjective(ids: string, enterpriseId: string | null, TypeUser: typeUser) {
+        const strategicObjectiveIds = ids
+            .split(',')
+            .map(id => id.trim())
+
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
+
+        return this.prisma.challenge.findMany({
+            where: {
+                strategicObjective: {
+                    some: {
+                        strategicObjective: {
+                            id: {
+                                in: strategicObjectiveIds,
+                            },
+                        },
+                    },
+                },
+                ...(enterpriseId && { enterpriseId }),
+            },
+        });
+    }
+
+    //*rota para filtrar por data de criação
+    async filterByDate(Start_Date: string, End_Date: string, enterpriseId: string | null, TypeUser: typeUser) {
+        const [Start_year, Start_month, Start_day] = Start_Date.split('-').map(Number);
+        const [End_year, End_month, End_day] = End_Date.split('-').map(Number);
+
+        if (!Start_day || !Start_month || !Start_year) throw new BadRequestException('Formato de data inicial inválida. Use YYYY-MM-DD');
+        if (!End_day || !End_month || !End_year) throw new BadRequestException('Formato de data final inválida. Use YYYY-MM-DD');
+
+        const startOfDay = new Date(Start_year, Start_month - 1, Start_day, 0, 0, 0, 0);
+        const endOfDay = new Date(End_year, End_month - 1, End_day, 23, 59, 59, 999);
+
+        if (isNaN(startOfDay.getTime()) || isNaN(endOfDay.getTime())) throw new BadRequestException('Data inválida');
+        if (startOfDay > endOfDay) throw new BadRequestException('A data inicial não pode ser maior que a data final');
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
+
+        return this.prisma.challenge.findMany({
+            where: {
+                createdAt: {
+                    gte: startOfDay,
+                    lte: endOfDay,
+                },
+                ...(enterpriseId && { enterpriseId }),
+            },
+        });
+    }
+
+    //*rota para filtrar por palavra chave
+    async searchByKeyword(keyword: string, enterpriseId: string | null, TypeUser: typeUser) {
+        if (!enterpriseId && TypeUser !== typeUser.ADMINISTRATOR) throw new ForbiddenException('Acesso negado');
+
+        return this.prisma.challenge.findMany({
+            where: {
+                OR: [
+                    {
+                        name: {
+                            contains: keyword,
+                            mode: 'insensitive',
+                        },
+                    },
+                    {
+                        problemDescription: {
+                            contains: keyword,
+                            mode: 'insensitive',
+                        },
+                    },
+                    {
+                        problemRelevance: {
+                            contains: keyword,
+                            mode: 'insensitive',
+                        },
+                    },
+                ],
+                ...(enterpriseId && { enterpriseId }),
+            },
+        });
+    }
+
 
 
 }

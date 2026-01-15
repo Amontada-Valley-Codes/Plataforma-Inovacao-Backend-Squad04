@@ -3,14 +3,13 @@ import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
-import { ChallengeStatus, typeUser } from '@prisma/client';
+import { ChallengeArea, ChallengeStatus, CompanySector, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
 import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { Roles } from 'src/Common/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
-import { VoteChallengeDto } from '../../Pre-Screening/Screening/dto/vote-challenge.dto';
 
 @Controller('challenge')
 export class ChallengeController {
@@ -55,7 +54,7 @@ export class ChallengeController {
     @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @Get()
     async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findAll(enterpriseId, typeUser)
@@ -65,7 +64,7 @@ export class ChallengeController {
     @Get('/historical')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'ADMINISTRATOR', )
+    @Roles('MANAGER', 'ADMINISTRATOR',)
     @ApiOperation({
         summary: 'Lista Histórico de desafios da Empresa(Gestor tem acesso apenas ao histórico de sua empresa e administrador ao histórico de todas as empresa)',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
@@ -81,7 +80,7 @@ export class ChallengeController {
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
     async findUnique(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findChallenge(id, enterpriseId, typeUser)
@@ -113,7 +112,7 @@ export class ChallengeController {
     })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', typeUser.ADMINISTRATOR)
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
     @ApiOperation({ summary: 'Filtrar desafios por status', description: 'Lista os desafios filtrando pelo status informado.' })
     @ApiResponse({ status: 200, description: 'Desafios filtrados retornados com sucesso.' })
     async statusChallenge(@Query('status') status: ChallengeStatus, @CurrentUser('enterpriseId') enterpriseId: string,
@@ -125,8 +124,8 @@ export class ChallengeController {
     @Patch('/:id/status')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE' })
+    @Roles('MANAGER',)
+    @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE,FUTURE_BACKLOG' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
@@ -164,4 +163,103 @@ export class ChallengeController {
         return this.challengeService.deletar(id)
     }
 
+    //* rota para filtrar por area
+    @Get('filter/area')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('COLLABORATOR', 'MANAGER', 'ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Filtrar desafios por área envolvida',
+        description:
+            'Retorna os desafios que possuem a área informada como área envolvida. ' +
+            'Administradores visualizam todos os desafios. Gestores e colaboradores visualizam apenas os desafios da sua empresa.',
+    })
+    @ApiQuery({
+        name: 'involvedAreas', enum: CompanySector, required: true,
+        description:
+            'Área/departamento envolvido no desafio. Apenas desafios que contenham esta área serão retornados.',
+        example: CompanySector.TECHNOLOGY,
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios filtrados com sucesso.' })
+    @ApiResponse({ status: 403, description: 'Usuário não autorizado a acessar os desafios.' })
+    async filterByArea(
+        @Query('involvedAreas') involvedAreas: CompanySector,
+        @CurrentUser() users: { enterpriseId: string, type_user: typeUser },
+    ) {
+        return this.challengeService.filterByArea(involvedAreas, users.enterpriseId, users.type_user)
+    }
+
+
+    @Get('filters/start-date')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Filtrar desafios por data',
+        description:
+            'Retorna os desafios cadastrados a partir da data informada. ' +
+            'Administradores visualizam todos os desafios. Gestores e colaboradores visualizam apenas os desafios da sua empresa.',
+    })
+    @ApiQuery({
+        name: 'Start-Date', type: String, required: true,
+        description:
+            'Data inicial no formato ISO (YYYY-MM-DD). Serão retornados desafios criados a partir desta data.',
+        example: '2026-01-01',
+    })
+    @ApiQuery({
+        name: 'End-Date', type: String, required: true,
+        description:
+            'Data final no formato ISO (YYYY-MM-DD). Serão retornados desafios criados ate esta data.',
+        example: '2026-01-15',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios filtrados por data.' })
+    async filterByStartDate(@Query('Start-Date') Start_Date: string, @Query('End-Date') End_Date: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.challengeService.filterByDate(Start_Date, End_Date, users.enterpriseId, users.type_user);
+    }
+
+    @Get('filter/search')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Buscar desafios por palavra-chave',
+        description:
+            'Realiza uma busca textual nos desafios com base na palavra-chave informada. ' +
+            'A busca considera campos como nome, descrição ou relevância da dor (por que isso importa).',
+    })
+    @ApiQuery({
+        name: 'keyword', type: String, required: true,
+        description:
+            'Palavra-chave utilizada para buscar desafios relacionados.',
+        example: 'inovação',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios encontrados com base na palavra-chave.' })
+    async searchByKeyword(@Query('keyword') keyword: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+        return this.challengeService.searchByKeyword(keyword, users.enterpriseId, users.type_user);
+    }
+
+    @Get('filter/strategic-objective')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Filtrar desafios por objetivo estratégico',
+        description:
+            'Retorna os desafios associados a um ou mais objetivos estratégicos. ' +
+            'Administradores visualizam desafios de todas as empresas. ' +
+            'Gestores e colaboradores visualizam apenas desafios da sua empresa.',
+    })
+    @ApiQuery({
+        name: 'ids', type: String, required: true,
+        description:
+            'Lista de IDs dos objetivos estratégicos separados por vírgula.',
+        example: 'c1533d36-535c-4aec-8dad-c532ee4379de,c1533d36-535c-4aec-8dad-c532ee4379de'
+    })
+    @ApiResponse({ status: 200, description: 'Lista de desafios filtrados por objetivo estratégico.' })
+    @ApiResponse({ status: 403, description: 'Usuário não autorizado a acessar os desafios.' })
+    async filterByStrategicObjective(
+        @Query('ids') ids: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }
+    ) {
+        return this.challengeService.filterByStrategicObjective(ids, users.enterpriseId, users.type_user)
+    }
 }
