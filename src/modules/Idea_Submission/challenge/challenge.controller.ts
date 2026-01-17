@@ -10,6 +10,7 @@ import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { Roles } from 'src/Common/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { UpdateChallengeStrategicObjectiveDto } from './dto/update_strategicObjective';
 
 @Controller('challenge')
 export class ChallengeController {
@@ -262,4 +263,22 @@ export class ChallengeController {
     ) {
         return this.challengeService.filterByStrategicObjective(ids, users.enterpriseId, users.type_user)
     }
+
+    //*rota para atualizar apenas o objetivo estrategico
+    @Patch(':id/strategic-objectives')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER')
+    @ApiOperation({
+        summary: 'Atualizar objetivos estratégicos do desafio',
+        description: 'Atualiza a lista de objetivos estratégicos vinculados a um desafio específico.',
+    })
+    @ApiParam({ name: 'id', description: 'ID do desafio', example: 'a1b2c3d4-e5f6-7890-abcd-1234567890ef' })
+    @ApiResponse({ status: 200, description: 'Objetivos estratégicos atualizados com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+    @ApiResponse({ status: 400, description: 'Dados inválidos enviados na requisição.' })
+    async updateStrategicObjectives(@Param('id') challengeId: string, @Body() dto: UpdateChallengeStrategicObjectiveDto) {
+        return this.challengeService.updateStrategicObjectives(challengeId, dto.strategicObjectiveIds)
+    }
+
 }
