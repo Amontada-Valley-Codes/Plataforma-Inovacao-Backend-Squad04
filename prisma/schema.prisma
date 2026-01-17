@@ -156,7 +156,7 @@ enum ChallengeStatus {
   APPROVE
   DISAPPROVE
   FUTURE_BACKLOG //BACKLOG DO FUTURO
-  PENDING  //status para aguardando ET
+  PENDING //status para aguardando ET
 }
 
 enum ChallengeArea {
@@ -173,42 +173,41 @@ enum ChallengeArea {
 }
 
 enum ProponentParticipation {
-  IDEATOR           //Apenas como idealizador
-  COLLABORATOR      //Colaborador ativo no desenvolvimento
-  PROJECT_LEAD      //Liderar o projeto
-  OBSERVER          //Atuar como mentor/consultor
-  NO_PARTICIPATION  //Não participar diretamente
+  IDEATOR //Apenas como idealizador
+  COLLABORATOR //Colaborador ativo no desenvolvimento
+  PROJECT_LEAD //Liderar o projeto
+  OBSERVER //Atuar como mentor/consultor
+  NO_PARTICIPATION //Não participar diretamente
 }
 
-
 model Challenge {
-  id                     String              @id @default(uuid())
-  name                   String   //titulo do desafio
-  proponentName          String   // Nome completo do proponente
-  proponentEmail         String   // E-mail do proponente
-  proponentArea          CompanySector   // Área/departamento do proponente
+  id             String        @id @default(uuid())
+  name           String //titulo do desafio
+  proponentName  String // Nome completo do proponente
+  proponentEmail String // E-mail do proponente
+  proponentArea  CompanySector // Área/departamento do proponente
 
-  problemDescription     String   // Descrição da dor ou problema identificado
-  problemDuration        String   // Há quanto tempo o problema existe
-  currentSolution        String   // Como o problema é resolvido atualmente
-  problemRelevance       String   // Relevância da dor (por que isso importa)
+  problemDescription String // Descrição da dor ou problema identificado
+  problemDuration    String // Há quanto tempo o problema existe
+  currentSolution    String // Como o problema é resolvido atualmente
+  problemRelevance   String // Relevância da dor (por que isso importa)
 
-  strategicObjective     ChallengeStrategicObjective[]   // Objetivo estratégico da organização atendido
-  currentIndicators      String   // Indicadores ou metas atuais da área
+  strategicObjective ChallengeStrategicObjective[] // Objetivo estratégico da organização atendido
+  currentIndicators  String // Indicadores ou metas atuais da área
 
-  expectedImpacts        String   // Impactos esperados com a implementação da ideia
-  involvedAreas          CompanySector[]   // Áreas envolvidas ou impactadas
+  expectedImpacts String // Impactos esperados com a implementação da ideia
+  involvedAreas   CompanySector[] // Áreas envolvidas ou impactadas
 
-  initialConstraints     String   // Restrições ou dependências iniciais
-  proponentParticipation ProponentParticipation   // Como o proponente deseja participar se aprovado
+  initialConstraints     String // Restrições ou dependências iniciais
+  proponentParticipation ProponentParticipation // Como o proponente deseja participar se aprovado
 
-  strategic_alignment    String? //alinhamento estrategico
-  innovative_potential   String? //potencial inovador
-  business_relevance     String? //relevancia para o negocio
+  strategic_alignment  String? //alinhamento estrategico
+  innovative_potential String? //potencial inovador
+  business_relevance   String? //relevancia para o negocio
 
-  visibility             ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
-  status                 ChallengeStatus     @default(GENERATION)
-  createdAt              DateTime            @default(now())
+  visibility ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
+  status     ChallengeStatus     @default(GENERATION)
+  createdAt  DateTime            @default(now())
 
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
@@ -224,6 +223,7 @@ model Challenge {
   TriagemDetalhada TriagemDetalhada[]
   Tag              Tag[]
   preScreenings    PreScreening[]
+  forms            Form[]
 }
 
 model checklist {
@@ -507,30 +507,108 @@ enum Context {
   KPIS
 }
 
-
 //**********************************************************************************************
 //Objetivos estrategicos
 model StrategicObjective {
-  id          String   @id @default(uuid())
+  id          String @id @default(uuid())
   title       String
   description String
 
-  challenges  ChallengeStrategicObjective[]
+  challenges ChallengeStrategicObjective[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model ChallengeStrategicObjective {
-  id                   String @id @default(uuid())
+  id String @id @default(uuid())
 
-  challengeId           String
-  strategicObjectiveId  String
+  challengeId          String
+  strategicObjectiveId String
 
-  challenge             Challenge          @relation(fields: [challengeId], references: [id])
-  strategicObjective    StrategicObjective  @relation(fields: [strategicObjectiveId], references: [id])
+  challenge          Challenge          @relation(fields: [challengeId], references: [id])
+  strategicObjective StrategicObjective @relation(fields: [strategicObjectiveId], references: [id])
 
-  createdAt             DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([challengeId, strategicObjectiveId])
 }
+
+//**********************************************************************************************************
+//formulario
+
+model Form {
+  id          String   @id @default(uuid())
+
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+
+  questions   QuestionForm[]
+  responses   FormResponse[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("Form")
+}
+
+
+//perguntas editáveis do formulário
+model QuestionForm {
+  id          String  @id @default(uuid())
+  title       String
+  type        QuestionType
+  required    Boolean @default(false)   //Obrigatoriedade
+  order       Int
+
+  options     Json?   // Ex: ["Sim", "Não"] para select/radio
+
+  formId      String
+  form        Form    @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  responses   QuestionResponse[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("QuestionForm")
+  @@unique([formId, order])
+}
+
+enum QuestionType {
+  TEXT            //TEXTO
+  NUMBER          //NÚMERO
+  SELECT          //SELECIONAR
+  OPTION          //OPÇÃO
+  CHECKBOX        //CAIXA DE SELEÇÃO
+}
+
+//respostas enviadas pelos usuários
+model FormResponse {
+  id        String @id @default(uuid())
+
+  formId    String
+  form      Form   @relation(fields: [formId], references: [id])
+
+  answers   QuestionResponse[] //respostas
+
+  createdAt DateTime @default(now())
+
+  @@map("FormResponse")
+}
+
+//resposta de cada pergunta
+model QuestionResponse {
+  id              String @id @default(uuid())
+
+  formResponseId  String
+  formResponse    FormResponse @relation(fields: [formResponseId], references: [id])
+
+  questionId      String
+  question        QuestionForm @relation(fields: [questionId], references: [id])
+
+  value           String // resposta salva como string (flexível)
+
+  @@map("QuestionResponse")
+}
+

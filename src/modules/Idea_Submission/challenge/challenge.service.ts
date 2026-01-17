@@ -23,6 +23,19 @@ export class ChallengeService {
         // REMOVE strategicObjectiveIds do DTO
         const { strategicObjectiveIds, ...challengeData } = dto;
 
+        const foundStrategicObjectives = await this.prisma.strategicObjective.findMany({
+            where: {
+                id: {
+                    in: strategicObjectiveIds, // string[]
+                },
+            },
+        });
+        if (foundStrategicObjectives.length !== strategicObjectiveIds.length) {
+            throw new BadRequestException(
+                'Um ou mais StrategicObjectives não foram encontrados',
+            );
+        }
+
         const challenge = await this.prisma.challenge.create({
             data: {
                 ...challengeData, // ✅ agora só campos válidos do Challenge
