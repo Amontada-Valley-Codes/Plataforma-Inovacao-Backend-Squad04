@@ -192,7 +192,7 @@ export class InviteService {
         const PasswordReset = await this.prisma.passwordReset.upsert({
             where: { userId: userFound.id },
             update: { token, expiresAt },
-            create: { userId: userFound.id, token, expiresAt, email: userFound.email },
+            create: { userId: userFound.id, token, expiresAt, email: userFound.email, phone: userFound.phone },
         });
 
         const link = `http://localhost:3001/auth/reset=${token}`;
