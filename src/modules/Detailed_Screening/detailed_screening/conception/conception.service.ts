@@ -16,13 +16,14 @@ export class ConceptionDocumentService {
         const existingConception = await this.prisma.conceptionDocument.findFirst({ where: { screeningId } });
         if (existingConception) throw new ConflictException("Já existe um documento de concepção para esta triagem detalhada.");
 
-        const { ProductOverview, ...rest } = dto;
+        const { ProductOverview, MakeorBuy, ...rest } = dto;
         return this.prisma.conceptionDocument.create({
             data: {
                 ...rest,
                 screeningId,
                 // Se existir, espalha as propriedades para criar um objeto literal puro
                 ProductOverview: ProductOverview ? { ...ProductOverview } : undefined,
+                MakeorBuy: MakeorBuy ? { ...MakeorBuy } : undefined
             },
         });
     }
@@ -41,13 +42,14 @@ export class ConceptionDocumentService {
         const document = await this.prisma.conceptionDocument.findUnique({ where: { id } })
         if (!document) throw new NotFoundException("Documento de concepção não encontrado.");
 
-        const { ProductOverview, ...rest } = dto;
+        const { ProductOverview, MakeorBuy, ...rest } = dto;
 
         return this.prisma.conceptionDocument.update({
             where: { id },
             data: {
                 ...rest,
-                ...(ProductOverview && { ProductOverview: { ...ProductOverview } })
+                ...(ProductOverview && { ProductOverview: { ...ProductOverview } }),
+                ...(MakeorBuy && { MakeorBuy: { ...MakeorBuy } })
             }
         })
     }
