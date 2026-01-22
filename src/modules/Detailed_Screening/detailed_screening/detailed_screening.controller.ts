@@ -1,62 +1,80 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { Controller, Param, Post, Get, Delete, UseGuards } from '@nestjs/common';
 import { DetailedScreeningService } from './detailed_screening.service';
-import { CreateTriagemDto } from './dto/create_triagem.dto';
-import { UpdateTriagemDto } from './dto/update-triagem.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
+import { typeUser } from '@prisma/client';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
-import { Roles } from 'src/Common/decorators/roles.decorator';
-import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
-import { CreateTriagemVotoDto } from './dto/create-triagem-voto.dto';
-
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 @Controller('detailed-screening')
 export class DetailedScreeningController {
-    constructor(private readonly detailedScreeningService: DetailedScreeningService) { }
+  constructor(private readonly detailedScreeningService: DetailedScreeningService) { }
 
-    //*Cria uma nova triagem detalhada
-    @Post(':challengeId')
-    @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Criar triagem detalhada (somente 1 por desafio)' })
-    @ApiBody({ type: CreateTriagemDto })
-    async create(@Param('challengeId') challengeId: string, @Body() data: CreateTriagemDto, @CurrentUser('userId') userId: string) {
-        return this.detailedScreeningService.create(data, userId, challengeId)
-    }
+  @ApiOperation({
+    summary: 'Inicializar triagem detalhada',
+    description:
+      'Inicializa uma triagem detalhada associada a um desafio. ' +
+      'Este endpoint cria apenas o registro base (ID), que será utilizado ' +
+      'para vinculação com os demais módulos da triagem detalhada.'
+  })
+  @ApiParam({
+    name: 'challengeId',
+    description: 'ID do desafio',
+    example: 'a3f1c9b2-12ab-4d9e-b123-9c2f12345678'
+  })
+  @ApiResponse({
+    status: 201, description: 'Triagem detalhada inicializada com sucesso.', schema: {
+      example: {
+        "id": "50da8457-7252-4fbd-9b3c-4897add45aba"
+      },
+    },
+  })
+  @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+  @ApiResponse({ status: 409, description: 'Triagem detalhada já existente para este desafio.' })
+  @Post('/:challengeId')
+  async create(@Param('challengeId') challengeId: string, @CurrentUser() users: { enterpriseId: string }) {
+    return this.detailedScreeningService.create(challengeId, users.enterpriseId)
+  }
 
-    //*Buscar triagem detalhada de um desafio
-    @Get(':challengeId')
-    @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Buscar triagem detalhada de um desafio' })
-    async findByChallenge(@Param('challengeId') challengeId: string, @CurrentUser('userId') userId: string ) {
-        return this.detailedScreeningService.findByChallenge(challengeId,userId);
-    }
+  @ApiOperation({
+    summary: 'Buscar triagem detalhada pelo ID',
+    description:
+      'Retorna a triagem detalhada associada a um desafio, ' +
+      'permitindo o acesso aos módulos já vinculados.'
+  })
+  @ApiParam({ name: 'id', description: 'ID da triagem detalhada', example: 'a3f1c9b2-12ab-4d9e-b123-9c2f12345678' })
+  @ApiResponse({ status: 200, description: 'Triagem detalhada retornada com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Triagem detalhada não encontrada.' })
+  @Get('/:id')
+  async get(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+    return this.detailedScreeningService.return(id, users.enterpriseId, users.type_user)
+  }
 
-    //*Atualizar triagem detalhada (somente o criador)
-    @Put(':id')
-    @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Atualizar triagem detalhada (somente o criador)' })
-    @ApiBody({ type: UpdateTriagemDto })
-    async update(@Param('id') id: string, @Body() data: UpdateTriagemDto, @CurrentUser('userId') userId: string) {
-        return this.detailedScreeningService.update(id, data, userId);
-    }
+  @ApiOperation({
+    summary: 'Listar triagens detalhadas',
+    description:
+      'ADMINISTRADOR: retorna todas as triagens detalhadas.\n' +
+      'USUÁRIO COMUM: retorna apenas as triagens da empresa vinculada ao usuário.',
+  })
+  @ApiResponse({ status: 200, description: 'Lista de triagens detalhadas retornada com sucesso.' })
+  @ApiResponse({ status: 403, description: 'Acesso negado.' })
+  @Get()
+  async findAll(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+    return this.detailedScreeningService.findAll(users.enterpriseId, users.type_user)
+  }
 
-    //*Deletar triagem detalhada (somente o criador)
-    @Delete(':id')
-    @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Deletar triagem detalhada (somente o criador)' })
-    async remove(@Param('id') id: string, @CurrentUser('userId') userId: string) {
-        return this.detailedScreeningService.remove(id, userId);
-    }
-
-    //*Enviar voto na triagem
-    @Post(':triagemId/vote')
-    @Roles('MANAGER', )
-    @ApiOperation({ summary: 'Enviar voto em uma triagem' })
-    @ApiBody({ type: CreateTriagemVotoDto })
-    async vote(@Param('triagemId') triagemId: string, @Body() data: CreateTriagemVotoDto, @CurrentUser('userId') userId: string) {
-        return this.detailedScreeningService.vote(triagemId, userId, data);
-    }
+  @Delete('/:id')
+  @ApiOperation({
+    summary: 'Deletar triagem detalhada completa',
+    description: 'Remove permanentemente uma triagem detalhada pelo seu ID único.'
+  })
+  @ApiParam({ name: 'id', description: 'ID da triagem detalhada', example: '550e8400-e29b-41d4-a716-446655440000' })
+  @ApiResponse({ status: 204, description: 'triagem removida com sucesso.' })
+  @ApiResponse({ status: 404, description: 'triagem não encontrada.' })
+  async delete(@Param('id') id: string) {
+    return this.detailedScreeningService.deleteScreening(id)
+  }
 
 }
 
