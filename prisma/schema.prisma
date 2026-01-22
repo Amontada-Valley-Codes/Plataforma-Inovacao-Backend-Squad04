@@ -41,8 +41,6 @@ model Users {
   checklist            checklist[]
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
-  TriagemDetalhada     TriagemDetalhada[]
-  TriagemVoto          TriagemVoto[]
   Tag                  Tag[]
   experimentation      experimentation[]
   passwordReset        PasswordReset?
@@ -98,25 +96,26 @@ model Match {
 }
 
 model Enterprise {
-  id              String            @id @default(uuid())
-  name            String
-  cnpj            String            @unique
-  sector          CompanySector
-  description     String
-  address         String
-  email           String            @unique
-  gestorEmail     String
-  numeroGestor    String
-  coverImage      Json? // foto de capa
-  profileImage    Json? // foto de perfil
-  status          request_status?   @default(PENDING)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  Convite         Convite[]
-  Users           Users[]
-  Challenge       Challenge[]
-  Comments_funnel Comments_funnel[]
-  Match           Match[]
+  id                 String              @id @default(uuid())
+  name               String
+  cnpj               String              @unique
+  sector             CompanySector
+  description        String
+  address            String
+  email              String              @unique
+  gestorEmail        String
+  numeroGestor       String
+  coverImage         Json? // foto de capa
+  profileImage       Json? // foto de perfil
+  status             request_status?     @default(PENDING)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  Convite            Convite[]
+  Users              Users[]
+  Challenge          Challenge[]
+  Comments_funnel    Comments_funnel[]
+  Match              Match[]
+  detailedScreenings DetailedScreening[]
 }
 
 enum CompanySector {
@@ -156,7 +155,7 @@ enum ChallengeStatus {
   APPROVE
   DISAPPROVE
   FUTURE_BACKLOG //BACKLOG DO FUTURO
-  PENDING  //status para aguardando ET
+  PENDING //status para aguardando ET
 }
 
 enum ChallengeArea {
@@ -173,57 +172,56 @@ enum ChallengeArea {
 }
 
 enum ProponentParticipation {
-  IDEATOR           //Apenas como idealizador
-  COLLABORATOR      //Colaborador ativo no desenvolvimento
-  PROJECT_LEAD      //Liderar o projeto
-  OBSERVER          //Atuar como mentor/consultor
-  NO_PARTICIPATION  //Não participar diretamente
+  IDEATOR //Apenas como idealizador
+  COLLABORATOR //Colaborador ativo no desenvolvimento
+  PROJECT_LEAD //Liderar o projeto
+  OBSERVER //Atuar como mentor/consultor
+  NO_PARTICIPATION //Não participar diretamente
 }
 
-
 model Challenge {
-  id                     String              @id @default(uuid())
-  name                   String   //titulo do desafio
-  proponentName          String   // Nome completo do proponente
-  proponentEmail         String   // E-mail do proponente
-  proponentArea          CompanySector   // Área/departamento do proponente
+  id             String        @id @default(uuid())
+  name           String //titulo do desafio
+  proponentName  String // Nome completo do proponente
+  proponentEmail String // E-mail do proponente
+  proponentArea  CompanySector // Área/departamento do proponente
 
-  problemDescription     String   // Descrição da dor ou problema identificado
-  problemDuration        String   // Há quanto tempo o problema existe
-  currentSolution        String   // Como o problema é resolvido atualmente
-  problemRelevance       String   // Relevância da dor (por que isso importa)
+  problemDescription String // Descrição da dor ou problema identificado
+  problemDuration    String // Há quanto tempo o problema existe
+  currentSolution    String // Como o problema é resolvido atualmente
+  problemRelevance   String // Relevância da dor (por que isso importa)
 
-  strategicObjective     ChallengeStrategicObjective[]   // Objetivo estratégico da organização atendido
-  currentIndicators      String   // Indicadores ou metas atuais da área
+  strategicObjective ChallengeStrategicObjective[] // Objetivo estratégico da organização atendido
+  currentIndicators  String // Indicadores ou metas atuais da área
 
-  expectedImpacts        String   // Impactos esperados com a implementação da ideia
-  involvedAreas          CompanySector[]   // Áreas envolvidas ou impactadas
+  expectedImpacts String // Impactos esperados com a implementação da ideia
+  involvedAreas   CompanySector[] // Áreas envolvidas ou impactadas
 
-  initialConstraints     String   // Restrições ou dependências iniciais
-  proponentParticipation ProponentParticipation   // Como o proponente deseja participar se aprovado
+  initialConstraints     String // Restrições ou dependências iniciais
+  proponentParticipation ProponentParticipation // Como o proponente deseja participar se aprovado
 
-  strategic_alignment    String? //alinhamento estrategico
-  innovative_potential   String? //potencial inovador
-  business_relevance     String? //relevancia para o negocio
+  strategic_alignment  String? //alinhamento estrategico
+  innovative_potential String? //potencial inovador
+  business_relevance   String? //relevancia para o negocio
 
-  visibility             ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
-  status                 ChallengeStatus     @default(GENERATION)
-  createdAt              DateTime            @default(now())
+  visibility ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
+  status     ChallengeStatus     @default(GENERATION)
+  createdAt  DateTime            @default(now())
 
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
 
-  Enterprise       Enterprise         @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId     String
-  Users            Users              @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId          String
-  checklist        checklist[]
-  experimentation  experimentation[]
-  Comments_funnel  Comments_funnel[]
-  Match            Match[]
-  TriagemDetalhada TriagemDetalhada[]
-  Tag              Tag[]
-  preScreenings    PreScreening[]
+  Enterprise        Enterprise          @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId      String
+  Users             Users               @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId           String
+  checklist         checklist[]
+  experimentation   experimentation[]
+  Comments_funnel   Comments_funnel[]
+  Match             Match[]
+  DetailedScreening DetailedScreening[]
+  Tag               Tag[]
+  preScreenings     PreScreening[]
 }
 
 model checklist {
@@ -395,50 +393,77 @@ enum TechnologyUsed {
   OTHER
 }
 
-model TriagemDetalhada {
-  id               String   @id @default(uuid())
-  api              String
-  tipoApi          TipoApi
-  stackes          String
-  numeroDeSprints  String
-  investimento     String
-  custo            String
-  beneficiosMensal String
-  pilarEstrategico String
-  principalRisco   String
-  mitigacao        String
-  responsavel      String
-  prazo            DateTime
-  problema         String
-  solucao          String
-  beneficios       String
+model DetailedScreening {
+  id String @id @default(uuid())
 
-  challenge   Challenge     @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  users       Users         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  challengeId String        @unique
-  userId      String
-  TriagemVoto TriagemVoto[]
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  challengeId String
+
+  enterpriseId       String?
+  Enterprise         Enterprise?          @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  immersionDocument  ImmersionDocument[]
+  conceptionDocument ConceptionDocument[]
 }
 
-model TriagemVoto {
-  id        String           @id @default(uuid())
-  user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
-  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id], onDelete: Cascade)
-  triagemId String
+model ImmersionDocument {
+  id          String          @id @default(uuid())
+  POV         String
+  HMW         String
+  stakeholder CompanySector[]
+  evidence    Json?
 
-  // Campos de avaliação
-  viabilidade_tecnica   Int
-  impacto_financeiro    Int
-  aderencia_estrategica Int
-  risco                 Int
+  // Relação com a Triagem Detalhada
+  screening   DetailedScreening @relation(fields: [screeningId], references: [id], onDelete: Cascade)
+  screeningId String
+
+  // O Documento de Imersão contém os nós da Árvore de Problemas
+  problemTree  ProblemTree[]
+  mapEmpathies MapEmpathy[]
 }
 
-enum TipoApi {
-  NENHUMA
-  API_EXTERNA
-  API_INTERNA
-  OUTRO
+model ProblemTree {
+  id          String @id @default(uuid())
+  description String
+
+  // Define o que este item é no contexto da árvore
+  type        TreeType
+  immersion   ImmersionDocument @relation(fields: [immersionId], references: [id], onDelete: Cascade)
+  immersionId String
+  // Relacionamento Pai -> Filho
+  parentId    String?
+  parent      ProblemTree?      @relation("TreeHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children    ProblemTree[]     @relation("TreeHierarchy")
+}
+
+enum TreeType {
+  PROBLEM // O tronco
+  CAUSE // Raízes e sub-raízes
+  EFFECT // Galhos e sub-galhos
+}
+
+model MapEmpathy {
+  id          String            @id @default(uuid())
+  listen      String?
+  see         String?
+  speakAndDo  String?
+  pains       String
+  gains       String
+  immersion   ImmersionDocument @relation(fields: [immersionId], references: [id], onDelete: Cascade)
+  immersionId String
+}
+
+model ConceptionDocument {
+  id                   String @id @default(uuid())
+  ProductOverview      Json?
+  SolutionAlternatives String
+  MakeorBuy            Json?
+  InitialRisks         String
+  TechnicalCapability  String
+  FinancialCapacity    String
+
+  // Relação com a Triagem Detalhada
+  screeningId String
+  screening   DetailedScreening @relation(fields: [screeningId], references: [id], onDelete: Cascade)
 }
 
 model PreScreening {
@@ -507,30 +532,29 @@ enum Context {
   KPIS
 }
 
-
 //**********************************************************************************************
 //Objetivos estrategicos
 model StrategicObjective {
-  id          String   @id @default(uuid())
+  id          String @id @default(uuid())
   title       String
   description String
 
-  challenges  ChallengeStrategicObjective[]
+  challenges ChallengeStrategicObjective[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model ChallengeStrategicObjective {
-  id                   String @id @default(uuid())
+  id String @id @default(uuid())
 
-  challengeId           String
-  strategicObjectiveId  String
+  challengeId          String
+  strategicObjectiveId String
 
-  challenge             Challenge          @relation(fields: [challengeId], references: [id])
-  strategicObjective    StrategicObjective  @relation(fields: [strategicObjectiveId], references: [id])
+  challenge          Challenge          @relation(fields: [challengeId], references: [id])
+  strategicObjective StrategicObjective @relation(fields: [strategicObjectiveId], references: [id])
 
-  createdAt             DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([challengeId, strategicObjectiveId])
 }
