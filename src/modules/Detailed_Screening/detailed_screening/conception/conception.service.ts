@@ -1,7 +1,6 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
 import { ConceptionDocumentDto, UpdateConceptionDto } from "../dto/ConceptionDocument.dto";
-
 @Injectable()
 export class ConceptionDocumentService {
     constructor(private readonly prisma: PrismaService) { }
@@ -53,4 +52,13 @@ export class ConceptionDocumentService {
             }
         })
     }
+
+    //*retorna documenta de concepção por ID
+    async getConception(id: string) {
+        const document = await this.prisma.conceptionDocument.findUnique({ where: { id } })
+        if (!document) throw new NotFoundException("Documento de concepção não encontrado.")
+        
+        return this.prisma.conceptionDocument.findUnique({ where: { id } })
+    }
+
 }
