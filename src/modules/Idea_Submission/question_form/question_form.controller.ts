@@ -1,110 +1,116 @@
 import {
   Controller,
   Post,
+  Get,
+  Delete,
   Body,
   Param,
-  Delete,
   Put,
+  Patch,
 } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
   ApiParam,
-  ApiBody,
   ApiResponse,
+  ApiBody,
 } from '@nestjs/swagger';
-
 import { QuestionFormService } from './question_form.service';
 import { CreateQuestionFormDto } from './dto/create-question_form.dto';
-import { UpdateQuestionFormDto } from './dto/update-question_form.dto';
-import { ReorderQuestionFormDto } from './dto/reorder_question_form.dto';
+import { ReorderQuestionsDto } from './dto/reorder_question_form.dto';
 
-@ApiTags('Form Questions')
-@Controller()
+@ApiTags('Question Form')
+@Controller('question-forms')
 export class QuestionFormController {
-  constructor(private service: QuestionFormService) { }
+  constructor(private readonly service: QuestionFormService) { }
 
-  @Post('forms/:formId/questions')
-  @ApiOperation({ summary: 'Criar uma pergunta para um formulário' })
-  @ApiParam({
-    name: 'formId',
-    description: 'ID do formulário',
-    example: 'a1b2c3d4-e5f6-7890-abcd-1234567890ab',
+  @Post()
+  @ApiOperation({
+    summary: 'Criar uma pergunta do formulário',
+    description:
+      'Cria uma nova pergunta vinculada a uma versão específica do formulário.',
   })
   @ApiBody({ type: CreateQuestionFormDto })
-  @ApiResponse({ status: 201, description: 'Pergunta criada com sucesso' })
-  @ApiResponse({ status: 404, description: 'Formulário não encontrado' })
-  create(
-    @Param('formId') formId: string,
-    @Body() dto: CreateQuestionFormDto,
-  ) {
-    return this.service.create(formId, dto);
-  }
-
-  @Put('questions/:id')
-  @ApiOperation({ summary: 'Atualizar uma pergunta' })
-  @ApiParam({
-    name: 'id',
-    description: 'ID da pergunta',
-    example: 'q1b2c3d4-e5f6-7890-abcd-1234567890ab',
+  @ApiResponse({
+    status: 201,
+    description: 'Pergunta criada com sucesso',
   })
-  @ApiBody({ type: UpdateQuestionFormDto })
-  @ApiResponse({ status: 200, description: 'Pergunta atualizada com sucesso' })
-  @ApiResponse({ status: 404, description: 'Pergunta não encontrada' })
-  update(@Param('id') id: string, @Body() dto: UpdateQuestionFormDto) {
-    return this.service.update(id, dto);
+  create(@Body() dto: CreateQuestionFormDto) {
+    return this.service.create(dto);
   }
 
-  @Delete('questions/:id')
-  @ApiOperation({ summary: 'Remover uma pergunta' })
-  @ApiParam({
-    name: 'id',
-    description: 'ID da pergunta',
-    example: 'q1b2c3d4-e5f6-7890-abcd-1234567890ab',
-  })
-  @ApiResponse({ status: 200, description: 'Pergunta removida com sucesso' })
-  @ApiResponse({ status: 404, description: 'Pergunta não encontrada' })
-  delete(@Param('id') id: string) {
-    return this.service.delete(id);
-  }
-
-  @Put(':formId/reorder')
+  @Get('version/:versionId')
   @ApiOperation({
-    summary: 'Reordenar perguntas do formulário',
+    summary: 'Listar perguntas por versão do formulário',
     description:
-      'Reordena as perguntas de um formulário. ' +
-      'Usado geralmente em funcionalidades de drag-and-drop.',
+      'Retorna todas as perguntas de uma versão do formulário, ordenadas pelo campo order.',
   })
   @ApiParam({
-    name: 'formId',
-    description: 'ID do formulário',
-    example: '6c6a0f1d-5fb0-48fe-90b1-423d69cb1126',
+    name: 'versionId',
+    description: 'ID da versão do formulário',
+    example: 'uuid-da-versao',
   })
-@ApiBody({
-  type: ReorderQuestionFormDto,
-})
   @ApiResponse({
     status: 200,
-    description: 'Perguntas reordenadas com sucesso',
+    description: 'Lista de perguntas retornada com sucesso',
+  })
+  findByVersion(@Param('versionId') versionId: string) {
+    return this.service.findByVersion(versionId);
+  }
+
+  @Put(':id')
+  @ApiOperation({
+    summary: 'Atualizar uma pergunta',
+    description:
+      'Atualiza parcialmente os dados de uma pergunta do formulário.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID da pergunta',
+    example: 'uuid-da-pergunta',
+  })
+  @ApiBody({
     schema: {
       example: {
-        success: true,
+        title: 'Qual é a sua idade atual?',
+        required: false,
+        order: 2,
+        options: { min: 0, max: 100 },
       },
     },
   })
   @ApiResponse({
-    status: 400,
-    description: 'Questões inválidas ou não pertencem ao formulário',
+    status: 200,
+    description: 'Pergunta atualizada com sucesso',
   })
-  @ApiResponse({
-    status: 404,
-    description: 'Formulário não encontrado',
-  })
-  reorder(
-    @Param('formId') formId: string,
-    @Body() dto: ReorderQuestionFormDto,
+  update(
+    @Param('id') id: string,
+    @Body() dto: Partial<CreateQuestionFormDto>,
   ) {
-    return this.service.reorder(formId, dto);
+    return this.service.update(id, dto);
   }
 
+  @Delete(':id')
+  @ApiOperation({
+    summary: 'Excluir uma pergunta',
+    description: 'Remove uma pergunta do formulário pelo ID.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID da pergunta',
+    example: 'uuid-da-pergunta',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Pergunta removida com sucesso',
+  })
+  delete(@Param('id') id: string) {
+    return this.service.delete(id);
+  }
+
+
+  @Patch('questions/reorder')
+  reorder(@Body() dto: ReorderQuestionsDto) {
+    return this.service.reorderQuestions(dto);
+  }
 }

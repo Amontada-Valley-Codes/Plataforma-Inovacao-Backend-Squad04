@@ -26,7 +26,10 @@ export class ChallengeService {
         const user = await this.prisma.users.findUnique({
             where: {id: usersId}
         })
+        console.log(user);
         if(!user) throw new NotFoundException('Usuario não encontrato')
+        if(!user.sector) throw new  NotFoundException('Area do Usuario não definido')
+        
 
         const foundStrategicObjectives = await this.prisma.strategicObjective.findMany({
             where: {
@@ -46,6 +49,7 @@ export class ChallengeService {
                 ...challengeData,
                 proponentName: user.name,
                 proponentEmail: user.email,
+                proponentArea: user.sector,
                 enterpriseId,
                 usersId,
 

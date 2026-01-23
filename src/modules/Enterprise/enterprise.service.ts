@@ -167,6 +167,27 @@ export class EnterpriseService {
         const profileImage = enterprise.profileImage as ImageObject;
         if (profileImage) await this.cloudinaryService.deleteImage(profileImage.public_id);
 
+        await this.prisma.$transaction(async (tx) => {
+            // 1️⃣ Apaga vínculos
+            await tx.challengeStrategicObjective.deleteMany({
+                where: {
+                    challenge: {
+                        enterpriseId: id,
+                    },
+                },
+            });
+
+            // 2️⃣ Apaga desafios
+            await tx.challenge.deleteMany({
+                where: { id },
+            });
+
+            // 3️⃣ Apaga enterprise
+            await tx.enterprise.delete({
+                where: { id: id },
+            });
+        });
+
         return await this.prisma.enterprise.delete({ where: { id } })
 
     }

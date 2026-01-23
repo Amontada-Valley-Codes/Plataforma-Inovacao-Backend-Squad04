@@ -16,16 +16,17 @@ import { MatchModule } from './Common/match/match.module';
 import { DetailedScreeningModule } from './modules/Detailed_Screening/detailed_screening/detailed_screening.module';
 import { TagsModule } from './modules/Ideation/tags/tags.module';
 import { StrategicObjectivesModule } from './modules/Pre-Screening/strategic_objectives/strategic_objectives.module';
-import { FormModule } from './modules/Idea_Submission/form/form.module';
-import { QuestionFormModule } from './modules/Idea_Submission/question_form/question_form.module';
 import { FormResponseModule } from './modules/Idea_Submission/form_response/form_response.module';
+import { FormTemplateModule } from './modules/Idea_Submission/form-template/form-template.module';
+import { FormTemplateVersionModule } from './modules/Idea_Submission/form-template-version/form-template-version.module';
+import { QuestionFormModule } from './modules/Idea_Submission/question_form/question_form.module';
 
 @Module({
   controllers: [],
   providers: [],
   imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
-    CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormModule,
-    QuestionFormModule, FormResponseModule]
+    CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
+    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule,]
 })
 export class AppModule { }

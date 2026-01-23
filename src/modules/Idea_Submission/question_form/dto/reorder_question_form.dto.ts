@@ -1,48 +1,31 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsArray,
-  IsInt,
+  IsNotEmpty,
   IsUUID,
-  Min,
-  ValidateNested,
+  ArrayMinSize,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 
-export class QuestionOrderDto {
+export class ReorderQuestionsDto {
   @ApiProperty({
-    description: 'ID da pergunta',
-    example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    description: 'ID da versão do template do formulário',
+    example: 'b1a7c6f4-9c21-4f4b-9b63-8e7a9a5f3d12',
   })
   @IsUUID()
-  id: string;
+  @IsNotEmpty()
+  versionId: string;
 
   @ApiProperty({
-    description: 'Nova posição da pergunta no formulário',
-    example: 1,
-    minimum: 1,
-  })
-  @IsInt()
-  @Min(1)
-  order: number;
-}
-
-export class ReorderQuestionFormDto {
-  @ApiProperty({
-    description: 'Lista com a nova ordem das perguntas',
-    type: () => [QuestionOrderDto],
+    description:
+      'Lista de IDs das questões na ordem final desejada',
     example: [
-      {
-        id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-        order: 1,
-      },
-      {
-        id: 'b2c3d4e5-f678-9012-abcd-ef1234567891',
-        order: 2,
-      },
+      'a3f1d9e2-7b44-4b8c-9f11-1c8e2a9c1234',
+      'c9b2a1e4-5d67-4a99-bf44-9a8e1b2c5678',
+      'f1e2d3c4-9a8b-7c6d-5e4f-3a2b1c0d9999',
     ],
   })
   @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => QuestionOrderDto)
-  orders: QuestionOrderDto[];
+  @ArrayMinSize(1)
+  @IsUUID('4', { each: true })
+  questionIds: string[];
 }

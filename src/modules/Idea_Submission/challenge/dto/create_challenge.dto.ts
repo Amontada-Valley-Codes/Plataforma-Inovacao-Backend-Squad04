@@ -12,13 +12,6 @@ export class createChallengeDto {
   @IsString()
   name: string;
 
-  @ApiProperty({
-    description: 'Área/departamento do proponente',
-    enum: CompanySector,
-  })
-  @IsEnum(CompanySector)
-  proponentArea: CompanySector;
-
   @ApiProperty({ description: 'Descrição do problema identificado' })
   @IsString()
   problemDescription: string;
