@@ -12,14 +12,6 @@ export class createChallengeDto {
   @IsString()
   name: string;
 
-  @ApiProperty({ description: 'Nome completo do proponente' })
-  @IsString()
-  proponentName: string;
-
-  @ApiProperty({ description: 'E-mail do proponente', example: 'proponente@empresa.com' })
-  @IsEmail()
-  proponentEmail: string;
-
   @ApiProperty({
     description: 'Área/departamento do proponente',
     enum: CompanySector,
