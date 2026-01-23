@@ -22,6 +22,7 @@ model Users {
   id           String      @id @default(uuid())
   name         String
   email        String      @unique
+  sector       CompanySector?
   phone        String?
   password     String?
   googleId     String?     @unique
@@ -119,24 +120,24 @@ model Enterprise {
 }
 
 enum CompanySector {
-  ADMINISTRATIVE
-  FINANCIAL
-  ACCOUNTING
-  LEGAL
-  HUMAN_RESOURCES
-  MARKETING
-  SALES
-  COMMERCIAL
-  SUPPLY
-  LOGISTICS
-  PRODUCTION
-  TECHNOLOGY
-  ENGINEERING
-  CUSTOMER_SERVICE
-  QUALITY
-  RESEARCH_DEVELOPMENT
-  HEALTH_SAFETY
-  OTHER
+  ADMINISTRATIVE        // Administrativo
+  FINANCIAL             // Financeiro
+  ACCOUNTING            // Contábil
+  LEGAL                 // Jurídico
+  HUMAN_RESOURCES       // Recursos Humanos
+  MARKETING             // Marketing
+  SALES                 // Vendas
+  COMMERCIAL            // Comercial
+  SUPPLY                // Suprimentos
+  LOGISTICS             // Logística
+  PRODUCTION            // Produção
+  TECHNOLOGY            // Tecnologia
+  ENGINEERING           // Engenharia
+  CUSTOMER_SERVICE      // Atendimento ao Cliente
+  QUALITY               // Qualidade
+  RESEARCH_DEVELOPMENT  // Pesquisa e Desenvolvimento
+  HEALTH_SAFETY         // Saúde e Segurança
+  OTHER                 // Outros
 }
 
 enum ChallengeVisibility {
