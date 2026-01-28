@@ -1,53 +1,57 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateQuestionFormDto } from './dto/create-question_form.dto';
-import { UpdateQuestionFormDto } from './dto/update-question_form.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { ReorderQuestionFormDto } from './dto/reorder_question_form.dto';
+import { ReorderQuestionsDto } from './dto/reorder_question_form.dto';
 
 @Injectable()
 export class QuestionFormService {
   constructor(private prisma: PrismaService) { }
 
-  async create(formId: string, dto: CreateQuestionFormDto) {
-    return this.prisma.$transaction(async (tx) => {
-      // 🔒 Busca a última pergunta dentro da transação
-      const lastQuestion = await tx.questionForm.findFirst({
-        where: { formId },
-        orderBy: { order: 'desc' },
-        select: { order: true },
-      });
+  async create(data: CreateQuestionFormDto) {
+    const { versionId, ...rest } = data;
 
-      const nextOrder = lastQuestion ? lastQuestion.order + 1 : 1;
+    // Busca a última ordem dessa versão
+    const lastQuestion = await this.prisma.questionForm.findFirst({
+      where: { versionId },
+      orderBy: { order: 'desc' },
+      select: { order: true },
+    });
 
-      return tx.questionForm.create({
-        data: {
-          title: dto.title,
-          type: dto.type,
-          required: dto.required ?? false,
-          options: dto.options,
-          formId,
-          order: nextOrder,
-        },
-      });
+    // Próxima ordem
+    const nextOrder = lastQuestion ? lastQuestion.order + 1 : 1;
+
+    // Cria a questão
+    return this.prisma.questionForm.create({
+      data: {
+        ...rest,
+        versionId,
+        order: nextOrder,
+      },
     });
   }
 
+  async findByVersion(versionId: string) {
+    return await this.prisma.questionForm.findMany({
+      where: { versionId },
+      orderBy: { order: 'asc' },
+    });
+  }
 
-  async update(id: string, dto: UpdateQuestionFormDto) {
-    return this.prisma.questionForm.update({
+  async update(id: string, data: Partial<CreateQuestionFormDto>) {
+    return await this.prisma.questionForm.update({
       where: { id },
-      data: dto,
+      data,
     });
   }
 
   async delete(id: string) {
-    return this.prisma.$transaction(async (tx) => {
-      // 1️⃣ Busca a questão que será apagada
+    await this.prisma.$transaction(async (tx) => {
+      // Busca a questão
       const question = await tx.questionForm.findUnique({
         where: { id },
         select: {
           id: true,
-          formId: true,
+          versionId: true,
           order: true,
         },
       });
@@ -56,59 +60,107 @@ export class QuestionFormService {
         throw new NotFoundException('Questão não encontrada');
       }
 
-      // 2️⃣ Apaga a questão
+      const { versionId, order } = question;
+
+      // Deleta a questão
       await tx.questionForm.delete({
         where: { id },
       });
 
-      // 3️⃣ Reordena as próximas
-      await tx.questionForm.updateMany({
+      // Busca as questões que vêm depois
+      const questionsToReorder = await tx.questionForm.findMany({
         where: {
-          formId: question.formId,
-          order: {
-            gt: question.order,
-          },
+          versionId,
+          order: { gt: order },
         },
-        data: {
-          order: {
-            decrement: 1,
-          },
-        },
-      });
-
-      return { success: true };
-    });
-  }
-
-  async reorder(formId: string, dto: ReorderQuestionFormDto) {
-    const { orders } = dto;
-
-    return this.prisma.$transaction(async (tx) => {
-      // 1️⃣ Valida se todas as questões pertencem ao formulário
-      const questions = await tx.questionForm.findMany({
-        where: {
-          id: { in: orders.map((o) => o.id) },
-          formId,
-        },
+        orderBy: { order: 'asc' },
         select: { id: true },
       });
 
-      if (questions.length !== orders.length) {
-        throw new BadRequestException(
-          'Uma ou mais questões não pertencem a este formulário',
-        );
-      }
+      if (!questionsToReorder.length) return;
 
-      // 2️⃣ Atualiza a ordem (uma a uma para evitar conflito de índice único)
-      for (const item of orders) {
-        await tx.questionForm.update({
-          where: { id: item.id },
-          data: { order: item.order },
-        });
-      }
+      // Descobre um baseOrder seguro
+      const maxOrder = await tx.questionForm.aggregate({
+        where: { versionId },
+        _max: { order: true },
+      });
 
-      return { success: true };
+      const baseOrder = (maxOrder._max.order ?? 0) + 1000;
+
+      // Move para faixa temporária
+      await Promise.all(
+        questionsToReorder.map((q, index) =>
+          tx.questionForm.update({
+            where: { id: q.id },
+            data: { order: baseOrder + index },
+          }),
+        ),
+      );
+
+      // Aplica a ordem correta (fecha o buraco)
+      await Promise.all(
+        questionsToReorder.map((q, index) =>
+          tx.questionForm.update({
+            where: { id: q.id },
+            data: { order: order + index },
+          }),
+        ),
+      );
     });
 
+    return { message: 'Questão removida e ordem ajustada com sucesso' };
   }
+
+
+  async reorderQuestions(dto: ReorderQuestionsDto) {
+    const { versionId, questionIds } = dto;
+
+    const questions = await this.prisma.questionForm.findMany({
+      where: {
+        id: { in: questionIds },
+        versionId,
+      },
+      select: { id: true },
+    });
+
+    if (questions.length !== questionIds.length) {
+      throw new BadRequestException(
+        'Uma ou mais questões não pertencem a esta versão',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      // Descobre o maior order atual da versão
+      const maxOrder = await tx.questionForm.aggregate({
+        where: { versionId },
+        _max: { order: true },
+      });
+
+      const baseOrder = (maxOrder._max.order ?? 0) + 1000;
+
+      // Move para uma faixa temporária segura
+      await Promise.all(
+        questionIds.map((id, index) =>
+          tx.questionForm.update({
+            where: { id },
+            data: { order: baseOrder + index },
+          }),
+        ),
+      );
+
+      // Aplica a ordem final correta
+      await Promise.all(
+        questionIds.map((id, index) =>
+          tx.questionForm.update({
+            where: { id },
+            data: { order: index + 1 },
+          }),
+        ),
+      );
+    });
+
+    return { message: 'Questões reordenadas com sucesso' };
+  }
+
+
 }

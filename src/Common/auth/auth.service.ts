@@ -4,6 +4,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { CompanySector } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
@@ -42,7 +43,7 @@ export class AuthService {
     }
 
     //*Registrar usuario e com token
-    async register(data: { name: string, email: string, phone: string, password: string, token: string, }) {
+    async register(data: { name: string, email: string, phone: string, password: string, token: string, sector: CompanySector,}) {
         const invite = await this.prisma.convite.findUnique({ where: { token: data.token } });
 
         if (!invite) throw new BadRequestException('Convite inválido');
@@ -56,12 +57,13 @@ export class AuthService {
                 name: data.name,
                 phone: data.phone,
                 email: invite.email,
+                sector: data.sector,
                 password: hashedPassword,
                 type_user: invite.type_user,
                 enterpriseId: invite.enterpriseId,
                 startupId: invite.startupId
             },
-            select: { id: true, name: true, email: true, type_user: true, enterpriseId: true, startupId: true },
+            select: { id: true, name: true, email: true, type_user: true, enterpriseId: true, startupId: true, sector: true, },
         });
 
         await this.prisma.convite.update({

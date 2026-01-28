@@ -1,42 +1,51 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsInt, IsOptional, IsString } from 'class-validator';
 import { QuestionType } from '@prisma/client';
+import { IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateQuestionFormDto {
   @ApiProperty({
-    description: 'Título da pergunta',
+    description: 'Título da pergunta exibida no formulário',
     example: 'Qual é a sua idade?',
   })
   @IsString()
+  @IsNotEmpty()
   title: string;
 
   @ApiProperty({
     description: 'Tipo da pergunta',
     enum: QuestionType,
-    example: QuestionType.TEXT,
+    example: QuestionType.NUMBER,
   })
   @IsEnum(QuestionType)
+  @IsNotEmpty()
   type: QuestionType;
 
   @ApiPropertyOptional({
     description: 'Indica se a pergunta é obrigatória',
     example: true,
+    default: false,
   })
-  @IsOptional()
   @IsBoolean()
+  @IsNotEmpty()
   required?: boolean;
 
-  // @ApiProperty({
-  //   description: 'Ordem da pergunta no formulário',
-  //   example: 1,
-  // })
-  // @IsInt()
-  // order: number;
-
   @ApiPropertyOptional({
-    description: 'Opções da pergunta (ex: múltipla escolha)',
-    example: ['Opção A', 'Opção B'],
+    description:
+      'Opções adicionais da pergunta (usado para SELECT, OPTION ou CHECKBOX)',
+    example: {
+      options: ['Opção 1', 'Opção 2', 'Opção 3'],
+    },
   })
   @IsOptional()
   options?: any;
+
+  @ApiProperty({
+    description: 'ID da versão do formulário à qual a pergunta pertence',
+    example: 'a3f1b9e4-7f12-4b89-9a2c-1f8a9c4d1234',
+  })
+  @IsString()
+  @IsNotEmpty()
+  versionId: string;
 }
+
+

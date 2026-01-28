@@ -1,9 +1,10 @@
 import {
     IsArray,
-    IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MinLength
+    IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Matches, MinLength
 } from 'class-validator'
 
 import { ApiProperty } from '@nestjs/swagger'
+import { CompanySector } from '@prisma/client';
 
 export class RegisterUserDto {
 
@@ -34,6 +35,15 @@ export class RegisterUserDto {
     )
     phone: string;
 
+    @ApiProperty({
+        description: 'Setor da empresa do usuário',
+        enum: CompanySector,
+        example: CompanySector.OTHER,
+    })
+    @IsNotEmpty({ message: 'O Setor é Obrigatorio.' })
+    @IsEnum(CompanySector)
+    sector: CompanySector;
+
     @ApiProperty({ example: 'senha123', description: 'Senha com no mínimo 6 caracteres' })
     @IsString()
     @MinLength(6, { message: 'A senha deve ter ao menos 6 caracteres.' })
@@ -43,14 +53,14 @@ export class RegisterUserDto {
     @IsString()
     token: string
 
-        // Adicionado para evitar o erro de validação (mesmo que não seja usado diretamente)
-  @ApiProperty({
-    type: 'array',
-    items: { type: 'string', format: 'binary' },
-    required: false,
-    description: 'Imagens (até 3)',
-  })
-  @IsOptional()
-  @IsArray()
-  images?: any[];
+    // Adicionado para evitar o erro de validação (mesmo que não seja usado diretamente)
+    @ApiProperty({
+        type: 'array',
+        items: { type: 'string', format: 'binary' },
+        required: false,
+        description: 'Imagens (até 3)',
+    })
+    @IsOptional()
+    @IsArray()
+    images?: any[];
 }

@@ -5,6 +5,7 @@ import { ApiBadRequestResponse, ApiBody, ApiConflictResponse, ApiCreatedResponse
 import { LoginResponseDto } from "./dto/login-response.dto";
 import { RegisterUserDto } from "./dto/register-user.dto";
 import { ResetPasswordDto } from "./dto/reset-password.dto";
+import { CompanySector } from "@prisma/client";
 
 @Controller('auth')
 export class AuthController {
@@ -25,11 +26,17 @@ export class AuthController {
     description: 'formulário registro de usuario',
     schema: {
       type: 'object',
-      required: ['name', 'email', 'phone', 'password', 'token', 'images'],
+      required: ['name', 'email', 'phone', 'password', 'token', 'images', 'sector'],
       properties: {
         name: { type: 'string', example: 'flávia' },
         email: { type: 'string', example: 'monteiroflaviaeduarda2gmail.com' },
         phone: { type: 'string', example: '11999999999' },
+        sector: {
+        type: 'string',
+        enum: Object.values(CompanySector),
+        example: CompanySector.OTHER, 
+        description: 'Setor da empresa do usuário',
+      },
         password: { type: 'string', example: 'senha123' },
         token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9' }
       },

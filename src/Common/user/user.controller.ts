@@ -7,7 +7,7 @@ import { UserService } from './user.service';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
 import { Roles } from 'src/Common/decorators/roles.decorator';
-import { typeUser } from '@prisma/client';
+import { CompanySector, typeUser } from '@prisma/client';
 import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -17,7 +17,7 @@ export class UserController {
     constructor(private UserService: UserService) { }
 
     // ATUALIZAR USUÁRIO
-    @Roles('ADMINISTRATOR', 'COLLABORATOR', 'MANAGER','STARTUP')
+    @Roles('ADMINISTRATOR', 'COLLABORATOR', 'MANAGER', 'STARTUP')
     @Put()
     @ApiConsumes('multipart/form-data')
     @ApiOperation({ summary: 'Atualizar um usuário e adicionar  imagem' })
@@ -30,6 +30,12 @@ export class UserController {
                 email: { type: 'string', example: 'monteiroflaviaeduarda@gmail.com' },
                 phone: { type: 'string', example: '11999999999' },
                 password: { type: 'string', example: '123senha' },
+                sector: {
+                    type: 'string',
+                    enum: Object.values(CompanySector),
+                    example: CompanySector.OTHER,
+                    description: 'Setor da empresa do usuário',
+                },
                 images: {
                     type: 'string',
                     format: 'binary',
@@ -70,7 +76,7 @@ export class UserController {
 
     //* retorna todos os usuarios (admin tem acesso a todos e gestores apenas os de sua empresa)
     @Get()
-    @Roles('ADMINISTRATOR', 'MANAGER', )
+    @Roles('ADMINISTRATOR', 'MANAGER',)
     @ApiOperation({ summary: 'Listar todos os usuários' })
     async findAll(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
         return await this.UserService.findAll(users.enterpriseId, users.type_user);

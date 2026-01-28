@@ -1,7 +1,7 @@
 import {
   Controller,
-  Get,
   Post,
+  Get,
   Body,
   Param,
 } from '@nestjs/common';
@@ -10,57 +10,69 @@ import {
   ApiOperation,
   ApiParam,
   ApiBody,
-  ApiCreatedResponse,
-  ApiOkResponse,
+  ApiResponse,
 } from '@nestjs/swagger';
-
 import { FormResponseService } from './form_response.service';
 import { CreateFormResponseDto } from './dto/create-form_response.dto';
-import { UpdateFormResponseDto } from './dto/update-form_response.dto';
 
-@ApiTags('Form Responses')
-@Controller('forms/:formId/responses')
+@ApiTags('Form Response')
+@Controller('form-responses')
 export class FormResponseController {
-  constructor(private service: FormResponseService) {}
+  constructor(private readonly service: FormResponseService) { }
 
   @Post()
   @ApiOperation({
-    summary: 'Criar respostas para um formulário',
-    description: 'Cria um conjunto de respostas vinculadas a um formulário específico',
-  })
-  @ApiParam({
-    name: 'formId',
-    description: 'ID do formulário',
-    example: 'form_123',
+    summary: 'Enviar resposta de formulário',
+    description:
+      'Cria uma resposta de formulário vinculada a um desafio, incluindo as respostas de cada pergunta.',
   })
   @ApiBody({
     type: CreateFormResponseDto,
-    description: 'Dados das respostas do formulário',
+    examples: {
+      example1: {
+        summary: 'Envio de resposta',
+        value: {
+          challengeFormId: 'uuid-do-challenge-form',
+          answers: [
+            {
+              questionId: 'uuid-da-pergunta-1',
+              value: '25',
+            },
+            {
+              questionId: 'uuid-da-pergunta-2',
+              value: 'Masculino',
+            },
+          ],
+        },
+      },
+    },
   })
-  @ApiCreatedResponse({
-    description: 'Respostas criadas com sucesso',
+  @ApiResponse({
+    status: 201,
+    description: 'Resposta do formulário enviada com sucesso',
   })
-  create(
-    @Param('formId') formId: string,
-    @Body() dto: CreateFormResponseDto,
-  ) {
-    return this.service.create(formId, dto);
+  create(@Body() dto: CreateFormResponseDto) {
+    return this.service.create(dto);
   }
 
-  @Get()
+  @Get('challenge-form/:challengeFormId')
   @ApiOperation({
     summary: 'Listar respostas de um formulário',
-    description: 'Retorna todas as respostas associadas a um formulário',
+    description:
+      'Retorna todas as respostas enviadas para um formulário de desafio específico.',
   })
   @ApiParam({
-    name: 'formId',
-    description: 'ID do formulário',
-    example: 'form_123',
+    name: 'challengeFormId',
+    description: 'ID do formulário vinculado ao desafio',
+    example: 'uuid-do-challenge-form',
   })
-  @ApiOkResponse({
+  @ApiResponse({
+    status: 200,
     description: 'Lista de respostas retornada com sucesso',
   })
-  list(@Param('formId') formId: string) {
-    return this.service.listByForm(formId);
+  findByChallengeForm(
+    @Param('challengeFormId') challengeFormId: string,
+  ) {
+    return this.service.findByChallengeForm(challengeFormId);
   }
 }
