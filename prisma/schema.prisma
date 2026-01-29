@@ -34,6 +34,7 @@ model Users {
   Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
+  ideiaDecisions       IdeiaDecision[]
   ideia                Ideia[]
   IdeaLike             IdeaLike[]
   challenge            Challenge[]
@@ -258,6 +259,9 @@ model Ideia {
   users         Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
   IdeaLike      IdeaLike[]
   Comment_ideia Comment_ideia[]
+  decisions     IdeiaDecision[]
+  onePage       OnePageSolution?
+
 
   @@unique([userId, challengeId])
 }
@@ -266,6 +270,7 @@ enum statusIdeia {
   PENDING
   APPROVED
   REJECTED
+  ADJUSTMENT_REQUESTED
 }
 
 model Tag {
@@ -538,59 +543,58 @@ model ChallengeStrategicObjective {
 //formulario
 
 model Form {
-  id          String   @id @default(uuid())
+  id String @id @default(uuid())
 
   challengeId String
   challenge   Challenge @relation(fields: [challengeId], references: [id])
 
-  questions   QuestionForm[]
-  responses   FormResponse[]
+  questions QuestionForm[]
+  responses FormResponse[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("Form")
 }
 
-
 //perguntas editáveis do formulário
 model QuestionForm {
-  id          String  @id @default(uuid())
-  title       String
-  type        QuestionType
-  required    Boolean @default(false)   //Obrigatoriedade
-  order       Int
+  id       String       @id @default(uuid())
+  title    String
+  type     QuestionType
+  required Boolean      @default(false) //Obrigatoriedade
+  order    Int
 
-  options     Json?   // Ex: ["Sim", "Não"] para select/radio
+  options Json? // Ex: ["Sim", "Não"] para select/radio
 
-  formId      String
-  form        Form    @relation(fields: [formId], references: [id], onDelete: Cascade)
+  formId String
+  form   Form   @relation(fields: [formId], references: [id], onDelete: Cascade)
 
-  responses   QuestionResponse[]
+  responses QuestionResponse[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@map("QuestionForm")
   @@unique([formId, order])
+  @@map("QuestionForm")
 }
 
 enum QuestionType {
-  TEXT            //TEXTO
-  NUMBER          //NÚMERO
-  SELECT          //SELECIONAR
-  OPTION          //OPÇÃO
-  CHECKBOX        //CAIXA DE SELEÇÃO
+  TEXT //TEXTO
+  NUMBER //NÚMERO
+  SELECT //SELECIONAR
+  OPTION //OPÇÃO
+  CHECKBOX //CAIXA DE SELEÇÃO
 }
 
 //respostas enviadas pelos usuários
 model FormResponse {
-  id        String @id @default(uuid())
+  id String @id @default(uuid())
 
-  formId    String
-  form      Form   @relation(fields: [formId], references: [id])
+  formId String
+  form   Form   @relation(fields: [formId], references: [id])
 
-  answers   QuestionResponse[] //respostas
+  answers QuestionResponse[] //respostas
 
   createdAt DateTime @default(now())
 
@@ -599,16 +603,75 @@ model FormResponse {
 
 //resposta de cada pergunta
 model QuestionResponse {
-  id              String @id @default(uuid())
+  id String @id @default(uuid())
 
-  formResponseId  String
-  formResponse    FormResponse @relation(fields: [formResponseId], references: [id])
+  formResponseId String
+  formResponse   FormResponse @relation(fields: [formResponseId], references: [id])
 
-  questionId      String
-  question        QuestionForm @relation(fields: [questionId], references: [id])
+  questionId String
+  question   QuestionForm @relation(fields: [questionId], references: [id])
 
-  value           String // resposta salva como string (flexível)
+  value String // resposta salva como string (flexível)
 
   @@map("QuestionResponse")
 }
 
+model IdeiaDecision {
+  id      String @id @default(uuid())
+  ideiaId String
+  ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+
+  decidedById String
+  decidedBy   Users  @relation(fields: [decidedById], references: [id])
+
+  decision      IdeiaDecisionType
+  justification String?
+
+  createdAt DateTime @default(now())
+
+  @@index([ideiaId])
+}
+
+enum IdeiaDecisionType {
+  APPROVED
+  REJECTED
+  ADJUSTMENT_REQUESTED
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  ideiaId   String
+  type      String
+  message   String
+  justification String?
+  createdAt DateTime @default(now())
+}
+
+enum InitiativeVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+model OnePageSolution {
+  id String @id @default(uuid())
+
+  ideiaId String @unique
+  ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+
+  // US 3.3.1
+  valueProposition String @db.VarChar(500)
+
+  // US 3.3.2 — esforço x impacto
+  impactEvaluation Json
+
+  // US 3.3.3 — ICE configurável
+  iceConfiguration Json
+  finalIceScore    Float?
+  cutoffApproved   Boolean?
+
+  // US 3.3.4
+  visibility InitiativeVisibility
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

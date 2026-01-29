@@ -19,6 +19,10 @@ import { StrategicObjectivesModule } from './modules/Pre-Screening/strategic_obj
 import { FormModule } from './modules/Idea_Submission/form/form.module';
 import { QuestionFormModule } from './modules/Idea_Submission/question_form/question_form.module';
 import { FormResponseModule } from './modules/Idea_Submission/form_response/form_response.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { NotificationsModule } from './Common/notifications/notifications.module';
+import { IdeaDecisionModule } from './Common/ideia-decision/ideiaDecision.module';
+import { OnePageModule } from './Common/one-page/one-page.module';
 
 @Module({
   controllers: [],
@@ -26,6 +30,6 @@ import { FormResponseModule } from './modules/Idea_Submission/form_response/form
   imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormModule,
-    QuestionFormModule, FormResponseModule]
+    QuestionFormModule, FormResponseModule, EventEmitterModule.forRoot(),  IdeaDecisionModule, NotificationsModule, OnePageModule,]
 })
 export class AppModule { }
