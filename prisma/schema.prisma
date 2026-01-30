@@ -43,31 +43,79 @@ model Users {
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
   Tag                  Tag[]
-  experimentation      experimentation[]
+  // experimentation      experimentation[]
   passwordReset        PasswordReset?
 }
 
+model Poc {
+  id            String          @id @default(uuid())
+  objective     String
+  scope         String
+  pocHypotheses PocHypotheses[]
+  poCIndicators PoCIndicator[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  experimentationId String          @unique
+  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+}
+
+model PocHypotheses {
+  id          String           @id @default(uuid())
+  description String // texto da hipótese
+  status      HypothesisStatus @default(PENDING)
+
+  pocId String
+  poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
+}
+
+enum HypothesisStatus {
+  PENDING
+  VALIDATED
+  INVALIDATED
+}
+
+model PoCIndicator {
+  id String @id @default(uuid())
+
+  // Dados próprios quando NÃO reutilizar KPI
+  name   String // nome do indicador (ex: Taxa de adesão)
+  target String? // meta opcional (ex: 80%, 100 usuários, etc)
+
+  pocId String
+  poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
+
+  // Se quiser reaproveitar KPIs do MVP no futuro
+  // Relação com KPI (opcional)
+  kpiId String?
+  kpi   Kpis?   @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
 model experimentation {
-  id              String    @id @default(uuid())
-  objective       String
-  minDelivery     String
-  deadline        String
-  testEnvironment String
-  maturityLevel   Int
-  responsible     Json
-  challengeId     String    @unique
-  challenge       Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId         String
-  Kpis            Kpis[]
+  id          String    @id @default(uuid())
+  // objective       String
+  // minDelivery     String
+  // deadline        String
+  // testEnvironment String
+  // maturityLevel   Int
+  // responsible     Json
+  challengeId String    @unique
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  // users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  // usersId         String
+  // Kpis            Kpis[]
+  poc         Poc?
 }
 
 model Kpis {
-  id                String          @id @default(uuid())
-  name              String
-  target            String?
-  experimentationId String
-  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  id            String         @id @default(uuid())
+  name          String
+  target        String?
+  // experimentationId String
+  // experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  poCIndicators PoCIndicator[]
 }
 
 enum request_status {

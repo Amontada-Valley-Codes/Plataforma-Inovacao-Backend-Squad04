@@ -2,10 +2,11 @@ import { Module } from '@nestjs/common';
 import { ExperimentationService } from './experimentation.service';
 import { ExperimentationController } from './experimentation.controller';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { KpisController } from './kpis.controller';
+import { PocController } from './poc/poc.controller';
+import { PocService } from './poc/poc.service';
 
 @Module({
-  providers: [ExperimentationService, PrismaService],
-  controllers: [ExperimentationController,KpisController]
+  providers: [ExperimentationService, PrismaService, PocService],
+  controllers: [ExperimentationController, PocController]
 })
-export class ExperimentationModule {}
+export class ExperimentationModule { }
