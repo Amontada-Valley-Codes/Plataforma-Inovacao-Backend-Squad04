@@ -1,9 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from "@nestjs/common";
 import { PocService } from "./poc.service";
-import { ApiBody, ApiOperation, ApiParam, ApiResponse } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse } from "@nestjs/swagger";
 import { createPocDto, createPocHypothesesDto, createPocIndicatorDto, UpdatePocDto, UpdatePocHypothesesDto, UpdatePocIndicatorDto } from "../dto/poc.dto";
+import { JwtAuthGuard } from "src/Common/auth/guards/jwt.guard";
+import { RolesGuard } from "src/Common/auth/guards/roles.guard";
 
-
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('experimentation')
 export class PocController {
   constructor(private readonly service: PocService) { }
