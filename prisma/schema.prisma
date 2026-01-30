@@ -42,31 +42,79 @@ model Users {
   Comments_funnel      Comments_funnel[]
   Comments_funnel_Like Comments_funnel_Like[]
   Tag                  Tag[]
-  experimentation      experimentation[]
+  // experimentation      experimentation[]
   passwordReset        PasswordReset?
 }
 
+model Poc {
+  id            String          @id @default(uuid())
+  objective     String
+  scope         String
+  pocHypotheses PocHypotheses[]
+  poCIndicators PoCIndicator[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  experimentationId String          @unique
+  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+}
+
+model PocHypotheses {
+  id          String           @id @default(uuid())
+  description String // texto da hipótese
+  status      HypothesisStatus @default(PENDING)
+
+  pocId String
+  poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
+}
+
+enum HypothesisStatus {
+  PENDING
+  VALIDATED
+  INVALIDATED
+}
+
+model PoCIndicator {
+  id String @id @default(uuid())
+
+  // Dados próprios quando NÃO reutilizar KPI
+  name   String // nome do indicador (ex: Taxa de adesão)
+  target String? // meta opcional (ex: 80%, 100 usuários, etc)
+
+  pocId String
+  poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
+
+  // Se quiser reaproveitar KPIs do MVP no futuro
+  // Relação com KPI (opcional)
+  kpiId String?
+  kpi   Kpis?   @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
 model experimentation {
-  id              String    @id @default(uuid())
-  objective       String
-  minDelivery     String
-  deadline        String
-  testEnvironment String
-  maturityLevel   Int
-  responsible     Json
-  challengeId     String    @unique
-  challenge       Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId         String
-  Kpis            Kpis[]
+  id          String    @id @default(uuid())
+  // objective       String
+  // minDelivery     String
+  // deadline        String
+  // testEnvironment String
+  // maturityLevel   Int
+  // responsible     Json
+  challengeId String    @unique
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  // users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  // usersId         String
+  // Kpis            Kpis[]
+  poc         Poc?
 }
 
 model Kpis {
-  id                String          @id @default(uuid())
-  name              String
-  target            String?
-  experimentationId String
-  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  id            String         @id @default(uuid())
+  name          String
+  target        String?
+  // experimentationId String
+  // experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  poCIndicators PoCIndicator[]
 }
 
 enum request_status {
@@ -211,17 +259,17 @@ model Challenge {
   updatedAt DateTime @updatedAt
   Ideia     Ideia[]
 
-  Enterprise       Enterprise         @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId     String
-  Users            Users              @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId          String
-  checklist        checklist[]
-  experimentation  experimentation[]
-  Comments_funnel  Comments_funnel[]
-  Match            Match[]
-  Tag              Tag[]
-  preScreenings    PreScreening[]
-  forms            Form[]
+  Enterprise        Enterprise          @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId      String
+  Users             Users               @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId           String
+  checklist         checklist[]
+  experimentation   experimentation[]
+  Comments_funnel   Comments_funnel[]
+  Match             Match[]
+  Tag               Tag[]
+  preScreenings     PreScreening[]
+  forms             Form[]
   DetailedScreening DetailedScreening[]
 }
 
@@ -564,59 +612,58 @@ model ChallengeStrategicObjective {
 //formulario
 
 model Form {
-  id          String   @id @default(uuid())
+  id String @id @default(uuid())
 
   challengeId String
   challenge   Challenge @relation(fields: [challengeId], references: [id])
 
-  questions   QuestionForm[]
-  responses   FormResponse[]
+  questions QuestionForm[]
+  responses FormResponse[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("Form")
 }
 
-
 //perguntas editáveis do formulário
 model QuestionForm {
-  id          String  @id @default(uuid())
-  title       String
-  type        QuestionType
-  required    Boolean @default(false)   //Obrigatoriedade
-  order       Int
+  id       String       @id @default(uuid())
+  title    String
+  type     QuestionType
+  required Boolean      @default(false) //Obrigatoriedade
+  order    Int
 
-  options     Json?   // Ex: ["Sim", "Não"] para select/radio
+  options Json? // Ex: ["Sim", "Não"] para select/radio
 
-  formId      String
-  form        Form    @relation(fields: [formId], references: [id], onDelete: Cascade)
+  formId String
+  form   Form   @relation(fields: [formId], references: [id], onDelete: Cascade)
 
-  responses   QuestionResponse[]
+  responses QuestionResponse[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@map("QuestionForm")
   @@unique([formId, order])
+  @@map("QuestionForm")
 }
 
 enum QuestionType {
-  TEXT            //TEXTO
-  NUMBER          //NÚMERO
-  SELECT          //SELECIONAR
-  OPTION          //OPÇÃO
-  CHECKBOX        //CAIXA DE SELEÇÃO
+  TEXT //TEXTO
+  NUMBER //NÚMERO
+  SELECT //SELECIONAR
+  OPTION //OPÇÃO
+  CHECKBOX //CAIXA DE SELEÇÃO
 }
 
 //respostas enviadas pelos usuários
 model FormResponse {
-  id        String @id @default(uuid())
+  id String @id @default(uuid())
 
-  formId    String
-  form      Form   @relation(fields: [formId], references: [id])
+  formId String
+  form   Form   @relation(fields: [formId], references: [id])
 
-  answers   QuestionResponse[] //respostas
+  answers QuestionResponse[] //respostas
 
   createdAt DateTime @default(now())
 
@@ -625,16 +672,15 @@ model FormResponse {
 
 //resposta de cada pergunta
 model QuestionResponse {
-  id              String @id @default(uuid())
+  id String @id @default(uuid())
 
-  formResponseId  String
-  formResponse    FormResponse @relation(fields: [formResponseId], references: [id])
+  formResponseId String
+  formResponse   FormResponse @relation(fields: [formResponseId], references: [id])
 
-  questionId      String
-  question        QuestionForm @relation(fields: [questionId], references: [id])
+  questionId String
+  question   QuestionForm @relation(fields: [questionId], references: [id])
 
-  value           String // resposta salva como string (flexível)
+  value String // resposta salva como string (flexível)
 
   @@map("QuestionResponse")
 }
-
