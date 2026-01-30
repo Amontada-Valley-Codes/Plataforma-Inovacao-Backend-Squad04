@@ -19,19 +19,20 @@ enum typeUser {
 }
 
 model Users {
-  id           String      @id @default(uuid())
+  id           String         @id @default(uuid())
   name         String
-  email        String      @unique
+  email        String         @unique
+  sector       CompanySector
   phone        String?
   password     String?
-  googleId     String?     @unique
+  googleId     String?        @unique
   lastAccessAt String?
-  type_user    typeUser    @default(COLLABORATOR)
-  createdAt    DateTime    @default(now())
-  Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  type_user    typeUser       @default(COLLABORATOR)
+  createdAt    DateTime       @default(now())
+  Enterprise   Enterprise?    @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
   image        Json?
-  Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  Startup      Startup?       @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
   ideia                Ideia[]
@@ -167,24 +168,24 @@ model Enterprise {
 }
 
 enum CompanySector {
-  ADMINISTRATIVE
-  FINANCIAL
-  ACCOUNTING
-  LEGAL
-  HUMAN_RESOURCES
-  MARKETING
-  SALES
-  COMMERCIAL
-  SUPPLY
-  LOGISTICS
-  PRODUCTION
-  TECHNOLOGY
-  ENGINEERING
-  CUSTOMER_SERVICE
-  QUALITY
-  RESEARCH_DEVELOPMENT
-  HEALTH_SAFETY
-  OTHER
+  ADMINISTRATIVE // Administrativo
+  FINANCIAL // Financeiro
+  ACCOUNTING // Contábil
+  LEGAL // Jurídico
+  HUMAN_RESOURCES // Recursos Humanos
+  MARKETING // Marketing
+  SALES // Vendas
+  COMMERCIAL // Comercial
+  SUPPLY // Suprimentos
+  LOGISTICS // Logística
+  PRODUCTION // Produção
+  TECHNOLOGY // Tecnologia
+  ENGINEERING // Engenharia
+  CUSTOMER_SERVICE // Atendimento ao Cliente
+  QUALITY // Qualidade
+  RESEARCH_DEVELOPMENT // Pesquisa e Desenvolvimento
+  HEALTH_SAFETY // Saúde e Segurança
+  OTHER // Outros
 }
 
 enum ChallengeVisibility {
@@ -228,37 +229,31 @@ enum ProponentParticipation {
 }
 
 model Challenge {
-  id             String        @id @default(uuid())
-  name           String //titulo do desafio
-  proponentName  String // Nome completo do proponente
-  proponentEmail String // E-mail do proponente
-  proponentArea  CompanySector // Área/departamento do proponente
-
-  problemDescription String // Descrição da dor ou problema identificado
-  problemDuration    String // Há quanto tempo o problema existe
-  currentSolution    String // Como o problema é resolvido atualmente
-  problemRelevance   String // Relevância da dor (por que isso importa)
-
-  strategicObjective ChallengeStrategicObjective[] // Objetivo estratégico da organização atendido
-  currentIndicators  String // Indicadores ou metas atuais da área
-
-  expectedImpacts String // Impactos esperados com a implementação da ideia
-  involvedAreas   CompanySector[] // Áreas envolvidas ou impactadas
-
+  id                     String                        @id @default(uuid())
+  name                   String //titulo do desafio
+  proponentName          String // Nome completo do proponente
+  proponentEmail         String // E-mail do proponente
+  proponentArea          CompanySector // Área/departamento do proponente
+  problemDescription     String // Descrição da dor ou problema identificado
+  problemDuration        String // Há quanto tempo o problema existe
+  currentSolution        String // Como o problema é resolvido atualmente
+  problemRelevance       String // Relevância da dor (por que isso importa)
+  strategicObjective     ChallengeStrategicObjective[] // Objetivo estratégico da organização atendido
+  currentIndicators      String // Indicadores ou metas atuais da área
+  expectedImpacts        String // Impactos esperados com a implementação da ideia
+  involvedAreas          CompanySector[] // Áreas envolvidas ou impactadas
   initialConstraints     String // Restrições ou dependências iniciais
   proponentParticipation ProponentParticipation // Como o proponente deseja participar se aprovado
-
-  strategic_alignment  String? //alinhamento estrategico
-  innovative_potential String? //potencial inovador
-  business_relevance   String? //relevancia para o negocio
+  strategic_alignment    String? //alinhamento estrategico
+  innovative_potential   String? //potencial inovador
+  business_relevance     String? //relevancia para o negocio
 
   visibility ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
   status     ChallengeStatus     @default(GENERATION)
   createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
 
-  updatedAt DateTime @updatedAt
-  Ideia     Ideia[]
-
+  Ideia             Ideia[]
   Enterprise        Enterprise          @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId      String
   Users             Users               @relation(fields: [usersId], references: [id], onDelete: Cascade)
@@ -269,7 +264,7 @@ model Challenge {
   Match             Match[]
   Tag               Tag[]
   preScreenings     PreScreening[]
-  forms             Form[]
+  forms             ChallengeForm[]
   DetailedScreening DetailedScreening[]
 }
 
@@ -600,8 +595,8 @@ model ChallengeStrategicObjective {
   challengeId          String
   strategicObjectiveId String
 
-  challenge          Challenge          @relation(fields: [challengeId], references: [id])
-  strategicObjective StrategicObjective @relation(fields: [strategicObjectiveId], references: [id])
+  challenge          Challenge          @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  strategicObjective StrategicObjective @relation(fields: [strategicObjectiveId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
@@ -611,19 +606,33 @@ model ChallengeStrategicObjective {
 //**********************************************************************************************************
 //formulario
 
-model Form {
-  id String @id @default(uuid())
+model FormTemplate {
+  id      String @id @default(uuid())
+  name    String
 
-  challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  versions FormTemplateVersion[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  challengeForms ChallengeForm[]
+
+  @@map("FormTemplate")
+}
+
+model FormTemplateVersion {
+  id       String  @id @default(uuid())
+  version  Int
+  isActive Boolean @default(true)
+
+  templateId String
+  template   FormTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
   questions QuestionForm[]
-  responses FormResponse[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime        @default(now())
+  challengeForms ChallengeForm[]
 
-  @@map("Form")
+  @@unique([templateId, version])
 }
 
 //perguntas editáveis do formulário
@@ -631,21 +640,16 @@ model QuestionForm {
   id       String       @id @default(uuid())
   title    String
   type     QuestionType
-  required Boolean      @default(false) //Obrigatoriedade
+  required Boolean      @default(false)
   order    Int
+  options  Json?
 
-  options Json? // Ex: ["Sim", "Não"] para select/radio
-
-  formId String
-  form   Form   @relation(fields: [formId], references: [id], onDelete: Cascade)
+  versionId String
+  version   FormTemplateVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
 
   responses QuestionResponse[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([formId, order])
-  @@map("QuestionForm")
+  @@unique([versionId, order])
 }
 
 enum QuestionType {
@@ -656,18 +660,33 @@ enum QuestionType {
   CHECKBOX //CAIXA DE SELEÇÃO
 }
 
+model ChallengeForm {
+  id String @id @default(uuid())
+
+  challengeId String
+  challenge   Challenge           @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  versionId   String
+  version     FormTemplateVersion @relation(fields: [versionId], references: [id])
+
+  responses FormResponse[]
+
+  createdAt      DateTime      @default(now())
+  formTemplate   FormTemplate? @relation(fields: [formTemplateId], references: [id])
+  formTemplateId String?
+
+  @@unique([challengeId, versionId])
+}
+
 //respostas enviadas pelos usuários
 model FormResponse {
   id String @id @default(uuid())
 
-  formId String
-  form   Form   @relation(fields: [formId], references: [id])
+  challengeFormId String
+  challengeForm   ChallengeForm @relation(fields: [challengeFormId], references: [id], onDelete: Cascade)
 
-  answers QuestionResponse[] //respostas
+  answers QuestionResponse[]
 
   createdAt DateTime @default(now())
-
-  @@map("FormResponse")
 }
 
 //resposta de cada pergunta
@@ -675,12 +694,9 @@ model QuestionResponse {
   id String @id @default(uuid())
 
   formResponseId String
-  formResponse   FormResponse @relation(fields: [formResponseId], references: [id])
+  formResponse   FormResponse @relation(fields: [formResponseId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       QuestionForm @relation(fields: [questionId], references: [id])
 
-  questionId String
-  question   QuestionForm @relation(fields: [questionId], references: [id])
-
-  value String // resposta salva como string (flexível)
-
-  @@map("QuestionResponse")
+  value String
 }

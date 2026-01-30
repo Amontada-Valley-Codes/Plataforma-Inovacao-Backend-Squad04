@@ -23,6 +23,14 @@ export class ChallengeService {
         // REMOVE strategicObjectiveIds do DTO
         const { strategicObjectiveIds, ...challengeData } = dto;
 
+        const user = await this.prisma.users.findUnique({
+            where: {id: usersId}
+        })
+        console.log(user);
+        if(!user) throw new NotFoundException('Usuario não encontrato')
+        if(!user.sector) throw new  NotFoundException('Area do Usuario não definido')
+        
+
         const foundStrategicObjectives = await this.prisma.strategicObjective.findMany({
             where: {
                 id: {
@@ -38,7 +46,10 @@ export class ChallengeService {
 
         const challenge = await this.prisma.challenge.create({
             data: {
-                ...challengeData, // ✅ agora só campos válidos do Challenge
+                ...challengeData,
+                proponentName: user.name,
+                proponentEmail: user.email,
+                proponentArea: user.sector,
                 enterpriseId,
                 usersId,
 
