@@ -55,8 +55,9 @@ model Poc {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
-  experimentationId String          @unique
-  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  experimentationId String            @unique
+  experimentation   experimentation   @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  pocResultReports  PocResultReport[]
 }
 
 model PocHypotheses {
@@ -92,6 +93,27 @@ model PoCIndicator {
   createdAt DateTime @default(now())
 }
 
+model PocResultReport {
+  id                String             @id @default(uuid())
+  executiveSummary  String
+  learnings         String
+  recommendation    RecommendationType
+  recommendationTxt String
+
+  pocId String
+  poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
+  kpis  Kpis[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum RecommendationType {
+  SCALE
+  ADJUST
+  CLOSE
+}
+
 model experimentation {
   id          String    @id @default(uuid())
   // objective       String
@@ -109,12 +131,14 @@ model experimentation {
 }
 
 model Kpis {
-  id            String         @id @default(uuid())
+  id            String           @id @default(uuid())
   name          String
   target        String?
+  reportId      String?
   // experimentationId String
   // experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
   poCIndicators PoCIndicator[]
+  report        PocResultReport? @relation(fields: [reportId], references: [id])
 }
 
 enum request_status {
