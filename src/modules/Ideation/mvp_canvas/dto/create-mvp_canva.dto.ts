@@ -71,13 +71,6 @@ export class CreateMvpCanvasDto {
     resources: Record<string, any>;
 
     @ApiProperty({
-        description: 'ID do desafio relacionado',
-        example: '8f1a3e4d-1234-4cde-9abc-123456789abc',
-    })
-    @IsUUID()
-    challengeId: string;
-
-    @ApiProperty({
         description: 'Lista de KPIs do MVP',
         type: [CreateKpiDto],
     })

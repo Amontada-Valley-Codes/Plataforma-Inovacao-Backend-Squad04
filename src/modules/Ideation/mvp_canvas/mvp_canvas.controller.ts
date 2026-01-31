@@ -22,18 +22,27 @@ import { UpdateMvpCanvaDto } from './dto/update-mvp_canva.dto';
 @ApiTags('MVP Canvas')
 @Controller('mvp-canvas')
 export class MvpCanvasController {
-  constructor(private readonly service: MvpCanvasService) {}
+  constructor(private readonly service: MvpCanvasService) { }
 
-  @Post()
+  @Post(':challengeId')
   @ApiOperation({
     summary: 'Criar MVP Canvas',
-    description: 'Cria um MVP Canvas com seus KPIs vinculados',
+    description: 'Cria um MVP Canvas com seus KPIs vinculados ao desafio',
+  })
+  @ApiParam({
+    name: 'challengeId',
+    description: 'ID do desafio',
+    type: String,
   })
   @ApiBody({ type: CreateMvpCanvasDto })
   @ApiResponse({ status: 201, description: 'MVP Canvas criado com sucesso' })
-  async create(@Body() dto: CreateMvpCanvasDto) {
-    return await this.service.create(dto);
+  async create(
+    @Param('challengeId') challengeId: string,
+    @Body() dto: CreateMvpCanvasDto,
+  ) {
+    return await this.service.create(challengeId, dto);
   }
+
 
   @Get()
   @ApiOperation({
