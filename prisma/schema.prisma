@@ -19,20 +19,20 @@ enum typeUser {
 }
 
 model Users {
-  id           String         @id @default(uuid())
+  id           String        @id @default(uuid())
   name         String
-  email        String         @unique
+  email        String        @unique
   sector       CompanySector
   phone        String?
   password     String?
-  googleId     String?        @unique
+  googleId     String?       @unique
   lastAccessAt String?
-  type_user    typeUser       @default(COLLABORATOR)
-  createdAt    DateTime       @default(now())
-  Enterprise   Enterprise?    @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  type_user    typeUser      @default(COLLABORATOR)
+  createdAt    DateTime      @default(now())
+  Enterprise   Enterprise?   @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
   image        Json?
-  Startup      Startup?       @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  Startup      Startup?      @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
   ideia                Ideia[]
@@ -110,11 +110,15 @@ model experimentation {
 }
 
 model Kpis {
-  id            String         @id @default(uuid())
-  name          String
-  target        String?
-  // experimentationId String
-  // experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  name      String //nome      
+  metric    String? //métrica    
+  target    String? //meta    
+  createdAt DateTime @default(now())
+
+  mvpCanvasId String
+  mvpCanvas   MvpCanvas @relation(fields: [mvpCanvasId], references: [id], onDelete: Cascade)
+
   poCIndicators PoCIndicator[]
 }
 
@@ -266,6 +270,7 @@ model Challenge {
   preScreenings     PreScreening[]
   forms             ChallengeForm[]
   DetailedScreening DetailedScreening[]
+  MvpCanvas         MvpCanvas[]
 }
 
 model checklist {
@@ -607,8 +612,8 @@ model ChallengeStrategicObjective {
 //formulario
 
 model FormTemplate {
-  id      String @id @default(uuid())
-  name    String
+  id   String @id @default(uuid())
+  name String
 
   versions FormTemplateVersion[]
 
@@ -699,4 +704,21 @@ model QuestionResponse {
   question       QuestionForm @relation(fields: [questionId], references: [id])
 
   value String
+}
+
+//*****************************************************************************************************//
+model MvpCanvas {
+  id    String @id @default(uuid())
+
+  targetAudience String //publico Alvo 
+  valueProposal  String //proposta Valor        
+  features       String //funcionalidades      
+  kpis           Kpis[]
+  resources      Json //recursos  
+
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)          
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

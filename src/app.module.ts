@@ -20,6 +20,8 @@ import { FormResponseModule } from './modules/Idea_Submission/form_response/form
 import { FormTemplateModule } from './modules/Idea_Submission/form-template/form-template.module';
 import { FormTemplateVersionModule } from './modules/Idea_Submission/form-template-version/form-template-version.module';
 import { QuestionFormModule } from './modules/Idea_Submission/question_form/question_form.module';
+import { SeedModule } from './modules/seed/seed.module';
+import { MvpCanvasModule } from './modules/Ideation/mvp_canvas/mvp_canvas.module';
 
 @Module({
   controllers: [],
@@ -27,6 +29,6 @@ import { QuestionFormModule } from './modules/Idea_Submission/question_form/ques
   imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
-    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule,]
+    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule,]
 })
 export class AppModule { }
