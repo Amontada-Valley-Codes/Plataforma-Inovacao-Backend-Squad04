@@ -191,7 +191,7 @@ export class InviteService {
         // Cria ou atualiza o token de reset
         const PasswordReset = await this.prisma.passwordReset.upsert({
             where: { userId: userFound.id },
-            update: { token, expiresAt },
+            update: { token, expiresAt, used: false },
             create: { userId: userFound.id, token, expiresAt, email: userFound.email, phone: userFound.phone },
         });
 
@@ -226,6 +226,7 @@ export class InviteService {
                 name: admiName,
                 email: adminEmail,
                 password: hashedPassword,
+                sector: "ADMINISTRATIVE",
                 type_user: 'ADMINISTRATOR',
             },
         });

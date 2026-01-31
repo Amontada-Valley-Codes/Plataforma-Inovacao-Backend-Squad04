@@ -1,0 +1,127 @@
+import {
+  Controller,
+  Post,
+  Get,
+  Delete,
+  Body,
+  Param,
+  Put,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiParam,
+  ApiBody,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { FormTemplateService } from './form-template.service';
+import { UpdateFormTemplateDto } from './dto/update-form-template.dto';
+import { CreateFormTemplateDto } from 'src/modules/Idea_Submission/form-template/dto/create-form-template.dto';
+
+@ApiTags('Form Template')
+@Controller('form-templates')
+export class FormTemplateController {
+  constructor(private readonly service: FormTemplateService) { }
+
+  @Post()
+  @ApiOperation({
+    summary: 'Criar template de formulário',
+    description:
+      'Cria um novo template de formulário que pode conter múltiplas versões.',
+  })
+  @ApiBody({
+    type: CreateFormTemplateDto,
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Template criado com sucesso',
+  })
+  create(@Body() dto: CreateFormTemplateDto) {
+    return this.service.create(dto);
+  }
+
+  @Get()
+  @ApiOperation({
+    summary: 'Listar templates de formulário',
+    description:
+      'Retorna todos os templates de formulário com suas versões.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de templates retornada com sucesso',
+  })
+  findAll() {
+    return this.service.findAll();
+  }
+
+  @Get(':id')
+  @ApiOperation({
+    summary: 'Buscar template por ID',
+    description:
+      'Retorna um template de formulário específico, incluindo suas versões.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do template do formulário',
+    example: 'uuid-do-template',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Template encontrado com sucesso',
+  })
+  findOne(@Param('id') id: string) {
+    return this.service.findOne(id);
+  }
+
+  @Put(':id')
+  @ApiOperation({
+    summary: 'Atualizar template de formulário',
+    description:
+      'Atualiza parcialmente os dados de um template de formulário.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do template do formulário',
+    example: 'uuid-do-template',
+  })
+  @ApiBody({
+    type: UpdateFormTemplateDto,
+    examples: {
+      example1: {
+        summary: 'Atualizar template',
+        value: {
+          version: 'Formulário de Inscrição Atualizado',
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Template atualizado com sucesso',
+  })
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateFormTemplateDto,
+  ) {
+    return this.service.update(id, dto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary: 'Excluir template de formulário',
+    description:
+      'Remove permanentemente um template de formulário.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do template do formulário',
+    example: 'uuid-do-template',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Template removido com sucesso',
+  })
+  remove(@Param('id') id: string) {
+    return this.service.remove(id);
+  }
+}

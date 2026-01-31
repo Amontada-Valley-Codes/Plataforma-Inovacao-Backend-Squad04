@@ -1,20 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { CreateFormResponseDto } from './dto/create-form_response.dto';
-import { UpdateFormResponseDto } from './dto/update-form_response.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class FormResponseService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
-  async create(formId: string, dto: CreateFormResponseDto) {
+  async create(dto: CreateFormResponseDto) {
     return this.prisma.formResponse.create({
       data: {
-        formId,
+        challengeFormId: dto.challengeFormId,
         answers: {
-          create: dto.answers.map(a => ({
-            questionId: a.questionId,
-            value: a.value,
+          create: dto.answers.map(answer => ({
+            questionId: answer.questionId,
+            value: answer.value,
           })),
         },
       },
@@ -24,17 +23,16 @@ export class FormResponseService {
     });
   }
 
-  async listByForm(formId: string) {
+  findByChallengeForm(challengeFormId: string) {
     return this.prisma.formResponse.findMany({
-      where: { formId },
+      where: { challengeFormId },
       include: {
         answers: {
-          include: {
-            question: true,
-          },
+          include: { question: true },
         },
       },
     });
   }
 }
+
 
