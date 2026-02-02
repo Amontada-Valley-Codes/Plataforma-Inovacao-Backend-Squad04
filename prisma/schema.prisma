@@ -1,677 +1,731 @@
-generator client {
-  provider = "prisma-client-js"
-}
+  generator client {
+    provider = "prisma-client-js"
+  }
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+  datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+  }
 
-enum typeUser {
-  ORGANIZER // Organizador
-  COLLABORATOR // Colaborador
-  OBSERVER // Observador
-  INNOVATION_OFFICE // Escritório de Transformação / Inovação
-  STEERING_COMMITTEE // Comitê
-  ADMINISTRATOR // Administrador
-  MANAGER // Gestor
-  STARTUP // Startup
-}
+  enum typeUser {
+    ORGANIZER // Organizador
+    COLLABORATOR // Colaborador
+    OBSERVER // Observador
+    INNOVATION_OFFICE // Escritório de Transformação / Inovação
+    STEERING_COMMITTEE // Comitê
+    ADMINISTRATOR // Administrador
+    MANAGER // Gestor
+    STARTUP // Startup
+  }
 
-model Users {
-  id           String      @id @default(uuid())
-  name         String
-  email        String      @unique
-  phone        String?
-  password     String?
-  googleId     String?     @unique
-  lastAccessAt String?
-  type_user    typeUser    @default(COLLABORATOR)
-  createdAt    DateTime    @default(now())
-  Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId String?
-  image        Json?
-  Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
-  startupId    String?
+  model Users {
+    id           String      @id @default(uuid())
+    name         String
+    email        String      @unique
+    phone        String?
+    password     String?
+    googleId     String?     @unique
+    lastAccessAt String?
+    type_user    typeUser    @default(COLLABORATOR)
+    createdAt    DateTime    @default(now())
+    Enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+    enterpriseId String?
+    image        Json?
+    Startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+    startupId    String?
 
-  ideiaDecisions       IdeiaDecision[]
-  ideia                Ideia[]
-  IdeaLike             IdeaLike[]
-  challenge            Challenge[]
-  Comment_ideia        Comment_ideia[]
-  checklist            checklist[]
-  Comments_funnel      Comments_funnel[]
-  Comments_funnel_Like Comments_funnel_Like[]
-  TriagemDetalhada     TriagemDetalhada[]
-  TriagemVoto          TriagemVoto[]
-  Tag                  Tag[]
-  experimentation      experimentation[]
-  passwordReset        PasswordReset?
-}
+    ideiaDecisions       IdeiaDecision[]
+    ideia                Ideia[]
+    IdeaLike             IdeaLike[]
+    challenge            Challenge[]
+    Comment_ideia        Comment_ideia[]
+    checklist            checklist[]
+    Comments_funnel      Comments_funnel[]
+    Comments_funnel_Like Comments_funnel_Like[]
+    TriagemDetalhada     TriagemDetalhada[]
+    TriagemVoto          TriagemVoto[]
+    Tag                  Tag[]
+    experimentation      experimentation[]
+    passwordReset        PasswordReset?
+  }
 
-model experimentation {
-  id              String    @id @default(uuid())
-  objective       String
-  minDelivery     String
-  deadline        String
-  testEnvironment String
-  maturityLevel   Int
-  responsible     Json
-  challengeId     String    @unique
-  challenge       Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId         String
-  Kpis            Kpis[]
-}
+  model experimentation {
+    id              String    @id @default(uuid())
+    objective       String
+    minDelivery     String
+    deadline        String
+    testEnvironment String
+    maturityLevel   Int
+    responsible     Json
+    challengeId     String    @unique
+    challenge       Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
+    usersId         String
+    Kpis            Kpis[]
+  }
 
-model Kpis {
-  id                String          @id @default(uuid())
-  name              String
-  target            String?
-  experimentationId String
-  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
-}
+  model Kpis {
+    id                String          @id @default(uuid())
+    name              String
+    target            String?
+    experimentationId String
+    experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  }
 
-enum request_status {
-  PENDING
-  ACCEPTED
-  DENIED
-  CANCELED
-}
+  enum request_status {
+    PENDING
+    ACCEPTED
+    DENIED
+    CANCELED
+  }
 
-model Match {
-  id               String         @id @default(uuid())
-  statusMatch      request_status @default(PENDING)
-  acceptStartup    request_status @default(PENDING)
-  acceptEnterprise request_status @default(PENDING)
+  model Match {
+    id               String         @id @default(uuid())
+    statusMatch      request_status @default(PENDING)
+    acceptStartup    request_status @default(PENDING)
+    acceptEnterprise request_status @default(PENDING)
 
-  challengeId  String
-  enterpriseId String?
-  startupId    String?
+    challengeId  String
+    enterpriseId String?
+    startupId    String?
 
-  // Relações
-  Challenge  Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  Enterprise Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  Startup    Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+    // Relações
+    Challenge  Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    Enterprise Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+    Startup    Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
 
-  // Evita candidatura duplicada da mesma startup no mesmo desafio
-  @@unique([challengeId, startupId])
-}
+    // Evita candidatura duplicada da mesma startup no mesmo desafio
+    @@unique([challengeId, startupId])
+  }
 
-model Enterprise {
-  id              String            @id @default(uuid())
-  name            String
-  cnpj            String            @unique
-  sector          CompanySector
-  description     String
-  address         String
-  email           String            @unique
-  gestorEmail     String
-  numeroGestor    String
-  coverImage      Json? // foto de capa
-  profileImage    Json? // foto de perfil
-  status          request_status?   @default(PENDING)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  Convite         Convite[]
-  Users           Users[]
-  Challenge       Challenge[]
-  Comments_funnel Comments_funnel[]
-  Match           Match[]
-}
+  model Enterprise {
+    id              String            @id @default(uuid())
+    name            String
+    cnpj            String            @unique
+    sector          CompanySector
+    description     String
+    address         String
+    email           String            @unique
+    gestorEmail     String
+    numeroGestor    String
+    coverImage      Json? // foto de capa
+    profileImage    Json? // foto de perfil
+    status          request_status?   @default(PENDING)
+    createdAt       DateTime          @default(now())
+    updatedAt       DateTime          @updatedAt
+    Convite         Convite[]
+    Users           Users[]
+    Challenge       Challenge[]
+    Comments_funnel Comments_funnel[]
+    Match           Match[]
+  }
 
-enum CompanySector {
-  ADMINISTRATIVE
+  enum CompanySector {
+    ADMINISTRATIVE
+    FINANCIAL
+    ACCOUNTING
+    LEGAL
+    HUMAN_RESOURCES
+    MARKETING
+    SALES
+    COMMERCIAL
+    SUPPLY
+    LOGISTICS
+    PRODUCTION
+    TECHNOLOGY
+    ENGINEERING
+    CUSTOMER_SERVICE
+    QUALITY
+    RESEARCH_DEVELOPMENT
+    HEALTH_SAFETY
+    OTHER
+  }
+
+  enum ChallengeVisibility {
+    PUBLIC
+    INTERNAL
+    PRIVATE
+  }
+
+  enum ChallengeStatus {
+    GENERATION
+    PRE_SCREENING
+    DETAILED_SCREENING
+    MATERIALIZATION
+    EXPERIMENTATION
+    SCALE
+    APPROVE
+    DISAPPROVE
+    FUTURE_BACKLOG //BACKLOG DO FUTURO
+    PENDING //status para aguardando ET
+  }
+
+  enum ChallengeArea {
+    TECHNOLOGY
+    HEALTH
+    EDUCATION
+    ENVIRONMENT
+    BUSINESS
+    SOCIAL
+    ENGINEERING
+    AGRICULTURE
+    DESIGN
+    OTHER
+  }
+
+  enum ProponentParticipation {
+    IDEATOR //Apenas como idealizador
+    COLLABORATOR //Colaborador ativo no desenvolvimento
+    PROJECT_LEAD //Liderar o projeto
+    OBSERVER //Atuar como mentor/consultor
+    NO_PARTICIPATION //Não participar diretamente
+  }
+
+  model Challenge {
+    id             String        @id @default(uuid())
+    name           String //titulo do desafio
+    proponentName  String // Nome completo do proponente
+    proponentEmail String // E-mail do proponente
+    proponentArea  CompanySector // Área/departamento do proponente
+
+    problemDescription String // Descrição da dor ou problema identificado
+    problemDuration    String // Há quanto tempo o problema existe
+    currentSolution    String // Como o problema é resolvido atualmente
+    problemRelevance   String // Relevância da dor (por que isso importa)
+
+    strategicObjective ChallengeStrategicObjective[] // Objetivo estratégico da organização atendido
+    currentIndicators  String // Indicadores ou metas atuais da área
+
+    expectedImpacts String // Impactos esperados com a implementação da ideia
+    involvedAreas   CompanySector[] // Áreas envolvidas ou impactadas
+
+    initialConstraints     String // Restrições ou dependências iniciais
+    proponentParticipation ProponentParticipation // Como o proponente deseja participar se aprovado
+
+    strategic_alignment  String? //alinhamento estrategico
+    innovative_potential String? //potencial inovador
+    business_relevance   String? //relevancia para o negocio
+
+    visibility ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
+    status     ChallengeStatus     @default(GENERATION)
+    createdAt  DateTime            @default(now())
+
+    updatedAt DateTime @updatedAt
+    Ideia     Ideia[]
+
+    Enterprise       Enterprise         @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+    enterpriseId     String
+    Users            Users              @relation(fields: [usersId], references: [id], onDelete: Cascade)
+    usersId          String
+    checklist        checklist[]
+    experimentation  experimentation[]
+    Comments_funnel  Comments_funnel[]
+    Match            Match[]
+    TriagemDetalhada TriagemDetalhada[]
+    Tag              Tag[]
+    preScreenings    PreScreening[]
+    forms            Form[]
+  }
+
+  model checklist {
+    id          String    @id @default(uuid())
+    text        String
+    completed   Boolean   @default(false)
+    challengeId String
+    challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    Users       Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
+    usersId     String
+  }
+
+  model Comment_ideia {
+    id      String @id @default(uuid())
+    comment String
+    ideiaId String
+    ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+    userId  String
+    users   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, ideiaId])
+  }
+
+  model Ideia {
+    id            String          @id @default(uuid())
+    ideia         String
+    status        statusIdeia     @default(PENDING)
+    createdAt     DateTime        @default(now())
+    challengeId   String
+    challenge     Challenge       @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    userId        String
+    users         Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
+    IdeaLike      IdeaLike[]
+    Comment_ideia Comment_ideia[]
+    decisions     IdeiaDecision[]
+    onePage       OnePageSolution?
+    mvpCanvas     MvpCanvas?
+    
+
+
+    @@unique([userId, challengeId])
+  }
+
+  enum statusIdeia {
+    PENDING
+    APPROVED
+    REJECTED
+    ADJUSTMENT_REQUESTED
+  }
+
+  model Tag {
+    id          String    @id @default(uuid())
+    tag         String
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    challengeId String
+    challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    userId      String
+    users       Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  }
+
+  model IdeaLike {
+    id        String   @id @default(uuid())
+    Users     Users    @relation(fields: [usersId], references: [id], onDelete: Cascade)
+    usersId   String
+    Ideia     Ideia    @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+    ideaId    String
+    createdAt DateTime @default(now())
+
+    @@unique([usersId, ideaId])
+  }
+
+  model Convite {
+    id        String   @id @default(uuid())
+    email     String   @unique
+    phone     String?
+    createdAt DateTime @default(now())
+    type_user typeUser @default(COLLABORATOR)
+    token     String   @unique
+    expiresAt DateTime
+    used      Boolean  @default(false)
+
+    enterpriseId String?
+    enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+    startupId    String?
+    startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+    @@unique([email, enterpriseId, startupId])
+  }
+
+  model PasswordReset {
+    id        String   @id @default(uuid())
+    userId    String   @unique
+    email     String   @unique
+    phone     String?
+    token     String   @unique
+    used      Boolean  @default(false)
+    expiresAt DateTime
+    user      Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    createdAt DateTime @default(now())
+  }
+
+  model Startup {
+    id                String           @id @default(uuid())
+    name              String
+    cnpj              String           @unique
+    email             String           @unique
+    industry_segment  segment
+    problems_solved   ProblemSolved[]
+    technologies_used TechnologyUsed[]
+    maturity_stage    maturity
+    location          String
+    founders          String[]
+    pitch             String
+    useful_links      Json
+    liderEmail        String
+    liderPhone        String?
+    status            request_status?  @default(PENDING)
+    description       String
+    createdAt         DateTime         @default(now())
+    updatedAt         DateTime         @updatedAt
+    coverImage        Json? // foto de capa
+    profileImage      Json? // foto de perfil
+
+    users   Users[]
+    Convite Convite[]
+    Match   Match[]
+  }
+
+  enum segment {
+    TECHNOLOGY
+    FINANCE
+    HEALTH
+    ADMINISTRATIVE
+    TOURISM
+    SECURITY
+    EDUCATION
+    AGRICULTURE
+    DESIGN
+    ENERGY
+    MANUFACTURING
+  }
+
+  enum maturity {
+    IDEATION
+    OPERATION
+    TRACTION
+    SCALE
+  }
+
+  enum ProblemSolved {
+    EDUCATION
+    HEALTHCARE
+    FINANCE
+    ENVIRONMENT
+    TRANSPORT
+    ENERGY
+    LOGISTICS
+    SOCIAL
+    BUSINESS
+    OTHER
+  }
+
+  enum TechnologyUsed {
+    AI
+    BLOCKCHAIN
+    IOT
+    CLOUD
+    BIG_DATA
+    BIOTECH
+    ROBOTICS
+    VR_AR
+    MOBILE
+    CYBERSECURITY
+    OTHER
+  }
+
+  model TriagemDetalhada {
+    id               String   @id @default(uuid())
+    api              String
+    tipoApi          TipoApi
+    stackes          String
+    numeroDeSprints  String
+    investimento     String
+    custo            String
+    beneficiosMensal String
+    pilarEstrategico String
+    principalRisco   String
+    mitigacao        String
+    responsavel      String
+    prazo            DateTime
+    problema         String
+    solucao          String
+    beneficios       String
+
+    challenge   Challenge     @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    users       Users         @relation(fields: [userId], references: [id], onDelete: Cascade)
+    challengeId String        @unique
+    userId      String
+    TriagemVoto TriagemVoto[]
+  }
+
+  model TriagemVoto {
+    id        String           @id @default(uuid())
+    user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId    String
+    triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id], onDelete: Cascade)
+    triagemId String
+
+    // Campos de avaliação
+    viabilidade_tecnica   Int
+    impacto_financeiro    Int
+    aderencia_estrategica Int
+    risco                 Int
+  }
+
+  enum TipoApi {
+    NENHUMA
+    API_EXTERNA
+    API_INTERNA
+    OUTRO
+  }
+
+  model PreScreening {
+    id String @id @default(uuid())
+
+    challengeId String
+    challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+    alignmentJustification String //Justificativa de Alinhamento Estratégico 
+    strategicRelevance     StrategicRelevance //Classificação de Relevância Estratégica
+    notes                  String? //Observações da Pré-triagem
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+  }
+
+  enum StrategicRelevance {
+    LOW
+    MEDIUM
+    HIGH
+  }
+
+  model Comments_funnel {
+    id                   String                 @id @default(uuid())
+    comment              String
+    timestap             DateTime               @default(now())
+    context              Context
+    enterprise           Enterprise             @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+    enterpriseId         String
+    challengeId          String
+    challenge            Challenge              @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    userId               String
+    users                Users                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    Comments_funnel_Like Comments_funnel_Like[]
+  }
+
+  model Comments_funnel_Like {
+    id                String          @id @default(uuid())
+    Users             Users           @relation(fields: [usersId], references: [id], onDelete: Cascade)
+    usersId           String
+    Comments_funnel   Comments_funnel @relation(fields: [Comments_funnelId], references: [id], onDelete: Cascade)
+    Comments_funnelId String
+    createdAt         DateTime        @default(now())
+
+    @@unique([usersId, Comments_funnelId])
+  }
+
+  enum Context {
+    DESCRIPTION
+    AI
+    PI
+    RN
+    P_AI
+    P_PI
+    P_RN
+    GENERAL
+    VT
+    IF
+    AE
+    R
+    TAG
+    SUGGESTION
+    CK
+    OBJECTIVE
+    ER
+    KPIS
+  }
+
+  //**********************************************************************************************
+  //Objetivos estrategicos
+  model StrategicObjective {
+    id          String @id @default(uuid())
+    title       String
+    description String
+
+    challenges ChallengeStrategicObjective[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+  }
+
+  model ChallengeStrategicObjective {
+    id String @id @default(uuid())
+
+    challengeId          String
+    strategicObjectiveId String
+
+    challenge          Challenge          @relation(fields: [challengeId], references: [id])
+    strategicObjective StrategicObjective @relation(fields: [strategicObjectiveId], references: [id])
+
+    createdAt DateTime @default(now())
+
+    @@unique([challengeId, strategicObjectiveId])
+  }
+
+  //**********************************************************************************************************
+  //formulario
+
+  model Form {
+    id String @id @default(uuid())
+
+    challengeId String
+    challenge   Challenge @relation(fields: [challengeId], references: [id])
+
+    questions QuestionForm[]
+    responses FormResponse[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@map("Form")
+  }
+
+  //perguntas editáveis do formulário
+  model QuestionForm {
+    id       String       @id @default(uuid())
+    title    String
+    type     QuestionType
+    required Boolean      @default(false) //Obrigatoriedade
+    order    Int
+
+    options Json? // Ex: ["Sim", "Não"] para select/radio
+
+    formId String
+    form   Form   @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+    responses QuestionResponse[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([formId, order])
+    @@map("QuestionForm")
+  }
+
+  enum QuestionType {
+    TEXT //TEXTO
+    NUMBER //NÚMERO
+    SELECT //SELECIONAR
+    OPTION //OPÇÃO
+    CHECKBOX //CAIXA DE SELEÇÃO
+  }
+
+  //respostas enviadas pelos usuários
+  model FormResponse {
+    id String @id @default(uuid())
+
+    formId String
+    form   Form   @relation(fields: [formId], references: [id])
+
+    answers QuestionResponse[] //respostas
+
+    createdAt DateTime @default(now())
+
+    @@map("FormResponse")
+  }
+
+  //resposta de cada pergunta
+  model QuestionResponse {
+    id String @id @default(uuid())
+
+    formResponseId String
+    formResponse   FormResponse @relation(fields: [formResponseId], references: [id])
+
+    questionId String
+    question   QuestionForm @relation(fields: [questionId], references: [id])
+
+    value String // resposta salva como string (flexível)
+
+    @@map("QuestionResponse")
+  }
+
+  model IdeiaDecision {
+    id      String @id @default(uuid())
+    ideiaId String
+    ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+
+    decidedById String
+    decidedBy   Users  @relation(fields: [decidedById], references: [id])
+
+    decision      IdeiaDecisionType
+    justification String?
+
+    createdAt DateTime @default(now())
+
+    @@index([ideiaId])
+  }
+
+  enum IdeiaDecisionType {
+    APPROVED
+    REJECTED
+    ADJUSTMENT_REQUESTED
+  }
+
+  model Notification {
+    id        String   @id @default(uuid())
+    ideiaId   String
+    type      String
+    message   String
+    justification String?
+    createdAt DateTime @default(now())
+  }
+
+  enum InitiativeVisibility {
+    PUBLIC
+    PRIVATE
+  }
+
+  model OnePageSolution {
+    id String @id @default(uuid())
+
+    ideiaId String @unique
+    ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+
+    // US 3.3.1
+    valueProposition String @db.VarChar(500)
+
+    // US 3.3.2 — esforço x impacto
+    impactEvaluation Json
+
+    // US 3.3.3 — ICE configurável
+    iceConfiguration Json
+    finalIceScore    Float?
+    cutoffApproved   Boolean?
+
+    // US 3.3.4
+    visibility InitiativeVisibility
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+  }
+
+enum ResourceType {
+  PEOPLE
+  TECHNOLOGY
   FINANCIAL
-  ACCOUNTING
-  LEGAL
-  HUMAN_RESOURCES
-  MARKETING
-  SALES
-  COMMERCIAL
-  SUPPLY
-  LOGISTICS
-  PRODUCTION
-  TECHNOLOGY
-  ENGINEERING
-  CUSTOMER_SERVICE
-  QUALITY
-  RESEARCH_DEVELOPMENT
-  HEALTH_SAFETY
   OTHER
 }
 
-enum ChallengeVisibility {
-  PUBLIC
-  INTERNAL
-  PRIVATE
-}
-
-enum ChallengeStatus {
-  GENERATION
-  PRE_SCREENING
-  DETAILED_SCREENING
-  MATERIALIZATION
-  EXPERIMENTATION
-  SCALE
-  APPROVE
-  DISAPPROVE
-  FUTURE_BACKLOG //BACKLOG DO FUTURO
-  PENDING //status para aguardando ET
-}
-
-enum ChallengeArea {
-  TECHNOLOGY
-  HEALTH
-  EDUCATION
-  ENVIRONMENT
-  BUSINESS
-  SOCIAL
-  ENGINEERING
-  AGRICULTURE
-  DESIGN
-  OTHER
-}
-
-enum ProponentParticipation {
-  IDEATOR //Apenas como idealizador
-  COLLABORATOR //Colaborador ativo no desenvolvimento
-  PROJECT_LEAD //Liderar o projeto
-  OBSERVER //Atuar como mentor/consultor
-  NO_PARTICIPATION //Não participar diretamente
-}
-
-model Challenge {
-  id             String        @id @default(uuid())
-  name           String //titulo do desafio
-  proponentName  String // Nome completo do proponente
-  proponentEmail String // E-mail do proponente
-  proponentArea  CompanySector // Área/departamento do proponente
-
-  problemDescription String // Descrição da dor ou problema identificado
-  problemDuration    String // Há quanto tempo o problema existe
-  currentSolution    String // Como o problema é resolvido atualmente
-  problemRelevance   String // Relevância da dor (por que isso importa)
-
-  strategicObjective ChallengeStrategicObjective[] // Objetivo estratégico da organização atendido
-  currentIndicators  String // Indicadores ou metas atuais da área
-
-  expectedImpacts String // Impactos esperados com a implementação da ideia
-  involvedAreas   CompanySector[] // Áreas envolvidas ou impactadas
-
-  initialConstraints     String // Restrições ou dependências iniciais
-  proponentParticipation ProponentParticipation // Como o proponente deseja participar se aprovado
-
-  strategic_alignment  String? //alinhamento estrategico
-  innovative_potential String? //potencial inovador
-  business_relevance   String? //relevancia para o negocio
-
-  visibility ChallengeVisibility @default(PRIVATE) //visibilidade do desafio
-  status     ChallengeStatus     @default(GENERATION)
-  createdAt  DateTime            @default(now())
-
-  updatedAt DateTime @updatedAt
-  Ideia     Ideia[]
-
-  Enterprise       Enterprise         @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId     String
-  Users            Users              @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId          String
-  checklist        checklist[]
-  experimentation  experimentation[]
-  Comments_funnel  Comments_funnel[]
-  Match            Match[]
-  TriagemDetalhada TriagemDetalhada[]
-  Tag              Tag[]
-  preScreenings    PreScreening[]
-  forms            Form[]
-}
-
-model checklist {
-  id          String    @id @default(uuid())
-  text        String
-  completed   Boolean   @default(false)
-  challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  Users       Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId     String
-}
-
-model Comment_ideia {
-  id      String @id @default(uuid())
-  comment String
-  ideiaId String
-  ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
-  userId  String
-  users   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, ideiaId])
-}
-
-model Ideia {
-  id            String          @id @default(uuid())
-  ideia         String
-  status        statusIdeia     @default(PENDING)
-  createdAt     DateTime        @default(now())
-  challengeId   String
-  challenge     Challenge       @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  userId        String
-  users         Users           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  IdeaLike      IdeaLike[]
-  Comment_ideia Comment_ideia[]
-  decisions     IdeiaDecision[]
-  onePage       OnePageSolution?
-
-
-  @@unique([userId, challengeId])
-}
-
-enum statusIdeia {
-  PENDING
-  APPROVED
-  REJECTED
-  ADJUSTMENT_REQUESTED
-}
-
-model Tag {
-  id          String    @id @default(uuid())
-  tag         String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  userId      String
-  users       Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model IdeaLike {
-  id        String   @id @default(uuid())
-  Users     Users    @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId   String
-  Ideia     Ideia    @relation(fields: [ideaId], references: [id], onDelete: Cascade)
-  ideaId    String
-  createdAt DateTime @default(now())
-
-  @@unique([usersId, ideaId])
-}
-
-model Convite {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  phone     String?
-  createdAt DateTime @default(now())
-  type_user typeUser @default(COLLABORATOR)
-  token     String   @unique
-  expiresAt DateTime
-  used      Boolean  @default(false)
-
-  enterpriseId String?
-  enterprise   Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  startupId    String?
-  startup      Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
-
-  @@unique([email, enterpriseId, startupId])
-}
-
-model PasswordReset {
-  id        String   @id @default(uuid())
-  userId    String   @unique
-  email     String   @unique
-  phone     String?
-  token     String   @unique
-  used      Boolean  @default(false)
-  expiresAt DateTime
-  user      Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-}
-
-model Startup {
-  id                String           @id @default(uuid())
-  name              String
-  cnpj              String           @unique
-  email             String           @unique
-  industry_segment  segment
-  problems_solved   ProblemSolved[]
-  technologies_used TechnologyUsed[]
-  maturity_stage    maturity
-  location          String
-  founders          String[]
-  pitch             String
-  useful_links      Json
-  liderEmail        String
-  liderPhone        String?
-  status            request_status?  @default(PENDING)
-  description       String
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
-  coverImage        Json? // foto de capa
-  profileImage      Json? // foto de perfil
-
-  users   Users[]
-  Convite Convite[]
-  Match   Match[]
-}
-
-enum segment {
-  TECHNOLOGY
-  FINANCE
-  HEALTH
-  ADMINISTRATIVE
-  TOURISM
-  SECURITY
-  EDUCATION
-  AGRICULTURE
-  DESIGN
-  ENERGY
-  MANUFACTURING
-}
-
-enum maturity {
-  IDEATION
-  OPERATION
-  TRACTION
-  SCALE
-}
-
-enum ProblemSolved {
-  EDUCATION
-  HEALTHCARE
-  FINANCE
-  ENVIRONMENT
-  TRANSPORT
-  ENERGY
-  LOGISTICS
-  SOCIAL
-  BUSINESS
-  OTHER
-}
-
-enum TechnologyUsed {
-  AI
-  BLOCKCHAIN
-  IOT
-  CLOUD
-  BIG_DATA
-  BIOTECH
-  ROBOTICS
-  VR_AR
-  MOBILE
-  CYBERSECURITY
-  OTHER
-}
-
-model TriagemDetalhada {
-  id               String   @id @default(uuid())
-  api              String
-  tipoApi          TipoApi
-  stackes          String
-  numeroDeSprints  String
-  investimento     String
-  custo            String
-  beneficiosMensal String
-  pilarEstrategico String
-  principalRisco   String
-  mitigacao        String
-  responsavel      String
-  prazo            DateTime
-  problema         String
-  solucao          String
-  beneficios       String
-
-  challenge   Challenge     @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  users       Users         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  challengeId String        @unique
-  userId      String
-  TriagemVoto TriagemVoto[]
-}
-
-model TriagemVoto {
-  id        String           @id @default(uuid())
-  user      Users            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
-  triagem   TriagemDetalhada @relation(fields: [triagemId], references: [id], onDelete: Cascade)
-  triagemId String
-
-  // Campos de avaliação
-  viabilidade_tecnica   Int
-  impacto_financeiro    Int
-  aderencia_estrategica Int
-  risco                 Int
-}
-
-enum TipoApi {
-  NENHUMA
-  API_EXTERNA
-  API_INTERNA
-  OUTRO
-}
-
-model PreScreening {
+model MvpCanvas {
   id String @id @default(uuid())
 
-  challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-
-  alignmentJustification String //Justificativa de Alinhamento Estratégico 
-  strategicRelevance     StrategicRelevance //Classificação de Relevância Estratégica
-  notes                  String? //Observações da Pré-triagem
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-enum StrategicRelevance {
-  LOW
-  MEDIUM
-  HIGH
-}
-
-model Comments_funnel {
-  id                   String                 @id @default(uuid())
-  comment              String
-  timestap             DateTime               @default(now())
-  context              Context
-  enterprise           Enterprise             @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId         String
-  challengeId          String
-  challenge            Challenge              @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  userId               String
-  users                Users                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  Comments_funnel_Like Comments_funnel_Like[]
-}
-
-model Comments_funnel_Like {
-  id                String          @id @default(uuid())
-  Users             Users           @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId           String
-  Comments_funnel   Comments_funnel @relation(fields: [Comments_funnelId], references: [id], onDelete: Cascade)
-  Comments_funnelId String
-  createdAt         DateTime        @default(now())
-
-  @@unique([usersId, Comments_funnelId])
-}
-
-enum Context {
-  DESCRIPTION
-  AI
-  PI
-  RN
-  P_AI
-  P_PI
-  P_RN
-  GENERAL
-  VT
-  IF
-  AE
-  R
-  TAG
-  SUGGESTION
-  CK
-  OBJECTIVE
-  ER
-  KPIS
-}
-
-//**********************************************************************************************
-//Objetivos estrategicos
-model StrategicObjective {
-  id          String @id @default(uuid())
-  title       String
-  description String
-
-  challenges ChallengeStrategicObjective[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model ChallengeStrategicObjective {
-  id String @id @default(uuid())
-
-  challengeId          String
-  strategicObjectiveId String
-
-  challenge          Challenge          @relation(fields: [challengeId], references: [id])
-  strategicObjective StrategicObjective @relation(fields: [strategicObjectiveId], references: [id])
-
-  createdAt DateTime @default(now())
-
-  @@unique([challengeId, strategicObjectiveId])
-}
-
-//**********************************************************************************************************
-//formulario
-
-model Form {
-  id String @id @default(uuid())
-
-  challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
-
-  questions QuestionForm[]
-  responses FormResponse[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("Form")
-}
-
-//perguntas editáveis do formulário
-model QuestionForm {
-  id       String       @id @default(uuid())
-  title    String
-  type     QuestionType
-  required Boolean      @default(false) //Obrigatoriedade
-  order    Int
-
-  options Json? // Ex: ["Sim", "Não"] para select/radio
-
-  formId String
-  form   Form   @relation(fields: [formId], references: [id], onDelete: Cascade)
-
-  responses QuestionResponse[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([formId, order])
-  @@map("QuestionForm")
-}
-
-enum QuestionType {
-  TEXT //TEXTO
-  NUMBER //NÚMERO
-  SELECT //SELECIONAR
-  OPTION //OPÇÃO
-  CHECKBOX //CAIXA DE SELEÇÃO
-}
-
-//respostas enviadas pelos usuários
-model FormResponse {
-  id String @id @default(uuid())
-
-  formId String
-  form   Form   @relation(fields: [formId], references: [id])
-
-  answers QuestionResponse[] //respostas
-
-  createdAt DateTime @default(now())
-
-  @@map("FormResponse")
-}
-
-//resposta de cada pergunta
-model QuestionResponse {
-  id String @id @default(uuid())
-
-  formResponseId String
-  formResponse   FormResponse @relation(fields: [formResponseId], references: [id])
-
-  questionId String
-  question   QuestionForm @relation(fields: [questionId], references: [id])
-
-  value String // resposta salva como string (flexível)
-
-  @@map("QuestionResponse")
-}
-
-model IdeiaDecision {
-  id      String @id @default(uuid())
-  ideiaId String
-  ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
-
-  decidedById String
-  decidedBy   Users  @relation(fields: [decidedById], references: [id])
-
-  decision      IdeiaDecisionType
-  justification String?
-
-  createdAt DateTime @default(now())
-
-  @@index([ideiaId])
-}
-
-enum IdeiaDecisionType {
-  APPROVED
-  REJECTED
-  ADJUSTMENT_REQUESTED
-}
-
-model Notification {
-  id        String   @id @default(uuid())
-  ideiaId   String
-  type      String
-  message   String
-  justification String?
-  createdAt DateTime @default(now())
-}
-
-enum InitiativeVisibility {
-  PUBLIC
-  PRIVATE
-}
-
-model OnePageSolution {
-  id String @id @default(uuid())
-
+  // relação 1–1 com Ideia
   ideiaId String @unique
   ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
 
-  // US 3.3.1
-  valueProposition String @db.VarChar(500)
+  // Story 4.1.1
+  publicoAlvo String @db.VarChar(300)
 
-  // US 3.3.2 — esforço x impacto
-  impactEvaluation Json
+  // Story 4.1.2
+  propostaValor String @db.VarChar(500)
 
-  // US 3.3.3 — ICE configurável
-  iceConfiguration Json
-  finalIceScore    Float?
-  cutoffApproved   Boolean?
+  // Story 4.1.3
+  funcionalidades String @db.Text
+  // string serializada (join) → validação no backend
 
-  // US 3.3.4
-  visibility InitiativeVisibility
+  // Story 4.1.4
+  kpis Json
+
+  // Story 4.1.5
+  recursos Json
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  history MvpCanvasHistory[]
+}
+
+
+model MvpCanvasHistory {
+  id String @id @default(uuid())
+
+  canvasId String
+  canvas   MvpCanvas @relation(fields: [canvasId], references: [id], onDelete: Cascade)
+
+  campo       String
+  valorAntigo Json?
+  valorNovo   Json?
+  alteradoPor String // Users.id
+  alteradoEm  DateTime @default(now())
+
+  @@index([canvasId])
 }
