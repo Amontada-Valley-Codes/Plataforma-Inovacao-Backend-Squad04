@@ -24,7 +24,7 @@ import { ReorderQuestionsDto } from './dto/reorder_question_form.dto';
 export class QuestionFormController {
   constructor(private readonly service: QuestionFormService) { }
 
-  @Post()
+  @Post(':id')
   @ApiOperation({
     summary: 'Criar uma pergunta do formulário',
     description:
@@ -35,8 +35,11 @@ export class QuestionFormController {
     status: 201,
     description: 'Pergunta criada com sucesso',
   })
-  create(@Body() dto: CreateQuestionFormDto) {
-    return this.service.create(dto);
+  @ApiParam({
+    name: 'id', description: 'ID da versão do formulario'
+  })
+  async create(@Param('id') id: string, @Body() dto: CreateQuestionFormDto) {
+    return await this.service.create(id, dto);
   }
 
   @Get('version/:versionId')

@@ -39,13 +39,6 @@ export class CreateQuestionFormDto {
   @IsOptional()
   options?: any;
 
-  @ApiProperty({
-    description: 'ID da versão do formulário à qual a pergunta pertence',
-    example: 'a3f1b9e4-7f12-4b89-9a2c-1f8a9c4d1234',
-  })
-  @IsString()
-  @IsNotEmpty()
-  versionId: string;
 }
 
 
