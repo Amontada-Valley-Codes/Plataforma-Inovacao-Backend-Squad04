@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { ChallengeArea, ChallengeStatus, CompanySector, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -49,17 +49,6 @@ export class ChallengeController {
         return this.challengeService.publicById(id)
     }
 
-    //*Lista os desafios da empresa do usuario logado / admin ver todos os desafios
-    @ApiOperation({ summary: 'Listar desafios da empresa', description: 'Retorna todos os desafios da empresa do usuário logado.' })
-    @ApiResponse({ status: 200, description: 'Lista de desafios da empresa retornada com sucesso.' })
-    @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
-    @UseGuards(JwtAuthGuard, RolesGuard)
-    @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
-    @Get()
-    async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
-        return this.challengeService.findAll(enterpriseId, typeUser)
-    }
 
     //*Histórico de desafios (status aprovado ou reprovado)
     @Get('/historical')
@@ -280,5 +269,43 @@ export class ChallengeController {
     async updateStrategicObjectives(@Param('id') challengeId: string, @Body() dto: UpdateChallengeStrategicObjectiveDto) {
         return this.challengeService.updateStrategicObjectives(challengeId, dto.strategicObjectiveIds)
     }
+
+    @Get(':id/full')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR')
+    @ApiOperation({
+        summary: 'Buscar desafio completo',
+        description: `
+Retorna todas as informações do desafio, incluindo:
+- Dados do desafio
+- Formulário vinculado
+- Template do formulário
+- Perguntas do formulário
+- Respostas enviadas e suas respectivas respostas
+`,
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'Identificador único do desafio (UUID)',
+        example: 'f333f169-4d32-4058-bfc4-545d0fb4d2d9',
+    })
+    @ApiOkResponse({
+        description: 'Desafio encontrado com formulário, perguntas e respostas',
+    })
+    @ApiForbiddenResponse({
+        description: 'Usuário não possui permissão para acessar este desafio',
+    })
+    @ApiNotFoundResponse({
+        description: 'Desafio não encontrado',
+    })
+    async getFullChallenge(
+        @CurrentUser() user: { enterpriseId: string; type_user: typeUser },
+        @Param('id') id: string,
+    ) {
+        return this.challengeService.findChallengeFull(id, user.enterpriseId, user.type_user,);
+    }
+
+
 
 }

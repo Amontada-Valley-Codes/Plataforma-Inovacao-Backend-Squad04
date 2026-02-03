@@ -13,7 +13,16 @@ export class FormTemplateService {
 
   findAll() {
     return this.prisma.formTemplate.findMany({
-      include: { versions: true },
+
+      include: {
+        versions: { include: { questions: { omit: { versionId: true } } } },
+        challengeForms: {
+          include: {
+            responses: true, formTemplate: true
+          }
+        }
+      },
+
     });
   }
 
