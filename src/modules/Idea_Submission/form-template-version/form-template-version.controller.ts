@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Put,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -39,26 +40,7 @@ export class FormTemplateVersionController {
     return this.service.create(templateId.templateId);
   }
 
-  @Get('template/:templateId')
-  @ApiOperation({
-    summary: 'Listar versões de um template',
-    description:
-      'Retorna todas as versões de um template de formulário, incluindo suas perguntas.',
-  })
-  @ApiParam({
-    name: 'templateId',
-    description: 'ID do template do formulário',
-    example: 'uuid-do-template',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Lista de versões retornada com sucesso',
-  })
-  findByTemplate(@Param('templateId') templateId: string) {
-    return this.service.findByTemplate(templateId);
-  }
-
-  @Patch(':id/activate')
+  @Put(':id/activate')
   @ApiOperation({
     summary: 'Ativar versão do formulário',
     description:
@@ -77,7 +59,7 @@ export class FormTemplateVersionController {
     return this.service.activate(id);
   }
 
-  @Patch(':id/deactivate')
+  @Put(':id/deactivate')
   @ApiOperation({
     summary: 'Desativar versão do formulário',
     description:

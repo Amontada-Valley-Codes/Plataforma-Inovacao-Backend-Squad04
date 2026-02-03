@@ -24,12 +24,11 @@ export class ChallengeService {
         const { strategicObjectiveIds, ...challengeData } = dto;
 
         const user = await this.prisma.users.findUnique({
-            where: {id: usersId}
+            where: { id: usersId }
         })
-        console.log(user);
-        if(!user) throw new NotFoundException('Usuario não encontrato')
-        if(!user.sector) throw new  NotFoundException('Area do Usuario não definido')
-        
+        if (!user) throw new NotFoundException('Usuario não encontrato')
+        if (!user.sector) throw new NotFoundException('Area do Usuario não definido')
+
 
         const foundStrategicObjectives = await this.prisma.strategicObjective.findMany({
             where: {
@@ -44,6 +43,15 @@ export class ChallengeService {
             );
         }
 
+        const form = await this.prisma.formTemplateVersion.findFirst({
+            where: {
+                isActive: true
+            }
+        })
+        if (!form) throw new NotFoundException('Nenhum formulario foi criado!')
+
+
+
         const challenge = await this.prisma.challenge.create({
             data: {
                 ...challengeData,
@@ -52,7 +60,6 @@ export class ChallengeService {
                 proponentArea: user.sector,
                 enterpriseId,
                 usersId,
-
                 strategicObjective: {
                     create: strategicObjectiveIds.map((id) => ({
                         strategicObjective: {
@@ -75,6 +82,15 @@ export class ChallengeService {
                 }
             }
         });
+
+        const challengeForm = await this.prisma.challengeForm.create({
+            data: {
+                challengeId: challenge.id,
+                versionId: form.id,
+                formTemplateId: form.templateId
+            }
+        })
+
 
         // Busca todos os usuários da empresa
         const users = await this.prisma.users.findMany({
@@ -461,6 +477,80 @@ export class ChallengeService {
             }
         })
     }
+
+    async findChallengeFull(
+        challengeId: string,
+        enterpriseId: string | null,
+        userType: typeUser,
+    ) {
+        if (!enterpriseId && userType !== typeUser.ADMINISTRATOR) {
+            throw new ForbiddenException('Acesso negado');
+        }
+
+        const challenge = await this.prisma.challenge.findFirst({
+            where: {
+                id: challengeId,
+                // ...(enterpriseId && { enterpriseId }),
+            },
+            include: {
+                Enterprise: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                Users: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        image: true,
+                    },
+                },
+
+                // 🧩 FORMULÁRIO VINCULADO AO DESAFIO
+                forms: {
+                    include: {
+                        // 📄 VERSÃO DO TEMPLATE
+                        version: {
+                            include: {
+                                // ❓ PERGUNTAS DO FORMULÁRIO
+                                questions: {
+                                    orderBy: { order: 'asc' },
+                                },
+                            },
+                        },
+
+                        // 📝 RESPOSTAS ENVIADAS
+                        responses: {
+                            include: {
+                                answers: {
+                                    include: {
+                                        question: {
+                                            select: {
+                                                id: true,
+                                                title: true,
+                                                type: true,
+                                                order: true,
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                            orderBy: { createdAt: 'desc' },
+                        },
+                    },
+                },
+            },
+        });
+
+        if (!challenge) {
+            throw new NotFoundException('Desafio não encontrado');
+        }
+
+        return challenge;
+    }
+
 
 
 }

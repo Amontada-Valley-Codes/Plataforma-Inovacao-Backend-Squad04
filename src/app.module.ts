@@ -24,13 +24,15 @@ import { SeedModule } from './modules/seed/seed.module';
 import { MvpCanvasModule } from './modules/Ideation/mvp_canvas/mvp_canvas.module';
 import { BuyMaterializationModule } from './modules/Ideation/buy-materialization/buy-materialization.module';
 import { ChallengeGovernanceModule } from './modules/Ideation/challenge-governance/challenge-governance.module';
+import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screening.module';
 
 @Module({
-  controllers: [],
-  providers: [],
-  imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
-    CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
-    CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
-    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule, ChallengeGovernanceModule,]
+    controllers: [],
+    providers: [],
+    imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
+        CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
+        CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
+        FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
+        ChallengeGovernanceModule, PreScreeningModule,]
 })
 export class AppModule { }

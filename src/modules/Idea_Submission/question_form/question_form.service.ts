@@ -7,12 +7,11 @@ import { ReorderQuestionsDto } from './dto/reorder_question_form.dto';
 export class QuestionFormService {
   constructor(private prisma: PrismaService) { }
 
-  async create(data: CreateQuestionFormDto) {
-    const { versionId, ...rest } = data;
+  async create(id: string, data: CreateQuestionFormDto) {
 
     // Busca a última ordem dessa versão
     const lastQuestion = await this.prisma.questionForm.findFirst({
-      where: { versionId },
+      where: { id },
       orderBy: { order: 'desc' },
       select: { order: true },
     });
@@ -23,8 +22,8 @@ export class QuestionFormService {
     // Cria a questão
     return this.prisma.questionForm.create({
       data: {
-        ...rest,
-        versionId,
+        ...data,
+        versionId: id,
         order: nextOrder,
       },
     });
