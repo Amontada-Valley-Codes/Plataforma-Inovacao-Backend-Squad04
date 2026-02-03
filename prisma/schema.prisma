@@ -45,6 +45,8 @@ model Users {
   Tag                  Tag[]
   // experimentation      experimentation[]
   passwordReset        PasswordReset?
+  sponsoredChallenges  ChallengeGovernance[]  @relation("SponsorUser")
+  approvedChallenges   ChallengeGovernance[]  @relation("ApprovedByUser")
 }
 
 model Poc {
@@ -272,6 +274,7 @@ model Challenge {
   DetailedScreening   DetailedScreening[]
   MvpCanvas           MvpCanvas[]
   buyMaterializations BuyMaterialization[]
+  IdeaGovernance      ChallengeGovernance?
 }
 
 model checklist {
@@ -745,4 +748,24 @@ enum BuyStatus {
   DRAFT //RASCUNHO
   PUBLISHED //PUBLICADO
   CLOSED //ENCERRADO
+}
+
+model ChallengeGovernance {
+  id String @id @default(uuid())
+
+  challengeId String    @unique
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  // Sponsor da ideia
+  sponsorId String
+  sponsor   Users  @relation("SponsorUser", fields: [sponsorId], references: [id])
+
+  // Aceite do Time de Inovação
+  approvalStatus statusIdeia?
+  approvedById   String?
+  approvedBy     Users?       @relation("ApprovedByUser", fields: [approvedById], references: [id])
+  approvedAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

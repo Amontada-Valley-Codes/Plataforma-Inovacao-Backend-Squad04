@@ -23,6 +23,7 @@ import { QuestionFormModule } from './modules/Idea_Submission/question_form/ques
 import { SeedModule } from './modules/seed/seed.module';
 import { MvpCanvasModule } from './modules/Ideation/mvp_canvas/mvp_canvas.module';
 import { BuyMaterializationModule } from './modules/Ideation/buy-materialization/buy-materialization.module';
+import { ChallengeGovernanceModule } from './modules/Ideation/challenge-governance/challenge-governance.module';
 
 @Module({
   controllers: [],
@@ -30,6 +31,6 @@ import { BuyMaterializationModule } from './modules/Ideation/buy-materialization
   imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
-    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,]
+    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule, ChallengeGovernanceModule,]
 })
 export class AppModule { }
