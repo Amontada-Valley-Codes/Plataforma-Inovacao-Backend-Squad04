@@ -49,6 +49,18 @@ export class ChallengeController {
         return this.challengeService.publicById(id)
     }
 
+    //*Lista os desafios da empresa do usuario logado / admin ver todos os desafios
+    @ApiOperation({ summary: 'Listar desafios da empresa', description: 'Retorna todos os desafios da empresa do usuário logado.' })
+    @ApiResponse({ status: 200, description: 'Lista de desafios da empresa retornada com sucesso.' })
+    @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @Get()
+    async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
+        return this.challengeService.findAll(enterpriseId, typeUser)
+    }
+
 
     //*Histórico de desafios (status aprovado ou reprovado)
     @Get('/historical')
