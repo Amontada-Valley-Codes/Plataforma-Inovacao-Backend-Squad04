@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateSponsorDto } from './dto/create-sponsor.dto';
 import { UpdateSponsorDto } from './dto/update-sponsor.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { ApproveExperimentationDto } from './dto/approve-experimentation.dto';
 
 @Injectable()
 export class SponsorService {
@@ -9,23 +10,40 @@ export class SponsorService {
 
 
   async create(dto: CreateSponsorDto) {
-    const challengeId = await this.prisma.challenge.findUnique({
-      where: { id: dto.challengeId }
+    const challenge = await this.prisma.challenge.findUnique({
+      where: { id: dto.challengeId },
+      include: { MvpCanvas: true }
     })
-    if (!challengeId) throw new NotFoundException("Desafio não encontrado!")
+    if (!challenge) throw new NotFoundException("Desafio não encontrado!")
 
     const userId = await this.prisma.users.findUnique({
       where: { id: dto.userId }
     })
     if (!userId) throw new NotFoundException("Ususario não encontrado!")
 
-    const sponsor = await this.prisma.sponsor.create({
-      data: {
-        challengeId: dto.challengeId,
-        sponsorId: dto.userId
-      }
-    })
-    return sponsor;
+    const mvp = challenge.MvpCanvas[0]; 
+    if (!mvp) throw new BadRequestException("O desafio precisa de um MVP Canvas antes de criar um Sponsor/Release.");
+    
+    
+    return await this.prisma.$transaction(async (tx) => {
+      
+      const sponsor = await tx.sponsor.create({
+        data: {
+          challengeId: dto.challengeId,
+          sponsorId: dto.userId
+        }
+      });
+
+      await tx.releaseExperimentation.create({
+        data: {
+          mvpId: mvp.id,
+          approvalStatus: 'PENDING', 
+          approvedExperimentation:'PENDING'
+        }
+      });
+
+      return sponsor;
+    });
   }
 
   async findAll() {
