@@ -103,7 +103,7 @@ model PocResultReport {
 
   pocId String
   poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
-  kpis  Kpis[]
+  kpis  Json
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -129,13 +129,11 @@ model Kpis {
   metric    String? //métrica    
   target    String? //meta    
   createdAt DateTime @default(now())
-  reportId  String?
 
   mvpCanvasId String
   mvpCanvas   MvpCanvas @relation(fields: [mvpCanvasId], references: [id], onDelete: Cascade)
 
   poCIndicators PoCIndicator[]
-  report        PocResultReport? @relation(fields: [reportId], references: [id])
 }
 
 enum request_status {
