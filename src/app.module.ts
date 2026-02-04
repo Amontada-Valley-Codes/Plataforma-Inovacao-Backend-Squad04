@@ -27,12 +27,12 @@ import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screen
 import { SponsorModule } from './modules/Ideation/sponsor/sponsor.module';
 
 @Module({
-    controllers: [],
-    providers: [],
-    imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
-        CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
-        CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
-        FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
-        PreScreeningModule, SponsorModule,]
+  controllers: [],
+  providers: [],
+  imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
+    CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
+    CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
+    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
+    PreScreeningModule, SponsorModule,]
 })
 export class AppModule { }
