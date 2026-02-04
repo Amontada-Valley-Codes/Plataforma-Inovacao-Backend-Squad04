@@ -42,30 +42,58 @@ export class FormTemplateVersionService {
     });
   }
 
-  async findAllTrue() {
-    return this.prisma.formTemplateVersion.findMany({
-      where: {
-        isActive: true,
-      },
-      include: {
-        template: {
+  async findAllTrue(id: string) {
+    return this.prisma.challenge.findUnique({
+      where: { id },
+      select: {
+        forms: {
           select: {
-            id: true,
-            name: true,
-          },
-        },
-        questions: {
-          orderBy: {
-            order: 'asc',
-          },
-        },
-      },
-      orderBy: [
-        { templateId: 'asc' },
-        { version: 'desc' },
-      ],
-    });
+            version: {
+              select: {
+                // id: true,
+                challengeForms: {
+                  where: {challengeId: id},
+                  select: {
+                    id: true,
+                  }
+                },
+                questions: true,
+              }
+            },
+            responses: {
+              select: {
+                answers: {
+                  select: {
+                    id: true,
+                    questionId: true,
+                    value: true,
+                  }
+                },
+              }
+            }
+          }
+        }
+      }
+    })
   }
+  //       template: {
+  //         select: {
+  //           id: true,
+  //           name: true,
+  //         },
+  //       },
+  //       questions: {
+  //         orderBy: {
+  //           order: 'asc',
+  //         },
+  //       },
+  //     },
+  //     orderBy: [
+  //       { templateId: 'asc' },
+  //       { version: 'desc' },
+  //     ],
+  //   });
+  // }
 
 
   async activate(versionId: string) {

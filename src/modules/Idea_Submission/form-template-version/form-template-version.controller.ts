@@ -43,7 +43,12 @@ export class FormTemplateVersionController {
     return this.service.create(id);
   }
 
-  @Get('active')
+  @Get(':challengeId')
+  @ApiParam({
+    name: 'challengeId',
+    description: 'ID do desafio',
+    example: 'uuid-do-desafio',
+  })
   @ApiOperation({
     summary: 'Listar versões ativas do formulário',
     description: 'Retorna todas as versões de formulário que estão marcadas como ativas (isActive = true).',
@@ -52,8 +57,8 @@ export class FormTemplateVersionController {
     description: 'Lista de versões ativas encontradas com sucesso',
     isArray: true,
   })
-  async findAllTrue() {
-    return this.service.findAllTrue();
+  async findAllTrue(@Param('challengeId') id: string) {
+    return this.service.findAllTrue(id);
   }
 
   @Put(':id/activate')
