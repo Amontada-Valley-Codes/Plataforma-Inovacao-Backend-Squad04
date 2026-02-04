@@ -13,7 +13,7 @@ export class CreateCommentFunnelDto {
 
 
   @ApiProperty({
-    example: 'DESCRIPTION',
+    example: 'GENERATION',
     enum: Context,
     description: 'Em que "tag" o comentario vai ser atribuido.',
   })
