@@ -44,14 +44,18 @@ export class createResultto {
     executiveSummary: string
 
     @ApiProperty({
-        description: 'Aprendizados obtidos durante a execução da PoC',
-        example:
+        description: 'Lista de aprendizados obtidos durante a execução da PoC',
+        example: [
             'Integração com sistemas legados demandou mais esforço que o previsto.',
-        maxLength: 1000
+            'A curva de aprendizado da ferramenta foi maior que o esperado.'
+        ],
+        type: [String],
+        maxItems: 5
     })
-    @IsString()
-    @MaxLength(1000)
-    learnings: string
+    @IsArray()
+    @IsString({ each: true })
+    @MaxLength(1000, { each: true })
+    learnings: string[]
 
 
     @ApiProperty({

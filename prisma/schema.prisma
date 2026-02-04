@@ -99,7 +99,7 @@ model PoCIndicator {
 model PocResultReport {
   id                String             @id @default(uuid())
   executiveSummary  String
-  learnings         String
+  learnings         String[]
   recommendation    RecommendationType
   recommendationTxt String
 
