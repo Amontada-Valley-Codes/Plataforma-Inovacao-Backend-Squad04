@@ -20,7 +20,11 @@ import { FormResponseModule } from './modules/Idea_Submission/form_response/form
 import { FormTemplateModule } from './modules/Idea_Submission/form-template/form-template.module';
 import { FormTemplateVersionModule } from './modules/Idea_Submission/form-template-version/form-template-version.module';
 import { QuestionFormModule } from './modules/Idea_Submission/question_form/question_form.module';
+import { SeedModule } from './modules/seed/seed.module';
+import { MvpCanvasModule } from './modules/Ideation/mvp_canvas/mvp_canvas.module';
+import { BuyMaterializationModule } from './modules/Ideation/buy-materialization/buy-materialization.module';
 import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screening.module';
+import { SponsorModule } from './modules/Ideation/sponsor/sponsor.module';
 
 @Module({
   controllers: [],
@@ -28,6 +32,7 @@ import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screen
   imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
-    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, PreScreeningModule,]
+    FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
+    PreScreeningModule, SponsorModule,]
 })
 export class AppModule { }

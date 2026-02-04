@@ -1,0 +1,82 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { ResultService } from "./result.service";
+import { createResultto, UpdateResult } from "../dto/result.dto";
+import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam } from "@nestjs/swagger";
+import { JwtAuthGuard } from "src/Common/auth/guards/jwt.guard";
+import { RolesGuard } from "src/Common/auth/guards/roles.guard";
+
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
+@Controller('experimentation')
+export class ResultController {
+    constructor(private readonly service: ResultService) { }
+
+    @Post('poc/result/:pocId')
+    @ApiBody({ type: createResultto })
+    @ApiOperation({
+        summary: 'Criar relatório de resultados da PoC',
+        description:
+            'Cria o relatório final de resultados de uma PoC. É permitido apenas um relatório por PoC.',
+    })
+    @ApiParam({ name: 'pocId', description: 'ID da PoC', example: 'a1b2c3d4-e5f6-7890-abcd-123456789000' })
+    @ApiCreatedResponse({
+        description: 'Relatório de resultados criado com sucesso', schema: {
+            example: {
+                "id": "de4f61ce-69d7-45d6-8568-b4a5c2bb10d1",
+                "executiveSummary": "A PoC demonstrou viabilidade técnica e impacto positivo nos indicadores definidos.",
+                "learnings": "Integração com sistemas legados demandou mais esforço que o previsto.",
+                "recommendation": "ADJUST",
+                "recommendationTxt": "Recomenda-se escalar a solução devido aos ganhos comprovados e baixo risco.",
+                "pocId": "d7617467-0836-44ac-a353-3fac3ddfa1a9",
+                "kpis": [
+                    {
+                        "kpiId": "2c2bbf22-c9bf-4ab2-92de-e3e050e02371",
+                        "value": 18.5,
+                        "description": "Aumento após melhorias no fluxo de cadastro"
+                    }
+                ],
+                "createdAt": "2026-02-04T00:22:47.629Z",
+                "updatedAt": "2026-02-04T00:22:47.629Z"
+            }
+        },
+    })
+    @ApiBadRequestResponse({ description: 'Já existe um relatório para esta PoC ou algum KPI informado não existe' })
+    async create(@Param('pocId') pocId: string, @Body() data: createResultto) {
+        return this.service.create(pocId, data)
+    }
+
+    @Get('poc/result/:id')
+    @ApiOperation({ summary: 'Buscar relatório de resultados da PoC', description: 'Retorna o relatório de resultados associado a uma PoC' })
+    @ApiParam({ name: 'id', description: 'ID do relatório de resultados', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
+    @ApiOkResponse({ description: 'Relatório encontrado com sucesso' })
+    @ApiNotFoundResponse({ description: 'Relatório da PoC não encontrado' })
+    async findOne(@Param('id') id: string) {
+        return this.service.findByPoc(id);
+    }
+
+    @Patch('poc/result/:id')
+    @ApiOperation({
+        summary: 'Atualizar relatório de resultados da PoC',
+        description:
+            'Atualiza parcialmente o relatório de resultados da PoC. Apenas os campos enviados serão alterados.',
+    })
+    @ApiParam({ name: 'id', description: 'ID do relatório de resultados', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
+    @ApiOkResponse({ description: 'Relatório atualizado com sucesso' })
+    @ApiNotFoundResponse({ description: 'Relatório da PoC não encontrado' })
+    async update(@Param('id') id: string, @Body() data: UpdateResult) {
+        return this.service.update(id, data);
+    }
+
+    @Delete('poc/result/:id')
+    @ApiOperation({
+        summary: 'Deletar relatório de resultados da PoC',
+        description:
+            'Remove definitivamente o relatório de resultados associado a uma PoC',
+    })
+    @ApiParam({ name: 'id', description: 'ID do relatório de resultados', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
+    @ApiOkResponse({ description: 'Relatório removido com sucesso' })
+    @ApiNotFoundResponse({ description: 'Relatório da PoC não encontrado' })
+    async remove(@Param('id') id: string) {
+        return this.service.remove(id);
+    }
+}

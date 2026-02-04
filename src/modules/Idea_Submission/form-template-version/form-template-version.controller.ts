@@ -23,21 +23,23 @@ import { CreateFormTemplateVersionDto } from './dto/create-form-template-version
 export class FormTemplateVersionController {
   constructor(private readonly service: FormTemplateVersionService) { }
 
-  @Post()
+  @Post(':templateId')
   @ApiOperation({
     summary: 'Criar uma versão do formulário',
     description:
       'Cria uma nova versão de um template de formulário.',
   })
-  @ApiBody({
-    type: CreateFormTemplateVersionDto,
+  @ApiParam({
+    name: 'templateId',
+    description: 'ID da versão do formulário',
+    example: 'uuid-da-versao',
   })
   @ApiResponse({
     status: 201,
     description: 'Versão do formulário criada com sucesso',
   })
-  create(@Body() templateId: CreateFormTemplateVersionDto) {
-    return this.service.create(templateId.templateId);
+  async create(@Param("templateId") id: string) {
+    return this.service.create(id);
   }
 
   @Put(':id/activate')

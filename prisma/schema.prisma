@@ -19,32 +19,34 @@ enum typeUser {
 }
 
 model Users {
-  id           String         @id @default(uuid())
+  id           String        @id @default(uuid())
   name         String
-  email        String         @unique
+  email        String        @unique
   sector       CompanySector
   phone        String?
   password     String?
-  googleId     String?        @unique
+  googleId     String?       @unique
   lastAccessAt String?
-  type_user    typeUser       @default(COLLABORATOR)
-  createdAt    DateTime       @default(now())
-  Enterprise   Enterprise?    @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  type_user    typeUser      @default(COLLABORATOR)
+  createdAt    DateTime      @default(now())
+  Enterprise   Enterprise?   @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   enterpriseId String?
   image        Json?
-  Startup      Startup?       @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  Startup      Startup?      @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
-  ideia                Ideia[]
-  IdeaLike             IdeaLike[]
-  challenge            Challenge[]
-  Comment_ideia        Comment_ideia[]
-  checklist            checklist[]
-  Comments_funnel      Comments_funnel[]
-  Comments_funnel_Like Comments_funnel_Like[]
-  Tag                  Tag[]
+  ideia                  Ideia[]
+  IdeaLike               IdeaLike[]
+  challenge              Challenge[]
+  Comment_ideia          Comment_ideia[]
+  checklist              checklist[]
+  Comments_funnel        Comments_funnel[]
+  Comments_funnel_Like   Comments_funnel_Like[]
+  Tag                    Tag[]
   // experimentation      experimentation[]
-  passwordReset        PasswordReset?
+  passwordReset          PasswordReset?
+  sponsor                Sponsor[]                @relation("SponsorUser")
+  ReleaseExperimentation ReleaseExperimentation[] @relation("ApprovedByUser")
 }
 
 model Poc {
@@ -56,8 +58,9 @@ model Poc {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
-  experimentationId String          @unique
-  experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  experimentationId String            @unique
+  experimentation   experimentation   @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  pocResultReports  PocResultReport[]
 }
 
 model PocHypotheses {
@@ -79,11 +82,11 @@ model PoCIndicator {
   id String @id @default(uuid())
 
   // Dados próprios quando NÃO reutilizar KPI
-  name   String // nome do indicador (ex: Taxa de adesão)
+  name   String? // nome do indicador (ex: Taxa de adesão)
   target String? // meta opcional (ex: 80%, 100 usuários, etc)
-
-  pocId String
-  poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
+  metric String?
+  pocId  String
+  poc    Poc     @relation(fields: [pocId], references: [id], onDelete: Cascade)
 
   // Se quiser reaproveitar KPIs do MVP no futuro
   // Relação com KPI (opcional)
@@ -93,28 +96,45 @@ model PoCIndicator {
   createdAt DateTime @default(now())
 }
 
+model PocResultReport {
+  id                String             @id @default(uuid())
+  executiveSummary  String
+  learnings         String
+  recommendation    RecommendationType
+  recommendationTxt String
+
+  pocId String
+  poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
+  kpis  Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum RecommendationType {
+  SCALE
+  ADJUST
+  CLOSE
+}
+
 model experimentation {
-  id          String    @id @default(uuid())
-  // objective       String
-  // minDelivery     String
-  // deadline        String
-  // testEnvironment String
-  // maturityLevel   Int
-  // responsible     Json
+  id String @id @default(uuid())
+
   challengeId String    @unique
   challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  // users           Users     @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  // usersId         String
-  // Kpis            Kpis[]
   poc         Poc?
 }
 
 model Kpis {
-  id            String         @id @default(uuid())
-  name          String
-  target        String?
-  // experimentationId String
-  // experimentation   experimentation @relation(fields: [experimentationId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  name      String //nome      
+  metric    String? //métrica    
+  target    String? //meta    
+  createdAt DateTime @default(now())
+
+  mvpCanvasId String
+  mvpCanvas   MvpCanvas @relation(fields: [mvpCanvasId], references: [id], onDelete: Cascade)
+
   poCIndicators PoCIndicator[]
 }
 
@@ -253,19 +273,22 @@ model Challenge {
   createdAt  DateTime            @default(now())
   updatedAt  DateTime            @updatedAt
 
-  Ideia             Ideia[]
-  Enterprise        Enterprise          @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId      String
-  Users             Users               @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId           String
-  checklist         checklist[]
-  experimentation   experimentation[]
-  Comments_funnel   Comments_funnel[]
-  Match             Match[]
-  Tag               Tag[]
-  preScreenings     PreScreening[]
-  forms             ChallengeForm[]
-  DetailedScreening DetailedScreening[]
+  Ideia               Ideia[]
+  Enterprise          Enterprise           @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId        String
+  Users               Users                @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId             String
+  checklist           checklist[]
+  experimentation     experimentation[]
+  Comments_funnel     Comments_funnel[]
+  Match               Match[]
+  Tag                 Tag[]
+  preScreenings       PreScreening[]
+  forms               ChallengeForm[]
+  DetailedScreening   DetailedScreening[]
+  MvpCanvas           MvpCanvas[]
+  buyMaterializations BuyMaterialization[]
+  sponsor             Sponsor?
 }
 
 model checklist {
@@ -556,24 +579,12 @@ model Comments_funnel_Like {
 }
 
 enum Context {
-  DESCRIPTION
-  AI
-  PI
-  RN
-  P_AI
-  P_PI
-  P_RN
-  GENERAL
-  VT
-  IF
-  AE
-  R
-  TAG
-  SUGGESTION
-  CK
-  OBJECTIVE
-  ER
-  KPIS
+  GENERATION
+  PRE_SCREENING
+  DETAILED_SCREENING
+  MATERIALIZATION
+  EXPERIMENTATION
+  SCALE
 }
 
 //**********************************************************************************************
@@ -607,8 +618,8 @@ model ChallengeStrategicObjective {
 //formulario
 
 model FormTemplate {
-  id      String @id @default(uuid())
-  name    String
+  id   String @id @default(uuid())
+  name String
 
   versions FormTemplateVersion[]
 
@@ -699,4 +710,77 @@ model QuestionResponse {
   question       QuestionForm @relation(fields: [questionId], references: [id])
 
   value String
+}
+
+//*****************************************************************************************************//
+model MvpCanvas {
+  id String @id @default(uuid())
+
+  targetAudience String //publico Alvo 
+  valueProposal  String //proposta Valor        
+  features       String //funcionalidades      
+  kpis           Kpis[]
+  resources      Json //recursos  
+
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ReleaseExperimentation ReleaseExperimentation[]
+}
+
+//***********************************************************************************************************
+model BuyMaterialization {
+  id          String    @id @default(uuid())
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  hmwProblem        String // HWM  vai vim do model ImmersionDocument 
+  selectionCriteria Json // Critérios de seleção
+  challengeRules    String // Regras do desafio
+  editalFileUrl     String // URL do arquivo do edital
+
+  status BuyStatus @default(DRAFT)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum BuyStatus {
+  DRAFT //RASCUNHO
+  PUBLISHED //PUBLICADO
+  CLOSED //ENCERRADO
+}
+
+model Sponsor {
+  id String @id @default(uuid())
+
+  challengeId String    @unique
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  // Sponsor da ideia
+  sponsorId String
+  sponsor   Users  @relation("SponsorUser", fields: [sponsorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ReleaseExperimentation {
+  id String @id @default(uuid())
+
+  mvpId String
+  mpv   MvpCanvas @relation(fields: [mvpId], references: [id])
+
+  // Aceite do Time de Inovação
+  approvalStatus statusIdeia?
+  userId         String?
+  user           Users?       @relation("ApprovedByUser", fields: [userId], references: [id])
+  approvedAt     DateTime?
+
+  // Aceite do Sponsor
+  approvedExperimentation statusIdeia?
+  comment                 String?
 }

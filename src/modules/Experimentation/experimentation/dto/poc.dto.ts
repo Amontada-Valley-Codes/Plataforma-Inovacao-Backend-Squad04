@@ -57,13 +57,13 @@ export class createPocIndicatorDto {
     @IsOptional()
     kpiId?: string;
 
-    @ApiProperty({
+    @ApiPropertyOptional({
         description: 'Nome do indicador quando não reutilizar KPI',
         example: 'Taxa de adesão',
     })
     @IsString()
-    @IsNotEmpty()
-    name: string;
+      @IsOptional()
+    name?: string;
 
     @ApiPropertyOptional({
         description: 'Meta do indicador',
@@ -72,6 +72,14 @@ export class createPocIndicatorDto {
     @IsString()
     @IsOptional()
     target?: string;
+
+    @ApiPropertyOptional({
+        description: 'Métrica utilizada para avaliação',
+        example: 'Percentual de usuários ativos',
+    })
+    @IsOptional()
+    @IsString()
+    metric?: string;
 }
 
 export class UpdatePocIndicatorDto extends PartialType(createPocIndicatorDto) { }
