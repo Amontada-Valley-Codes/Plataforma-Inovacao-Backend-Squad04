@@ -35,18 +35,18 @@ model Users {
   Startup      Startup?      @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
-  ideia                Ideia[]
-  IdeaLike             IdeaLike[]
-  challenge            Challenge[]
-  Comment_ideia        Comment_ideia[]
-  checklist            checklist[]
-  Comments_funnel      Comments_funnel[]
-  Comments_funnel_Like Comments_funnel_Like[]
-  Tag                  Tag[]
+  ideia                  Ideia[]
+  IdeaLike               IdeaLike[]
+  challenge              Challenge[]
+  Comment_ideia          Comment_ideia[]
+  checklist              checklist[]
+  Comments_funnel        Comments_funnel[]
+  Comments_funnel_Like   Comments_funnel_Like[]
+  Tag                    Tag[]
   // experimentation      experimentation[]
-  passwordReset        PasswordReset?
-  sponsoredChallenges  ChallengeGovernance[]  @relation("SponsorUser")
-  approvedChallenges   ChallengeGovernance[]  @relation("ApprovedByUser")
+  passwordReset          PasswordReset?
+  sponsor    Sponsor[]    @relation("SponsorUser")
+  ReleaseExperimentation ReleaseExperimentation[] @relation("ApprovedByUser")
 }
 
 model Poc {
@@ -274,7 +274,7 @@ model Challenge {
   DetailedScreening   DetailedScreening[]
   MvpCanvas           MvpCanvas[]
   buyMaterializations BuyMaterialization[]
-  IdeaGovernance      ChallengeGovernance?
+  sponsor      Sponsor?
 }
 
 model checklist {
@@ -725,6 +725,8 @@ model MvpCanvas {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  ReleaseExperimentation  ReleaseExperimentation[]
 }
 
 //***********************************************************************************************************
@@ -750,7 +752,7 @@ enum BuyStatus {
   CLOSED //ENCERRADO
 }
 
-model ChallengeGovernance {
+model Sponsor {
   id String @id @default(uuid())
 
   challengeId String    @unique
@@ -760,12 +762,23 @@ model ChallengeGovernance {
   sponsorId String
   sponsor   Users  @relation("SponsorUser", fields: [sponsorId], references: [id])
 
-  // Aceite do Time de Inovação
-  approvalStatus statusIdeia?
-  approvedById   String?
-  approvedBy     Users?       @relation("ApprovedByUser", fields: [approvedById], references: [id])
-  approvedAt     DateTime?
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ReleaseExperimentation {
+  id String @id @default(uuid())
+
+  mvpId String
+  mpv MvpCanvas @relation(fields: [mvpId], references: [id])
+
+  // Aceite do Time de Inovação
+  approvalStatus statusIdeia?
+  userId         String?
+  user           Users?       @relation("ApprovedByUser", fields: [userId], references: [id])
+  approvedAt     DateTime?
+
+  // Aceite do Sponsor
+  approvedExperimentation statusIdeia?
+  comment                 String?
 }
