@@ -35,16 +35,18 @@ model Users {
   Startup      Startup?      @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
-  ideia                Ideia[]
-  IdeaLike             IdeaLike[]
-  challenge            Challenge[]
-  Comment_ideia        Comment_ideia[]
-  checklist            checklist[]
-  Comments_funnel      Comments_funnel[]
-  Comments_funnel_Like Comments_funnel_Like[]
-  Tag                  Tag[]
+  ideia                  Ideia[]
+  IdeaLike               IdeaLike[]
+  challenge              Challenge[]
+  Comment_ideia          Comment_ideia[]
+  checklist              checklist[]
+  Comments_funnel        Comments_funnel[]
+  Comments_funnel_Like   Comments_funnel_Like[]
+  Tag                    Tag[]
   // experimentation      experimentation[]
-  passwordReset        PasswordReset?
+  passwordReset          PasswordReset?
+  sponsor    Sponsor[]    @relation("SponsorUser")
+  ReleaseExperimentation ReleaseExperimentation[] @relation("ApprovedByUser")
 }
 
 model Poc {
@@ -271,20 +273,22 @@ model Challenge {
   createdAt  DateTime            @default(now())
   updatedAt  DateTime            @updatedAt
 
-  Ideia             Ideia[]
-  Enterprise        Enterprise          @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId      String
-  Users             Users               @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId           String
-  checklist         checklist[]
-  experimentation   experimentation[]
-  Comments_funnel   Comments_funnel[]
-  Match             Match[]
-  Tag               Tag[]
-  preScreenings     PreScreening[]
-  forms             ChallengeForm[]
-  DetailedScreening DetailedScreening[]
-  MvpCanvas         MvpCanvas[]
+  Ideia               Ideia[]
+  Enterprise          Enterprise           @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId        String
+  Users               Users                @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId             String
+  checklist           checklist[]
+  experimentation     experimentation[]
+  Comments_funnel     Comments_funnel[]
+  Match               Match[]
+  Tag                 Tag[]
+  preScreenings       PreScreening[]
+  forms               ChallengeForm[]
+  DetailedScreening   DetailedScreening[]
+  MvpCanvas           MvpCanvas[]
+  buyMaterializations BuyMaterialization[]
+  sponsor      Sponsor?
 }
 
 model checklist {
@@ -735,4 +739,60 @@ model MvpCanvas {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  ReleaseExperimentation  ReleaseExperimentation[]
+}
+
+//***********************************************************************************************************
+model BuyMaterialization {
+  id          String    @id @default(uuid())
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  hmwProblem        String // HWM  vai vim do model ImmersionDocument 
+  selectionCriteria Json // Critérios de seleção
+  challengeRules    String // Regras do desafio
+  editalFileUrl     String // URL do arquivo do edital
+
+  status BuyStatus @default(DRAFT)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum BuyStatus {
+  DRAFT //RASCUNHO
+  PUBLISHED //PUBLICADO
+  CLOSED //ENCERRADO
+}
+
+model Sponsor {
+  id String @id @default(uuid())
+
+  challengeId String    @unique
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  // Sponsor da ideia
+  sponsorId String
+  sponsor   Users  @relation("SponsorUser", fields: [sponsorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ReleaseExperimentation {
+  id String @id @default(uuid())
+
+  mvpId String
+  mpv MvpCanvas @relation(fields: [mvpId], references: [id])
+
+  // Aceite do Time de Inovação
+  approvalStatus statusIdeia?
+  userId         String?
+  user           Users?       @relation("ApprovedByUser", fields: [userId], references: [id])
+  approvedAt     DateTime?
+
+  // Aceite do Sponsor
+  approvedExperimentation statusIdeia?
+  comment                 String?
 }
