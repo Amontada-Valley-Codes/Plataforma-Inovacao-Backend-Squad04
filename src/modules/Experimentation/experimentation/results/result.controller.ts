@@ -22,21 +22,24 @@ export class ResultController {
     @ApiCreatedResponse({
         description: 'Relatório de resultados criado com sucesso', schema: {
             example: {
-                "id": "de4f61ce-69d7-45d6-8568-b4a5c2bb10d1",
+                "id": "8fa3a89c-04fa-43a4-b4ac-7499b37c22cd",
                 "executiveSummary": "A PoC demonstrou viabilidade técnica e impacto positivo nos indicadores definidos.",
-                "learnings": "Integração com sistemas legados demandou mais esforço que o previsto.",
+                "learnings": [
+                    "Integração com sistemas legados demandou mais esforço que o previsto.",
+                    "A curva de aprendizado da ferramenta foi maior que o esperado."
+                ],
                 "recommendation": "ADJUST",
                 "recommendationTxt": "Recomenda-se escalar a solução devido aos ganhos comprovados e baixo risco.",
-                "pocId": "d7617467-0836-44ac-a353-3fac3ddfa1a9",
+                "pocId": "4e582cb8-0278-40ce-a47a-5806cc380d2f",
                 "kpis": [
                     {
-                        "kpiId": "2c2bbf22-c9bf-4ab2-92de-e3e050e02371",
+                        "kpiId": "abcc8819-25d4-41df-8959-61d7f33c6f12",
                         "value": 18.5,
                         "description": "Aumento após melhorias no fluxo de cadastro"
                     }
                 ],
-                "createdAt": "2026-02-04T00:22:47.629Z",
-                "updatedAt": "2026-02-04T00:22:47.629Z"
+                "createdAt": "2026-02-04T16:22:05.455Z",
+                "updatedAt": "2026-02-04T16:22:05.455Z"
             }
         },
     })
