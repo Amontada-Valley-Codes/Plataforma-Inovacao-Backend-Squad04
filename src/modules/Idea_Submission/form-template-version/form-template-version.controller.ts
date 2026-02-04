@@ -14,6 +14,7 @@ import {
   ApiParam,
   ApiBody,
   ApiResponse,
+  ApiOkResponse,
 } from '@nestjs/swagger';
 import { FormTemplateVersionService } from './form-template-version.service';
 import { CreateFormTemplateVersionDto } from './dto/create-form-template-version.dto';
@@ -40,6 +41,19 @@ export class FormTemplateVersionController {
   })
   async create(@Param("templateId") id: string) {
     return this.service.create(id);
+  }
+
+  @Get('active')
+  @ApiOperation({
+    summary: 'Listar versões ativas do formulário',
+    description: 'Retorna todas as versões de formulário que estão marcadas como ativas (isActive = true).',
+  })
+  @ApiOkResponse({
+    description: 'Lista de versões ativas encontradas com sucesso',
+    isArray: true,
+  })
+  async findAllTrue() {
+    return this.service.findAllTrue();
   }
 
   @Put(':id/activate')
