@@ -11,11 +11,7 @@ export class QuestionFormService {
 
     // Busca a última ordem dessa versão
     const lastQuestion = await this.prisma.questionForm.findFirst({
-<<<<<<< HEAD
       where: { versionId: id },
-=======
-      where: { id },
->>>>>>> fe80928fc560ac164c36d25cffbb73a81bce8d43
       orderBy: { order: 'desc' },
       select: { order: true },
     });
