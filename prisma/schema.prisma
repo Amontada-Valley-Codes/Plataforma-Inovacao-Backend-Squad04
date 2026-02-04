@@ -80,9 +80,9 @@ model PoCIndicator {
   id String @id @default(uuid())
 
   // Dados próprios quando NÃO reutilizar KPI
-  name   String // nome do indicador (ex: Taxa de adesão)
+  name   String? // nome do indicador (ex: Taxa de adesão)
   target String? // meta opcional (ex: 80%, 100 usuários, etc)
-
+  metric String?
   pocId String
   poc   Poc    @relation(fields: [pocId], references: [id], onDelete: Cascade)
 
