@@ -42,6 +42,31 @@ export class FormTemplateVersionService {
     });
   }
 
+  async findAllTrue() {
+    return this.prisma.formTemplateVersion.findMany({
+      where: {
+        isActive: true,
+      },
+      include: {
+        template: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        questions: {
+          orderBy: {
+            order: 'asc',
+          },
+        },
+      },
+      orderBy: [
+        { templateId: 'asc' },
+        { version: 'desc' },
+      ],
+    });
+  }
+
 
   async activate(versionId: string) {
     return await this.prisma.formTemplateVersion.update({

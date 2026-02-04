@@ -490,15 +490,11 @@ export class ChallengeService {
         const challenge = await this.prisma.challenge.findFirst({
             where: {
                 id: challengeId,
-                // ...(enterpriseId && { enterpriseId }),
             },
-            include: {
-                Enterprise: {
-                    select: {
-                        id: true,
-                        name: true,
-                    },
-                },
+            select: {
+                name: true,
+                problemDescription: true,
+
                 Users: {
                     select: {
                         id: true,
@@ -508,41 +504,24 @@ export class ChallengeService {
                     },
                 },
 
-                // 🧩 FORMULÁRIO VINCULADO AO DESAFIO
                 forms: {
-                    include: {
-                        // 📄 VERSÃO DO TEMPLATE
+                    select: {
+                        id: true,
+
                         version: {
-                            include: {
-                                // ❓ PERGUNTAS DO FORMULÁRIO
+                            select: {
                                 questions: {
                                     orderBy: { order: 'asc' },
                                 },
                             },
                         },
 
-                        // 📝 RESPOSTAS ENVIADAS
-                        responses: {
-                            include: {
-                                answers: {
-                                    include: {
-                                        question: {
-                                            select: {
-                                                id: true,
-                                                title: true,
-                                                type: true,
-                                                order: true,
-                                            },
-                                        },
-                                    },
-                                },
-                            },
-                            orderBy: { createdAt: 'desc' },
-                        },
+                        responses: true,
                     },
                 },
             },
         });
+
 
         if (!challenge) {
             throw new NotFoundException('Desafio não encontrado');
