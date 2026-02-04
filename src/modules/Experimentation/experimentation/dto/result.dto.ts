@@ -1,6 +1,36 @@
 import { ApiProperty, PartialType } from "@nestjs/swagger";
 import { RecommendationType } from "@prisma/client";
-import { IsArray, IsEnum, IsString, IsUUID, MaxLength } from "class-validator";
+import { Type } from "class-transformer";
+import { IsArray, IsEnum, IsNumber, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from "class-validator";
+
+class KpiResultDto {
+    @ApiProperty({
+        description: 'ID do KPI previamente cadastrado',
+        example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479'
+    })
+    @IsUUID()
+    @IsString()
+    @IsOptional()
+    kpiId: string
+
+    @ApiProperty({
+        description: 'Valor numérico do KPI',
+        example: 18.5
+    })
+    @IsNumber()
+    @IsOptional()
+    value?: number
+
+    @ApiProperty({
+        description: 'Descrição do resultado do KPI',
+        example: 'Aumento após melhorias no fluxo de cadastro',
+        maxLength: 600
+    })
+    @IsString()
+    @IsOptional()
+    @MaxLength(600)
+    description?: string
+}
 
 export class createResultto {
     @ApiProperty({
@@ -44,17 +74,13 @@ export class createResultto {
 
 
     @ApiProperty({
-        description:
-            'Lista de IDs dos KPIs previamente cadastrados que compõem o relatório',
-        example: [
-            'f47ac10b-58cc-4372-a567-0e02b2c3d479',
-            '13e43b51-ea36-4a19-b4ee-3c02e66b86d2'
-        ],
-        type: [String]
+        description: 'Resultados quantitativos da PoC (KPIs)',
+        type: [KpiResultDto]
     })
     @IsArray()
-    @IsUUID('4', { each: true })
-    kpiIds: string[]
+    @ValidateNested({ each: true })
+    @Type(() => KpiResultDto)
+    kpis: KpiResultDto[]
 
 }
 
