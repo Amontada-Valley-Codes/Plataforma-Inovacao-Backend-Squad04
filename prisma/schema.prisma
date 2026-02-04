@@ -262,6 +262,7 @@ model Ideia {
   decisions     IdeiaDecision[]
   onePage       OnePageSolution?
   mvpCanvas     MvpCanvas?
+  finalScaleReport FinalScaleReport?
 
   rolloutEscopos      RolloutEscopo[]      @relation("IdeiaRolloutEscopo")
   rolloutCronogramas  RolloutCronograma[]  @relation("IdeiaRolloutCronograma")
@@ -761,5 +762,22 @@ model RolloutStakeholder {
   createdAt DateTime @default(now())
 
   @@index([ideiaId])
+}
+
+model FinalScaleReport {
+  id String @id @default(uuid())
+
+  ideiaId String @unique
+  ideia   Ideia  @relation(fields: [ideiaId], references: [id], onDelete: Cascade)
+
+  executiveSummary String @db.VarChar(1000)
+
+  committeeApproved Boolean
+  businessCaseOk    Boolean
+  operationalViable Boolean
+  strategicAligned  Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 

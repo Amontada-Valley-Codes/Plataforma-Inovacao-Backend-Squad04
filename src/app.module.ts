@@ -24,6 +24,7 @@ import { NotificationsModule } from './Common/notifications/notifications.module
 import { IdeaDecisionModule } from './Common/ideia-decision/ideiaDecision.module';
 import { OnePageModule } from './Common/one-page/one-page.module';
 import { MvpCanvasModule } from './Common/mvp-canvas/mpv-canvas.module';
+import { FinalScaleReportModule } from './Common/final-scale-report/final-scale-report.module';
 
 @Module({
   controllers: [],
@@ -31,6 +32,6 @@ import { MvpCanvasModule } from './Common/mvp-canvas/mpv-canvas.module';
   imports: [AuthModule, UserModule, InviteModule, ChecklistModule, ChallengeModule, IdeiaModule,
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormModule,
-    QuestionFormModule, FormResponseModule, EventEmitterModule.forRoot(),  IdeaDecisionModule, NotificationsModule, OnePageModule, MvpCanvasModule,]
+    QuestionFormModule, FormResponseModule, EventEmitterModule.forRoot(),  IdeaDecisionModule, NotificationsModule, OnePageModule, MvpCanvasModule, FinalScaleReportModule,]
 })
 export class AppModule { }
