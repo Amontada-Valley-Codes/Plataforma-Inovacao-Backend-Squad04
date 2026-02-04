@@ -78,6 +78,35 @@ export class SponsorService {
     return sponsor;
   }
 
+  async approveBySponsor(dto: ApproveExperimentationDto) {
+    
+    const release = await this.prisma.releaseExperimentation.findFirst({
+      where: {
+        mpv: {
+          challengeId: dto.challengeId
+        }
+      }
+    });
+
+    if (!release) throw new NotFoundException("Liberação para experimentação não encontrada para este desafio.");
+
+    if(dto.status=="REJECTED"){
+      if(!dto.comment || dto.comment.trim().length === 0){
+        throw new BadRequestException("Comentário obrigatório em caso de reprovação")
+      }
+    }
+    
+    const updatedRelease = await this.prisma.releaseExperimentation.update({
+      where: { id: release.id },
+      data: {
+        approvedExperimentation: dto.status,
+        comment: dto.comment
+      }
+    });
+    
+    return updatedRelease;
+  }
+
   async remove(id: string) {
     const sponsorfound = await this.prisma.sponsor.findUnique({
       where: { id }

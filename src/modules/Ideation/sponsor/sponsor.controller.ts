@@ -12,10 +12,12 @@ import {
   ApiOperation,
   ApiResponse,
   ApiParam,
+  ApiBody,
 } from '@nestjs/swagger';
 import { SponsorService } from './sponsor.service';
 import { CreateSponsorDto } from './dto/create-sponsor.dto';
 import { UpdateSponsorDto } from './dto/update-sponsor.dto';
+import { ApproveExperimentationDto } from './dto/approve-experimentation.dto';
 
 @ApiTags('Sponsors')
 @Controller('sponsors')
@@ -75,6 +77,19 @@ export class SponsorController {
     @Body() dto: UpdateSponsorDto,
   ) {
     return this.sponsorService.update(id, dto);
+  }
+
+  @Patch('evaluate-experimentation')
+  @ApiOperation({ 
+    summary: 'Avaliação de Experimentação pelo Sponsor',
+    description: 'Permite que o Sponsor aprove ou reprove a ida de um desafio para a fase de escala após a análise do MVP.' 
+  })
+  @ApiResponse({ status: 200, description: 'Avaliação registrada com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Desafio ou registro de liberação não encontrado.' })
+  @ApiResponse({ status:400, description: 'Comentário obrigatório em caso de reprovação.' })
+  @ApiBody({ type: ApproveExperimentationDto })
+  async evaluateExperimentation(@Body() dto: ApproveExperimentationDto) {
+    return await this.sponsorService.approveBySponsor(dto);
   }
 
   @Delete(':id')
