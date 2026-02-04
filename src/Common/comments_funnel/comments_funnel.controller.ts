@@ -18,9 +18,11 @@ export class CommentsFunnelController {
     //*criar comentario de tags
     @Post(':id')
     @ApiOperation({
-        summary: 'Adicionar comentário ao contexto/tag do funil',
+        summary: 'Adicionar comentário em uma etapa do funil',
         description:
-            'Cria um novo comentário em um contexto (tag) específico do funil de inovação. Somente usuários vinculados à empresa proprietária do desafio podem comentar.',
+            'Cria um novo comentário associado a uma etapa específica do funil de inovação. ' +
+            'Somente usuários vinculados à empresa proprietária do desafio podem comentar.' + 
+            '(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE)',
     })
     @ApiResponse({ status: 201, description: 'Comentário criado com sucesso.' })
     @ApiBody({ type: CreateCommentFunnelDto })
@@ -32,13 +34,10 @@ export class CommentsFunnelController {
     //*curtir/remover like
     @Post(':id/like')
     @ApiOperation({
-        summary: 'Curtir ou remover like de um comentário',
+        summary: 'Curtir ou remover like de um comentário da etapa do funil',
         description:
-            'Permite ao usuário curtir ou remover o like de um comentário existente. A ação funciona como um toggle — se o like já existir, será removido.',
-    })
-    @ApiOperation({
-        summary: 'Dar like em um comentario', description:
-            'Permite ao usuário curtir ou remover o like de uma comentario existente. Se o usuário já tiver curtido, a ação será revertida (toggle).',
+            'Permite ao usuário curtir ou remover o like de um comentário existente em uma etapa do funil. ' +
+            'A ação funciona como um toggle — se o like já existir, será removido.',
     })
     @ApiParam({ name: 'id', description: 'ID da ideia que será curtida/descurtida', example: '321e4567-e89b-12d3-a456-426614174111', })
     @ApiResponse({ status: 200, description: 'Like adicionado ou removido com sucesso.' })
@@ -50,7 +49,7 @@ export class CommentsFunnelController {
 
     //*filtrar por tags/contexto
     @Get('filter/context/:id')
-    @ApiOperation({ summary: 'Filtrar comentários por tecnologias (contextos)' })
+    @ApiOperation({ summary: 'Filtrar comentários por contexto da etapa do funil' })
     @ApiResponse({ status: 200, description: 'Comentários filtrados com sucesso.' })
     @ApiQuery({
         name: 'context',

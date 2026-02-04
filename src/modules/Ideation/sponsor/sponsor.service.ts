@@ -19,13 +19,13 @@ export class SponsorService {
     })
     if (!userId) throw new NotFoundException("Ususario não encontrado!")
 
-    const sponor = await this.prisma.sponsor.create({
+    const sponsor = await this.prisma.sponsor.create({
       data: {
         challengeId: dto.challengeId,
         sponsorId: dto.userId
       }
     })
-    return sponor;
+    return sponsor;
   }
 
   async findAll() {
@@ -44,27 +44,27 @@ export class SponsorService {
     })
     if (!userId) throw new NotFoundException("Ususario não encontrado!")
 
-    const sponorfound = await this.prisma.sponsor.findUnique({
+    const sponsorfound = await this.prisma.sponsor.findUnique({
       where: { id: sponsorId }
     })
-    if (!sponorfound) throw new NotFoundException("ID do Sponor não encontrada!")
+    if (!sponsorfound) throw new NotFoundException("ID do Sponor não encontrada!")
 
 
-    const sponor = await this.prisma.sponsor.update({
+    const sponsor = await this.prisma.sponsor.update({
       where: { id: sponsorId },
       data: {
         challengeId: dto.challengeId,
         sponsorId: dto.userId
       }
     })
-    return sponor;
+    return sponsor;
   }
 
   async remove(id: string) {
-    const sponorfound = await this.prisma.sponsor.findUnique({
+    const sponsorfound = await this.prisma.sponsor.findUnique({
       where: { id }
     })
-    if (!sponorfound) throw new NotFoundException("ID do Sponor não encontrada!")
+    if (!sponsorfound) throw new NotFoundException("ID do Sponor não encontrada!")
 
     return await this.prisma.sponsor.delete({
       where: { id }
