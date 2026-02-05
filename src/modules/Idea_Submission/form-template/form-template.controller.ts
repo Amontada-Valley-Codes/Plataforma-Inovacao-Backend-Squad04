@@ -106,6 +106,8 @@ export class FormTemplateController {
     return this.service.update(id, dto);
   }
 
+
+  // Não deve ser usado depois de um desafio ser criado
   @Delete(':id')
   @ApiOperation({
     summary: 'Excluir template de formulário',

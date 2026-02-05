@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateFormTemplateDto } from './dto/create-form-template.dto';
 import { UpdateFormTemplateDto } from './dto/update-form-template.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -44,6 +44,9 @@ export class FormTemplateService {
   }
 
   async update(id: string, data: UpdateFormTemplateDto) {
+    const template = await this.prisma.formTemplate.findUnique({ where: { id } })
+    if (!template) throw new NotFoundException("Id do templete não encotrado!")
+
     return await this.prisma.formTemplate.update({
       where: { id },
       data,
@@ -51,6 +54,9 @@ export class FormTemplateService {
   }
 
   async remove(id: string) {
+    const template = await this.prisma.formTemplate.findUnique({ where: { id } })
+    if (!template) throw new NotFoundException("Id do templete não encotrado!")
+
     return await this.prisma.formTemplate.delete({ where: { id } });
   }
 }
