@@ -31,7 +31,8 @@ export class ResultService {
 
     //* atualizar relatório de resultado
     async update(id: string, data: UpdateResult) {
-        await this.findByPoc(id);
+        const exist = await this.prisma.pocResultReport.findUnique({ where: { id } })
+        if (!exist) throw new NotFoundException("PocResult não encontrada!")
 
         return this.prisma.pocResultReport.update({
             where: { id },
@@ -46,7 +47,8 @@ export class ResultService {
     //* deletar relatorio de resultado
     async remove(id: string) {
         // Verificamos se existe antes de deletar para retornar erro 404 caso não exista
-        await this.findByPoc(id);
+        const exist = await this.prisma.pocResultReport.findUnique({ where: { id } })
+        if (!exist) throw new NotFoundException("PocResult não encontrada!")
 
         return this.prisma.pocResultReport.delete({
             where: { id }
