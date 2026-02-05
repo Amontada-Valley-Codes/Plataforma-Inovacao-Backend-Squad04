@@ -1,15 +1,66 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
-  IsObject,
+  IsEnum,
   IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { CreateKpiDto } from './create-mvp_canva.dto';
 
-export class UpdateMvpCanvaDto {
+export enum ResourceType {
+  PEOPLE = 'PEOPLE',
+  TECHNOLOGY = 'TECHNOLOGY',
+  FINANCIAL = 'FINANCIAL',
+  OTHER = 'OTHER',
+}
+
+export class UpdateResourceDto {
+  @ApiPropertyOptional({
+    description: 'Tipo do recurso necessário para o MVP',
+    enum: ResourceType,
+    example: ResourceType.TECHNOLOGY,
+  })
+  @IsOptional()
+  @IsEnum(ResourceType)
+  type?: ResourceType;
+
+  @ApiPropertyOptional({
+    description: 'Descrição do recurso',
+    example: 'Servidor PostgreSQL gerenciado',
+  })
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+
+export class UpdateKpiDto {
+  @ApiPropertyOptional({
+    description: 'Nome do KPI',
+    example: 'Taxa de Conversão',
+  })
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @ApiPropertyOptional({
+    description: 'Métrica utilizada para medir o KPI',
+    example: '% de usuários ativos',
+  })
+  @IsOptional()
+  @IsString()
+  metric?: string;
+
+  @ApiPropertyOptional({
+    description: 'Meta esperada do KPI',
+    example: '30%',
+  })
+  @IsOptional()
+  @IsString()
+  target?: string;
+}
+
+export class UpdateMvpCanvasDto {
   @ApiPropertyOptional({
     description: 'Público-alvo do MVP',
     example: 'Pequenos empreendedores',
@@ -28,28 +79,30 @@ export class UpdateMvpCanvaDto {
 
   @ApiPropertyOptional({
     description: 'Funcionalidades principais do MVP',
-    example: 'Dashboard, relatórios e alertas',
+    example: ['Dashboard', 'Relatórios', 'Alertas'],
   })
   @IsOptional()
-  @IsString()
-  features?: string;
+  @IsArray()
+  @IsString({ each: true })
+  features?: string[];
 
   @ApiPropertyOptional({
     description: 'Recursos necessários para o MVP',
-    example: { equipe: 3, tecnologias: ['NestJS', 'Postgres'] },
-    type: Object,
-  })
-  @IsOptional()
-  @IsObject()
-  resources?: Record<string, any>;
-
-  @ApiPropertyOptional({
-    description: 'Lista de KPIs do MVP',
-    type: [CreateKpiDto],
+    type: [UpdateResourceDto],
   })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => CreateKpiDto)
-  kpis?: CreateKpiDto[];
+  @Type(() => UpdateResourceDto)
+  resources?: UpdateResourceDto[];
+
+  @ApiPropertyOptional({
+    description: 'Lista de KPIs do MVP',
+    type: [UpdateKpiDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UpdateKpiDto)
+  kpis?: UpdateKpiDto[];
 }

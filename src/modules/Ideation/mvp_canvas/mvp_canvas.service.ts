@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateMvpCanvasDto } from './dto/create-mvp_canva.dto';
-import { UpdateMvpCanvaDto } from './dto/update-mvp_canva.dto';
+import { UpdateMvpCanvasDto } from './dto/update-mvp_canva.dto';
 
 @Injectable()
 export class MvpCanvasService {
@@ -48,7 +48,10 @@ export class MvpCanvasService {
         targetAudience: dto.targetAudience,
         valueProposal: dto.valueProposal,
         features: dto.features,
-        resources: dto.resources,
+        resources: dto.resources.map((r) => ({
+          type: r.type,
+          description: r.description,
+        })),
         kpis: {
           create: dto.kpis,
         },
@@ -87,7 +90,7 @@ export class MvpCanvasService {
   }
 
 
-  async update(id: string, dto: UpdateMvpCanvaDto) {
+  async update(id: string, dto: UpdateMvpCanvasDto) {
     const canvas = await this.prisma.mvpCanvas.findUnique({
       where: { id },
       include: {
@@ -105,25 +108,43 @@ export class MvpCanvasService {
       );
     }
 
+    const data: any = {};
+
+    if (dto.targetAudience !== undefined) {
+      data.targetAudience = dto.targetAudience;
+    }
+
+    if (dto.valueProposal !== undefined) {
+      data.valueProposal = dto.valueProposal;
+    }
+
+    if (dto.features !== undefined) {
+      data.features = dto.features;
+    }
+
+    if (dto.resources !== undefined) {
+      data.resources = dto.resources.map((r) => ({
+        type: r.type,
+        description: r.description,
+      }));
+    }
+
+    if (dto.kpis !== undefined) {
+      data.kpis = {
+        deleteMany: {},
+        create: dto.kpis,
+      };
+    }
+
     return this.prisma.mvpCanvas.update({
       where: { id },
-      data: {
-        targetAudience: dto.targetAudience,
-        valueProposal: dto.valueProposal,
-        features: dto.features,
-        resources: dto.resources,
-        kpis: dto.kpis
-          ? {
-            deleteMany: {},
-            create: dto.kpis,
-          }
-          : undefined,
-      },
+      data,
       include: {
         kpis: true,
       },
     });
   }
+
 
 
   async remove(id: string) {

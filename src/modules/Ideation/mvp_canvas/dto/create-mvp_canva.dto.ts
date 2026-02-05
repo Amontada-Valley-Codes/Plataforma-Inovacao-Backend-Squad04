@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
     IsArray,
+    IsEnum,
     IsJSON,
     IsNotEmpty,
     IsObject,
@@ -10,6 +11,30 @@ import {
     ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+
+enum ResourceType {
+    PEOPLE = 'PEOPLE',
+    TECHNOLOGY = 'TECHNOLOGY',
+    FINANCIAL = 'FINANCIAL',
+    OTHER = 'OTHER',
+}
+
+class CreateResourceDto {
+    @ApiProperty({
+        description: 'Tipo do recurso necessário para o MVP',
+        enum: ResourceType,
+        example: ResourceType.TECHNOLOGY,
+    })
+    @IsEnum(ResourceType)
+    type: ResourceType;
+
+    @ApiProperty({
+        description: 'Descrição do recurso',
+        example: 'Servidor PostgreSQL gerenciado',
+    })
+    @IsString()
+    description: string;
+}
 
 export class CreateKpiDto {
     @ApiProperty({
@@ -37,7 +62,6 @@ export class CreateKpiDto {
 }
 
 export class CreateMvpCanvasDto {
-
     @ApiProperty({
         description: 'Público-alvo do MVP',
         example: 'Pequenos empreendedores',
@@ -56,19 +80,21 @@ export class CreateMvpCanvasDto {
 
     @ApiProperty({
         description: 'Funcionalidades principais do MVP',
-        example: 'Dashboard, relatórios e alertas',
+        example: ['Dashboard', 'Relatórios', 'Alertas'],
     })
-    @IsString()
+    @IsArray()
     @IsNotEmpty()
-    features: string;
+    @IsString({ each: true })
+    features: string[];
 
     @ApiProperty({
         description: 'Recursos necessários para o MVP',
-        example: { equipe: 3, tecnologias: ['NestJS', 'Postgres'] },
-        type: Object,
+        type: [CreateResourceDto],
     })
-    @IsObject()
-    resources: Record<string, any>;
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CreateResourceDto)
+    resources: CreateResourceDto[];
 
     @ApiProperty({
         description: 'Lista de KPIs do MVP',

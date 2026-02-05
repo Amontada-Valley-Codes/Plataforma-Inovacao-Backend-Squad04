@@ -719,7 +719,7 @@ model MvpCanvas {
 
   targetAudience String //publico Alvo 
   valueProposal  String //proposta Valor        
-  features       String //funcionalidades      
+  features       String[] //funcionalidades      
   kpis           Kpis[]
   resources      Json //recursos  
 

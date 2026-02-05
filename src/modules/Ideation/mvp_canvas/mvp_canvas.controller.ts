@@ -17,7 +17,7 @@ import {
 
 import { MvpCanvasService } from './mvp_canvas.service';
 import { CreateMvpCanvasDto } from './dto/create-mvp_canva.dto';
-import { UpdateMvpCanvaDto } from './dto/update-mvp_canva.dto';
+import { UpdateMvpCanvasDto } from './dto/update-mvp_canva.dto';
 
 @ApiTags('MVP Canvas')
 @Controller('mvp-canvas')
@@ -79,11 +79,11 @@ export class MvpCanvasController {
     name: 'id',
     description: 'ID do MVP Canvas',
   })
-  @ApiBody({ type: UpdateMvpCanvaDto })
+  @ApiBody({ type: UpdateMvpCanvasDto })
   @ApiResponse({ status: 200, description: 'MVP Canvas atualizado com sucesso' })
   async update(
     @Param('id') id: string,
-    @Body() dto: UpdateMvpCanvaDto,
+    @Body() dto: UpdateMvpCanvasDto,
   ) {
     return await this.service.update(id, dto);
   }
