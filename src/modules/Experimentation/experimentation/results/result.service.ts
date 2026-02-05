@@ -9,8 +9,9 @@ export class ResultService {
 
     //*cria novo relatorio de resultados
     async create(pocId: string, data: createResultto) {
+        const verifyPoc = await this.prisma.poc.findUnique({ where: { id: pocId } })
+        if (!verifyPoc) throw new NotFoundException("Não existe poc com esse ID!")
         const existingReport = await this.prisma.pocResultReport.findFirst({ where: { pocId }, select: { id: true } })
-
         if (existingReport) throw new BadRequestException('Já existe um relatório de resultados para esta PoC')
 
         const kpiIds = [...new Set(data.kpis.map(k => k.kpiId))]
