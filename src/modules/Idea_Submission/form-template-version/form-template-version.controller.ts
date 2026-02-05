@@ -43,6 +43,28 @@ export class FormTemplateVersionController {
     return this.service.create(id);
   }
 
+  @Get('latest-active')
+  @ApiOperation({
+    summary: 'Buscar a versão ativa mais recente do formulário',
+    description: `
+Retorna a versão mais recente do formulário que esteja marcada como ativa
+(isActive = true), considerando todas as versões existentes.
+
+A versão retornada é aquela com o maior número de versão.
+    `,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Versão ativa mais recente encontrada com sucesso',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Nenhuma versão ativa encontrada',
+  })
+  async findLatestActive() {
+    return await this.service.findLatestActive();
+  }
+
   @Get(':challengeId')
   @ApiParam({
     name: 'challengeId',
