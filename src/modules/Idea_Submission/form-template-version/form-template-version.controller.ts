@@ -14,6 +14,7 @@ import {
   ApiParam,
   ApiBody,
   ApiResponse,
+  ApiOkResponse,
 } from '@nestjs/swagger';
 import { FormTemplateVersionService } from './form-template-version.service';
 import { CreateFormTemplateVersionDto } from './dto/create-form-template-version.dto';
@@ -40,6 +41,46 @@ export class FormTemplateVersionController {
   })
   async create(@Param("templateId") id: string) {
     return this.service.create(id);
+  }
+
+  @Get('latest-active')
+  @ApiOperation({
+    summary: 'Buscar a versão ativa mais recente do formulário',
+    description: `
+Retorna a versão mais recente do formulário que esteja marcada como ativa
+(isActive = true), considerando todas as versões existentes.
+
+A versão retornada é aquela com o maior número de versão.
+    `,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Versão ativa mais recente encontrada com sucesso',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Nenhuma versão ativa encontrada',
+  })
+  async findLatestActive() {
+    return await this.service.findLatestActive();
+  }
+
+  @Get(':challengeId')
+  @ApiParam({
+    name: 'challengeId',
+    description: 'ID do desafio',
+    example: 'uuid-do-desafio',
+  })
+  @ApiOperation({
+    summary: 'Listar versões ativas do formulário',
+    description: 'Retorna todas as versões de formulário que estão marcadas como ativas (isActive = true).',
+  })
+  @ApiOkResponse({
+    description: 'Lista de versões ativas encontradas com sucesso',
+    isArray: true,
+  })
+  async findAllTrue(@Param('challengeId') id: string) {
+    return this.service.findAllTrue(id);
   }
 
   @Put(':id/activate')

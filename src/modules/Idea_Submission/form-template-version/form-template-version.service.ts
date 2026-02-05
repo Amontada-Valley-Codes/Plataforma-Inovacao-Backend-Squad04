@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateFormTemplateVersionDto } from './dto/create-form-template-version.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -40,6 +40,61 @@ export class FormTemplateVersionService {
       where: { templateId },
       orderBy: { version: 'desc' },
     });
+  }
+
+  async findAllTrue(id: string) {
+    return this.prisma.challenge.findUnique({
+      where: { id },
+      select: {
+        forms: {
+          select: {
+            version: {
+              select: {
+                // id: true,
+                challengeForms: {
+                  where: { challengeId: id },
+                  select: {
+                    id: true,
+                  }
+                },
+                questions: true,
+              }
+            },
+            responses: {
+              select: {
+                answers: {
+                  select: {
+                    id: true,
+                    questionId: true,
+                    value: true,
+                  }
+                },
+              }
+            }
+          }
+        }
+      }
+    })
+  }
+
+  async findLatestActive() {
+    const latestVersion = await this.prisma.formTemplateVersion.findFirst({
+      where: {
+        isActive: true,
+      },
+      orderBy: {
+        version: 'desc',
+      },
+      include:{
+        questions: true,
+      }
+    });
+
+    if (!latestVersion) {
+      throw new NotFoundException('Nenhuma versão ativa encontrada');
+    }
+    
+    return latestVersion;
   }
 
 

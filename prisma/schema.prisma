@@ -289,6 +289,7 @@ model Challenge {
   MvpCanvas           MvpCanvas[]
   buyMaterializations BuyMaterialization[]
   sponsor             Sponsor?
+  statusReports       StatusReport[]       @relation("StatusReport")
 }
 
 model checklist {
@@ -677,12 +678,12 @@ model ChallengeForm {
   challengeId String
   challenge   Challenge           @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   versionId   String
-  version     FormTemplateVersion @relation(fields: [versionId], references: [id])
+  version     FormTemplateVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
 
   responses FormResponse[]
 
   createdAt      DateTime      @default(now())
-  formTemplate   FormTemplate? @relation(fields: [formTemplateId], references: [id])
+  formTemplate   FormTemplate? @relation(fields: [formTemplateId], references: [id], onDelete: Cascade)
   formTemplateId String?
 
   @@unique([challengeId, versionId])
@@ -707,7 +708,7 @@ model QuestionResponse {
   formResponseId String
   formResponse   FormResponse @relation(fields: [formResponseId], references: [id], onDelete: Cascade)
   questionId     String
-  question       QuestionForm @relation(fields: [questionId], references: [id])
+  question       QuestionForm @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   value String
 }
@@ -783,4 +784,33 @@ model ReleaseExperimentation {
   // Aceite do Sponsor
   approvedExperimentation statusIdeia?
   comment                 String?
+}
+
+//*************************************************************************************************************
+model StatusReport {
+  id                   String @id @default(uuid())
+  advances_of_the_Week String
+  problemsFound        String
+  nextSteps            String
+
+  challengeId String
+  challenge   Challenge @relation("StatusReport", fields: [challengeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  StatusReportEmailHistory StatusReportEmailHistory[]
+}
+
+model StatusReportEmailHistory {
+  id String @id @default(uuid())
+
+  statusReportId String
+  statusReport   StatusReport @relation(fields: [statusReportId], references: [id])
+
+  recipients Json
+  sentAt     DateTime @default(now())
+  sentBy     String?
+
+  @@map("StatusReportEmailHistory")
 }

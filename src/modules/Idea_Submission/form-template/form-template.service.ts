@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateFormTemplateDto } from './dto/create-form-template.dto';
 import { UpdateFormTemplateDto } from './dto/update-form-template.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -7,9 +7,19 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class FormTemplateService {
   constructor(private prisma: PrismaService) { }
 
-  create(data: CreateFormTemplateDto) {
-    return this.prisma.formTemplate.create({ data });
+
+  async create(data: CreateFormTemplateDto) {
+    const templateExists = await this.prisma.formTemplate.findFirst();
+
+    if (templateExists) {
+      throw new BadRequestException('Já existe um template cadastrado');
+    }
+
+    return this.prisma.formTemplate.create({
+      data,
+    });
   }
+
 
   findAll() {
     return this.prisma.formTemplate.findMany({

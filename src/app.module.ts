@@ -25,6 +25,7 @@ import { MvpCanvasModule } from './modules/Ideation/mvp_canvas/mvp_canvas.module
 import { BuyMaterializationModule } from './modules/Ideation/buy-materialization/buy-materialization.module';
 import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screening.module';
 import { SponsorModule } from './modules/Ideation/sponsor/sponsor.module';
+import { StatusReportModule } from './modules/Experimentation/status-report/status-report.module';
 
 @Module({
   controllers: [],
@@ -33,6 +34,6 @@ import { SponsorModule } from './modules/Ideation/sponsor/sponsor.module';
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
     FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
-    PreScreeningModule, SponsorModule,]
+    PreScreeningModule, SponsorModule, StatusReportModule,]
 })
 export class AppModule { }
