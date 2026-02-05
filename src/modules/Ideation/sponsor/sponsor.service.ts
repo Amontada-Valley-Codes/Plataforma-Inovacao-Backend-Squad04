@@ -6,48 +6,60 @@ import { ApproveExperimentationDto } from './dto/approve-experimentation.dto';
 
 @Injectable()
 export class SponsorService {
-  private prisma: PrismaService
-
+  constructor(private readonly prisma: PrismaService) { }
 
   async create(dto: CreateSponsorDto) {
+    //Verifica se o Challenge existe
     const challenge = await this.prisma.challenge.findUnique({
       where: { id: dto.challengeId },
-      include: { MvpCanvas: true }
-    })
-    if (!challenge) throw new NotFoundException("Desafio não encontrado!")
+    });
 
-    const userId = await this.prisma.users.findUnique({
-      where: { id: dto.userId }
-    })
-    if (!userId) throw new NotFoundException("Ususario não encontrado!")
+    if (!challenge) {
+      throw new NotFoundException('Challenge não encontrado');
+    }
 
-    const mvp = challenge.MvpCanvas[0]; 
-    if (!mvp) throw new BadRequestException("O desafio precisa de um MVP Canvas antes de criar um Sponsor/Release.");
-    
-    
-    return await this.prisma.$transaction(async (tx) => {
-      
-      const sponsor = await tx.sponsor.create({
-        data: {
-          challengeId: dto.challengeId,
-          sponsorId: dto.userId
-        }
-      });
+    //Verifica se o usuário sponsor existe
+    const sponsorUser = await this.prisma.users.findUnique({
+      where: { id: dto.userId },
+    });
 
-      await tx.releaseExperimentation.create({
-        data: {
-          mvpId: mvp.id,
-          approvalStatus: 'PENDING', 
-          approvedExperimentation:'PENDING'
-        }
-      });
+    if (!sponsorUser) {
+      throw new NotFoundException('Usuário sponsor não encontrado');
+    }
 
-      return sponsor;
+    //Evita violar o @unique do challengeId
+    const sponsorExists = await this.prisma.sponsor.findUnique({
+      where: { challengeId: dto.challengeId },
+    });
+
+    if (sponsorExists) {
+      throw new BadRequestException(
+        'Esse challenge já possui um sponsor',
+      );
+    }
+
+    //Criação segura
+    return this.prisma.sponsor.create({
+      data: {
+        challengeId: dto.challengeId,
+        sponsorId: dto.userId,
+      },
+      include: {
+        challenge: true,
+        sponsor: true,
+      },
     });
   }
 
+
+
   async findAll() {
-    return await this.prisma.sponsor.findMany()
+    return this.prisma.sponsor.findMany({
+      include: {
+        challenge: true,
+        sponsor: true,
+      },
+    });
   }
 
 
@@ -67,6 +79,15 @@ export class SponsorService {
     })
     if (!sponsorfound) throw new NotFoundException("ID do Sponor não encontrada!")
 
+    const sponsorWithChallenge = await this.prisma.sponsor.findUnique({
+      where: { challengeId: dto.challengeId },
+    });
+
+    if (sponsorWithChallenge && sponsorWithChallenge.id !== sponsorId) {
+      throw new BadRequestException(
+        'Esse challenge já possui um sponsor',
+      );
+    }
 
     const sponsor = await this.prisma.sponsor.update({
       where: { id: sponsorId },
@@ -79,7 +100,7 @@ export class SponsorService {
   }
 
   async approveBySponsor(dto: ApproveExperimentationDto) {
-    
+
     const release = await this.prisma.releaseExperimentation.findFirst({
       where: {
         mpv: {
@@ -90,12 +111,12 @@ export class SponsorService {
 
     if (!release) throw new NotFoundException("Liberação para experimentação não encontrada para este desafio.");
 
-    if(dto.status=="REJECTED"){
-      if(!dto.comment || dto.comment.trim().length === 0){
+    if (dto.status == "REJECTED") {
+      if (!dto.comment || dto.comment.trim().length === 0) {
         throw new BadRequestException("Comentário obrigatório em caso de reprovação")
       }
     }
-    
+
     const updatedRelease = await this.prisma.releaseExperimentation.update({
       where: { id: release.id },
       data: {
@@ -103,7 +124,7 @@ export class SponsorService {
         comment: dto.comment
       }
     });
-    
+
     return updatedRelease;
   }
 
