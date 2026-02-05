@@ -21,8 +21,8 @@ export class FormTemplateService {
   }
 
 
-  findAll() {
-    return this.prisma.formTemplate.findMany({
+  async findAll() {
+    return await this.prisma.formTemplate.findMany({
 
       include: {
         versions: { include: { questions: { omit: { versionId: true } } } },
@@ -36,22 +36,22 @@ export class FormTemplateService {
     });
   }
 
-  findOne(id: string) {
-    return this.prisma.formTemplate.findUnique({
+  async findOne(id: string) {
+    return await this.prisma.formTemplate.findUnique({
       where: { id },
       include: { versions: true },
     });
   }
 
-  update(id: string, data: UpdateFormTemplateDto) {
-    return this.prisma.formTemplate.update({
+  async update(id: string, data: UpdateFormTemplateDto) {
+    return await this.prisma.formTemplate.update({
       where: { id },
       data,
     });
   }
 
-  remove(id: string) {
-    return this.prisma.formTemplate.delete({ where: { id } });
+  async remove(id: string) {
+    return await this.prisma.formTemplate.delete({ where: { id } });
   }
 }
 
