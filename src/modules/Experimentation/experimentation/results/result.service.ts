@@ -23,9 +23,9 @@ export class ResultService {
     }
 
     //*Busca por PoC
-    async findByPoc(id: string) {
-        const report = await this.prisma.pocResultReport.findUnique({ where: { id } });
-        if (!report) throw new NotFoundException(`Relatório da PoC ${id} não encontrado.`);
+    async findByPoc(pocId: string) {
+        const report = await this.prisma.pocResultReport.findFirst({ where: { pocId } });
+        if (!report) throw new NotFoundException(`Relatório da PoC ${pocId} não encontrado.`);
         return report;
     }
 

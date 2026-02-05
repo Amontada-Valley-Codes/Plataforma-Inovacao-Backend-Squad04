@@ -7,7 +7,7 @@ export class ExperimentationService {
 
     //*cria nova experimentation
     async create(challengeId: string) {
-        const existingExperimentation = await this.prisma.experimentation.findUnique({where: { challengeId }})
+        const existingExperimentation = await this.prisma.experimentation.findUnique({ where: { challengeId } })
         if (existingExperimentation) throw new ConflictException(`já existe uma experimentação para este desafio`)
 
         const challenge = await this.prisma.challenge.findUnique({ where: { id: challengeId } })
@@ -29,7 +29,7 @@ export class ExperimentationService {
             where: { challengeId },
             include: {
                 poc: {
-                    include: { pocHypotheses: true, poCIndicators: true }
+                    include: { pocHypotheses: true, poCIndicators: true, pocResultReports: true }
                 }
             }
         });

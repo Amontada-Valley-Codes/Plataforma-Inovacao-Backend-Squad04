@@ -48,13 +48,13 @@ export class ResultController {
         return this.service.create(pocId, data)
     }
 
-    @Get('poc/result/:id')
+    @Get('poc/result/:pocId')
     @ApiOperation({ summary: 'Buscar relatório de resultados da PoC', description: 'Retorna o relatório de resultados associado a uma PoC' })
-    @ApiParam({ name: 'id', description: 'ID do relatório de resultados', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
+    @ApiParam({ name: 'pocId', description: 'ID da PoC', example: 'a1b2c3d4-e5f6-7890-abcd-123456789000' })
     @ApiOkResponse({ description: 'Relatório encontrado com sucesso' })
     @ApiNotFoundResponse({ description: 'Relatório da PoC não encontrado' })
-    async findOne(@Param('id') id: string) {
-        return this.service.findByPoc(id);
+    async findOne(@Param('pocId') pocId: string) {
+        return this.service.findByPoc(pocId);
     }
 
     @Patch('poc/result/:id')
