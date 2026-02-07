@@ -535,6 +535,42 @@ export class ChallengeService {
         return challenge;
     }
 
+    async createEndDate(challengeId: string, endDate: Date) {
+        const challenge = await this.prisma.challenge.findUnique({
+            where: { id: challengeId },
+        });
 
+        if (!challenge) {
+            throw new NotFoundException('Desafio não encontrado');
+        }
 
+        if (endDate < new Date()) {
+            throw new BadRequestException('A data final não pode ser no passado');
+        }
+
+        return await this.prisma.challenge.update({
+            where: { id: challengeId },
+            data: { endDate },
+        });
+    }
+
+    async gantt(enterpriseId: string) {
+        const challenge = await this.prisma.challenge.findMany({
+            where: {
+                enterpriseId,
+                endDate: { not: null },
+            },
+            select: {
+                ideaIdentifier: true,
+                name: true,
+                problemDescription: true,
+                createdAt: true,
+                endDate: true
+            },
+            orderBy: {
+                createdAt: 'asc',
+            },
+        })
+        return challenge
+    }
 }
