@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
 import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
@@ -11,6 +11,7 @@ import { Roles } from 'src/Common/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
 import { UpdateChallengeStrategicObjectiveDto } from './dto/update_strategicObjective';
+import { paginatedChallengesDto } from './dto/paginated-challenges.dto';
 import { UpdateEndDateDto } from './dto/update-end-date.dto';
 
 @Controller('challenge')
@@ -49,6 +50,17 @@ export class ChallengeController {
     async publicById(@Param('id') id: string) {
         return this.challengeService.publicById(id)
     }
+
+    // Rota específica para a tabela com filtros
+    @Get('paginated') 
+    @UseGuards(JwtAuthGuard)
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Listagem paginada para a tabela de desafios' })
+    @ApiResponse({ status: 200, description: 'Dados formatados para a tabela.' })
+    async findPaginated(@Query() query: paginatedChallengesDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
+        return this.challengeService.findPaginated(query, enterpriseId, typeUser);
+    }
+
 
     //*Lista os desafios da empresa do usuario logado / admin ver todos os desafios
     @ApiOperation({ summary: 'Listar desafios da empresa', description: 'Retorna todos os desafios da empresa do usuário logado.' })
