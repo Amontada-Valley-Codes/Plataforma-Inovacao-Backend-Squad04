@@ -7,6 +7,7 @@ import { ChallengeArea, ChallengeStatus, CompanySector, Prisma, typeUser } from 
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { MailerService } from 'src/Common/mail/MailerService.service';
 import { UpdateChallengeStrategicObjectiveDto } from './dto/update_strategicObjective';
+import { paginatedChallengesDto } from './dto/paginated-challenges.dto';
 import { UniqueIdentifierService } from 'src/Common/unique-identifier/unique-identifier.service';
 
 @Injectable()
@@ -191,6 +192,56 @@ export class ChallengeService {
             }
         })
         return challenges
+    }
+
+    async findPaginated(query: paginatedChallengesDto, enterpriseId: string, typeUser: typeUser) {
+        const { page = 1, limit = 10, status, sector, search, orderBy = 'createdAt', orderDirection = 'desc' } = query;
+
+        const where = {
+            AND: [
+                typeUser !== 'ADMINISTRATOR'
+                    ? { enterpriseId: enterpriseId }
+                    : {},
+
+                status ? { status } : {},
+                sector ? { proponentArea: sector } : {},
+                search ? {
+                    OR: [
+                        { name: { contains: search, mode: 'insensitive' as const } },
+                        { proponentName: { contains: search, mode: 'insensitive' as const } },
+                    ],
+                } : {},
+            ]
+        };
+
+        const [data, total] = await Promise.all([
+            this.prisma.challenge.findMany({
+                where,
+                skip: (page - 1) * limit,
+                take: limit,
+                orderBy: { [orderBy]: orderDirection },
+                select: {
+                    id: true,
+                    ideaIdentifier:true,
+                    createdAt: true,
+                    name: true,
+                    proponentName: true,
+                    proponentArea: true,
+                    status: true,
+                },
+            }),
+            this.prisma.challenge.count({ where }),
+        ]);
+
+        return {
+            data,
+            meta: {
+                total,
+                page,
+                limit,
+                lastPage: Math.ceil(total / limit),
+            },
+        };
     }
 
 
