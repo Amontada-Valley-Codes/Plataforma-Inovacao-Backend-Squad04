@@ -2,6 +2,7 @@ import { CompanySector, request_status } from '@prisma/client';
 
 export const ENTERPRISE_SEED = {
   name: 'Empresa Demo',
+  companyCode: 'EMDE',
   cnpj: '12.345.678/0001-90',
   sector: CompanySector.TECHNOLOGY,
   description: 'Empresa padrão criada via seed',

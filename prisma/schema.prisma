@@ -167,6 +167,7 @@ model Match {
 model Enterprise {
   id                 String              @id @default(uuid())
   name               String
+  companyCode        String              @unique
   cnpj               String              @unique
   sector             CompanySector
   description        String
@@ -250,6 +251,7 @@ enum ProponentParticipation {
 
 model Challenge {
   id                     String                        @id @default(uuid())
+  ideaIdentifier         String                        @unique
   name                   String //titulo do desafio
   proponentName          String // Nome completo do proponente
   proponentEmail         String // E-mail do proponente
@@ -813,4 +815,13 @@ model StatusReportEmailHistory {
   sentBy     String?
 
   @@map("StatusReportEmailHistory")
+}
+
+model CompanyDailySequence {
+  id        String   @id @default(uuid())
+  companyId String
+  date      DateTime
+  counter   Int
+
+  @@unique([companyId, date])
 }
