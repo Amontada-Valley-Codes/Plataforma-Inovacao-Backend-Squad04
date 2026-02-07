@@ -7,12 +7,14 @@ import { ChallengeArea, ChallengeStatus, CompanySector, Prisma, typeUser } from 
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { MailerService } from 'src/Common/mail/MailerService.service';
 import { UpdateChallengeStrategicObjectiveDto } from './dto/update_strategicObjective';
+import { UniqueIdentifierService } from 'src/Common/unique-identifier/unique-identifier.service';
 
 @Injectable()
 export class ChallengeService {
     constructor(
         private readonly prisma: PrismaService,
-        private readonly mailerService: MailerService
+        private readonly mailerService: MailerService,
+        private readonly UniqueIdentifierModule: UniqueIdentifierService,
     ) { }
 
     //*cria um novo desafio
@@ -50,10 +52,13 @@ export class ChallengeService {
         })
         if (!form) throw new NotFoundException('Nenhum formulario foi criado!')
 
+        const idUnique = await this.UniqueIdentifierModule.generateCompanyIdentifier(enterpriseId)
+
 
 
         const challenge = await this.prisma.challenge.create({
             data: {
+                ideaIdentifier: idUnique,
                 ...challengeData,
                 proponentName: user.name,
                 proponentEmail: user.email,
@@ -530,6 +535,42 @@ export class ChallengeService {
         return challenge;
     }
 
+    async createEndDate(challengeId: string, endDate: Date) {
+        const challenge = await this.prisma.challenge.findUnique({
+            where: { id: challengeId },
+        });
 
+        if (!challenge) {
+            throw new NotFoundException('Desafio não encontrado');
+        }
 
+        if (endDate < new Date()) {
+            throw new BadRequestException('A data final não pode ser no passado');
+        }
+
+        return await this.prisma.challenge.update({
+            where: { id: challengeId },
+            data: { endDate },
+        });
+    }
+
+    async gantt(enterpriseId: string) {
+        const challenge = await this.prisma.challenge.findMany({
+            where: {
+                enterpriseId,
+                endDate: { not: null },
+            },
+            select: {
+                ideaIdentifier: true,
+                name: true,
+                problemDescription: true,
+                createdAt: true,
+                endDate: true
+            },
+            orderBy: {
+                createdAt: 'asc',
+            },
+        })
+        return challenge
+    }
 }

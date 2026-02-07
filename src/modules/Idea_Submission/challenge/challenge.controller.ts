@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ChallengeService } from './challenge.service';
 import { createChallengeDto } from './dto/create_challenge.dto';
-import { ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiForbiddenResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpdateChallengeDto } from './dto/update_challenge.dto';
 import { ChallengeArea, ChallengeStatus, CompanySector, typeUser } from '@prisma/client';
 import { UpdateStatusDto } from './dto/update_status.dto';
@@ -11,6 +11,7 @@ import { Roles } from 'src/Common/decorators/roles.decorator';
 import { UpdateVisibilityDto } from './dto/update_visibility.dto';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
 import { UpdateChallengeStrategicObjectiveDto } from './dto/update_strategicObjective';
+import { UpdateEndDateDto } from './dto/update-end-date.dto';
 
 @Controller('challenge')
 export class ChallengeController {
@@ -318,5 +319,64 @@ Retorna todas as informações do desafio, incluindo:
     }
 
 
+    @Patch(':id/end-date')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_OFFICE')
+    @ApiOperation({
+        summary: 'Definir ou atualizar a data final do desafio',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID do desafio',
+        example: 'f1c2c5f2-1f7a-4c5d-b9de-1f82f79c31c1',
+    })
+    @ApiBody({ type: UpdateEndDateDto })
+    @ApiOkResponse({
+        description: 'Data final atualizada com sucesso',
+    })
+    @ApiNotFoundResponse({
+        description: 'Desafio não encontrado',
+    })
+    @ApiBadRequestResponse({
+        description: 'Data inválida ou no passado',
+    })
+    async createEndDate(
+        @Param('id') id: string,
+        @Body() dto: UpdateEndDateDto,
+    ) {
+        return this.challengeService.createEndDate(
+            id, new Date(dto.endDate),
+        );
+    }
+
+
+    @Get('graph/gantt')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_OFFICE')
+    @ApiOperation({
+        summary: 'Listar desafios para visualização em Gantt',
+        description:
+            'Retorna os desafios da empresa do usuário logado com datas de início e fim, ' +
+            'formatados para visualização em gráfico de Gantt.',
+    })
+    @ApiOkResponse({
+        description: 'Lista de desafios retornada com sucesso para Gantt.',
+        schema: {
+            example: [
+                {
+                    ideaIdentifier: 'IDEIA-20260206-0001',
+                    name: 'Otimização do fluxo de atendimento',
+                    problemDescription: 'Reduzir tempo de resposta ao cliente',
+                    createdAt: '2026-02-01T12:00:00.000Z',
+                    endDate: '2026-03-01T23:59:59.000Z',
+                },
+            ],
+        },
+    })
+    async gantt(@CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.gantt(enterpriseId);
+    }
 
 }

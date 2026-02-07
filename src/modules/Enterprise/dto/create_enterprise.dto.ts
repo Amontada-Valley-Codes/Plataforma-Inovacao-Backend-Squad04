@@ -13,6 +13,20 @@ export class CreateEnterpriseDto {
   name: string;
 
   @ApiProperty({
+    example: 'TECSOL',
+    description: 'Código único da empresa, utilizado na geração de identificadores globais do sistema. Deve conter entre 3 e 6 caracteres, em letras maiúsculas e/ou números, sem espaços ou caracteres especiais.',
+    minLength: 3,
+    maxLength: 6,
+  })
+  @Matches(/^[A-Z0-9]{3,6}$/, {
+    message:
+      'companyCode deve conter entre 3 e 6 caracteres, usando apenas letras maiúsculas e números',
+  })
+  @IsString()
+  companyCode: string;
+
+
+  @ApiProperty({
     example: "12345678000195",
     description: "CNPJ da empresa (somente números)",
   })

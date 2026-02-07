@@ -32,6 +32,7 @@ export class EnterpriseService {
         const enterprises = await this.prisma.enterprise.create({
             data: {
                 name: data.name,
+                companyCode: data.companyCode,
                 numeroGestor: data.numeroGestor,
                 cnpj: data.cnpj,
                 sector: data.sector,
@@ -216,6 +217,7 @@ export class EnterpriseService {
         const enterprise = await this.prisma.enterprise.create({
             data: {
                 numeroGestor: data.numeroGestor,
+                companyCode: data.companyCode,
                 name: data.name,
                 cnpj: data.cnpj,
                 sector: data.sector,
