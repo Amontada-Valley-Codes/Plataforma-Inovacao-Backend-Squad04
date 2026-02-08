@@ -70,6 +70,52 @@ export class UserService {
         return users
     }
 
+    //RETORNAR TODOS OS USUARIO COM PAGINAÇÃO
+    async findAllPagination(page, limit, enterpriseId: string, TypeUser: typeUser) {
+        const skip = (page - 1) * limit;
+
+        if (!enterpriseId && TypeUser === typeUser.ADMINISTRATOR) {
+            const [data, total] = await Promise.all([
+                this.prisma.users.findMany({
+                    skip,
+                    take: limit,
+                    include: {
+                        Enterprise: { select: { name: true } },
+                        Startup: { select: { name: true } }
+                    },
+                    omit: { password: true }
+                }),
+                this.prisma.users.count()
+            ]);
+
+            return {
+                data,
+                total,
+                page,
+                lastPage: Math.ceil(total / limit)
+            };
+        }
+
+        const whereCondition = enterpriseId ? { enterpriseId } : { id: '0' };
+        const [users, total] = await Promise.all([
+            this.prisma.users.findMany({
+                where: whereCondition,
+                skip,
+                take: limit,
+                include: { Enterprise: { select: { name: true } } },
+                omit: { password: true }
+            }),
+            this.prisma.users.count({ where: { enterpriseId } })
+        ]);
+
+        return {
+            data: users,
+            total,
+            page,
+            lastPage: Math.ceil(total / limit)
+        };
+    }
+
 
     //DELETAR USUARIO
     async remove(id: string, enterpriseId: string) {
