@@ -1,5 +1,5 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { BadRequestException, Body, Controller, DefaultValuePipe, Delete, Get, HttpException, HttpStatus, Param, ParseIntPipe, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { extname } from 'path';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -81,7 +81,26 @@ export class UserController {
     async findAll(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
         return await this.UserService.findAll(users.enterpriseId, users.type_user);
     }
-
+    //* retorna todos os usuarios em pagianação (admin tem acesso a todos e gestores apenas os de sua empresa)
+    @Get('pagination')
+    @Roles('ADMINISTRATOR', 'MANAGER',)
+    @ApiOperation({ summary: 'Listar todos os usuários' })
+    @ApiQuery({ name: 'page', required: true, description: 'Número da página a ser retornada.', type: Number, example: '1' })
+    @ApiQuery({ name: 'limit', required: true, description: 'Número de itens por página.', type: Number, example: '10' })
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de usuarios paginadas com sucesso.',
+    })
+    async findPagination(
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+        @CurrentUser() users: { enterpriseId: string, type_user: typeUser }
+    ) {
+        if (page < 1 || limit < 1) {
+            throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
+        }
+        return await this.UserService.findAllPagination(page, limit, users.enterpriseId, users.type_user);
+    }
     //*retornar um unico usuario por ID
     @Get(':id')
     @Roles('ADMINISTRATOR', 'COLLABORATOR', 'MANAGER')
