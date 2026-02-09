@@ -748,9 +748,9 @@ model BuyMaterialization {
   challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 
   hmwProblem        String // HWM  vai vim do model ImmersionDocument 
-  selectionCriteria Json // Critérios de seleção
+  selectionCriteria String[] // Critérios de seleção
   challengeRules    String // Regras do desafio
-  editalFileUrl     String // URL do arquivo do edital
+  editalFileUrl     Json[] // URL do arquivo do edital
 
   status BuyStatus @default(DRAFT)
 
