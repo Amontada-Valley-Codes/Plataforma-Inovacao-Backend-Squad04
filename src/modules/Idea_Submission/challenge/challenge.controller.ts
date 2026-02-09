@@ -52,7 +52,7 @@ export class ChallengeController {
     }
 
     // Rota específica para a tabela com filtros
-    @Get('paginated') 
+    @Get('paginated')
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
     @ApiOperation({ summary: 'Listagem paginada para a tabela de desafios' })
@@ -391,4 +391,28 @@ Retorna todas as informações do desafio, incluindo:
         return this.challengeService.gantt(enterpriseId);
     }
 
+
+    @Get('enterprise/enterpriseId/challenges-by-stage')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_OFFICE')
+    @ApiOperation({
+        summary: 'Retorna quantos desafios existem em cada etapa do funil por empresa',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Quantidade de desafios por etapa',
+        example: [
+            { stage: 'GENERATION', total: 12 },
+            { stage: 'PRE_SCREENING', total: 5 },
+            { stage: 'DETAILED_SCREENING', total: 3 },
+            { stage: 'MATERIALIZATION', total: 4 },
+            { stage: 'EXPERIMENTATION', total: 2 }
+        ],
+    })
+    async getChallengesByStage(
+        @CurrentUser('enterpriseId') enterpriseId: string,
+    ) {
+        return await this.challengeService.getChallengesCountByStage(enterpriseId);
+    }
 }

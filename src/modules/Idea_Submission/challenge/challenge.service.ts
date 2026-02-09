@@ -55,7 +55,11 @@ export class ChallengeService {
 
         const idUnique = await this.UniqueIdentifierModule.generateCompanyIdentifier(enterpriseId)
 
-
+        
+        // cria uma nova data baseada em hoje
+        const today = new Date();
+        const endDate = new Date(today);
+        endDate.setMonth(endDate.getMonth() + 3);
 
         const challenge = await this.prisma.challenge.create({
             data: {
@@ -66,6 +70,7 @@ export class ChallengeService {
                 proponentArea: user.sector,
                 enterpriseId,
                 usersId,
+                endDate,
                 strategicObjective: {
                     create: strategicObjectiveIds.map((id) => ({
                         strategicObjective: {
@@ -222,7 +227,7 @@ export class ChallengeService {
                 orderBy: { [orderBy]: orderDirection },
                 select: {
                     id: true,
-                    ideaIdentifier:true,
+                    ideaIdentifier: true,
                     createdAt: true,
                     name: true,
                     proponentName: true,
@@ -615,6 +620,7 @@ export class ChallengeService {
                 ideaIdentifier: true,
                 name: true,
                 problemDescription: true,
+                status: true,
                 createdAt: true,
                 endDate: true
             },
@@ -623,5 +629,25 @@ export class ChallengeService {
             },
         })
         return challenge
+    }
+
+    async getChallengesCountByStage(enterpriseId: string) {
+        const data = await this.prisma.challenge.groupBy({
+            by: ['status'],
+            where: {
+                enterpriseId,
+            },
+            _count: {
+                status: true,
+            },
+            orderBy: {
+                status: 'asc',
+            },
+        });
+
+        return data.map(item => ({
+            stage: item.status,
+            total: item._count.status,
+        }));
     }
 }
