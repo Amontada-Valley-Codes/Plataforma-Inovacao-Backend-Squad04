@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  PreconditionFailedException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateMvpCanvasDto } from './dto/create-mvp_canva.dto';
@@ -88,7 +89,31 @@ export class MvpCanvasService {
 
     return canvas;
   }
+  async findChallengeWithScore(id: string) {
+    const challenge = await this.prisma.challenge.findUnique({
+      where: { id },
+      include: {
+        Enterprise: {
+          include: { IceConfig: true }
+        }
+      }
+    });
 
+    if (!challenge) throw new NotFoundException('Desafio não encontrado');
+
+    if (challenge.finalIceScore === null) {
+      throw new PreconditionFailedException(
+        'Este desafio ainda não possui um Score ICE calculado. O comitê deve realizar a avaliação primeiro.'
+      );
+    }
+    // Adicionamos uma flag booleana para facilitar a vida do Front-end
+    const isAboveCutoff = challenge.finalIceScore >= (challenge.Enterprise?.IceConfig?.cutoffPoint ?? 0);
+
+    return {
+      ...challenge,
+      isAboveCutoff
+    };
+  }
 
   async update(id: string, dto: UpdateMvpCanvasDto) {
     const canvas = await this.prisma.mvpCanvas.findUnique({

@@ -1,6 +1,7 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, PreconditionFailedException } from '@nestjs/common';
 import { typeUser } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { UpdateIceScoreDto } from './dto/update-score-ice.dto';
 
 @Injectable()
 export class DetailedScreeningService {
@@ -73,6 +74,45 @@ export class DetailedScreeningService {
                 },
             }
         })
+    }
+
+    
+    async calculateIceScore(challengeId: string, dto: UpdateIceScoreDto) {
+        const challenge = await this.prisma.challenge.findUnique({
+            where: { id: challengeId },
+            include: {
+                Enterprise: {
+                    include: {
+                        IceConfig: true
+                    }
+                }
+            },
+        });
+
+        if (!challenge) {
+            throw new NotFoundException('Desafio não encontrado.');
+        }
+
+        const config = challenge.Enterprise?.IceConfig;
+
+        if (!config) {
+            throw new PreconditionFailedException(
+                'Configuração ICE não encontrada para esta empresa. O Comitê deve definir os pesos antes de calcular o score.'
+            );
+        }
+
+        const finalScore =
+            (dto.impactScore * config.weightImpact) +
+            (dto.confidenceScore * config.weightConfidence) +
+            (dto.easeScore * config.weightEase);
+
+        return this.prisma.challenge.update({
+            where: { id: challengeId },
+            data: {
+                ...dto,
+                finalIceScore: finalScore,
+            },
+        });
     }
 
     //*apaga todos os dados da triagem detalhada 

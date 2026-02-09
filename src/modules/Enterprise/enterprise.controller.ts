@@ -11,11 +11,12 @@ import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { extname } from 'path';
 import { use } from 'passport';
+import { UpdateIceConfigDto } from './dto/update-ice-config.dto';
 
 @Controller('enterprise')
 export class EnterpriseController {
     constructor(private readonly enterpriseService: EnterpriseService) { }
-
+    
     //*ADMIN cria uma nova empresa
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
@@ -32,7 +33,7 @@ export class EnterpriseController {
     async createEnterprise(@Body() data: CreateEnterpriseDto) {
         return this.enterpriseService.createEnterprise(data)
     }
-
+    
     //*Retorna todas as empresas cadastradas
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
@@ -45,6 +46,17 @@ export class EnterpriseController {
     @ApiResponse({ status: 200, description: 'Lista de empresas retornada com sucesso.' })
     async findMany() {
         return this.enterpriseService.findMany()
+    }
+    
+
+    @Get('ICE-config')
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Buscar pesos e ponto de corte configurados para a empresa' })
+    @ApiResponse({ status: 200, description: 'Configuração retornada com sucesso.' })
+    @ApiResponse({ status: 404, description: 'Configuração ainda não definida para esta empresa.' })
+    async getConfig(@CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.enterpriseService.getIceConfig(enterpriseId);
     }
 
     //*Retorna uma empresa pelo ID
@@ -138,6 +150,7 @@ export class EnterpriseController {
         return this.enterpriseService.findByName(name);
     }
 
+
     //*rota publica para se cadastrar
     @Post('public')
     @ApiOperation({
@@ -199,8 +212,8 @@ export class EnterpriseController {
         const newImage = file?.buffer;
         return this.enterpriseService.coverImage(users.enterpriseId, newImage);
     }
-
-
+    
+    
     //*atualizar foto de perfil
     @Patch('profileImage')
     @UseGuards(JwtAuthGuard, RolesGuard)
@@ -246,7 +259,14 @@ export class EnterpriseController {
         const newImage = file?.buffer;
         return this.enterpriseService.profileImage(users.enterpriseId, newImage);
     }
-
+    
+    @Put('ICE-config')
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Configurar pesos e ponto de corte do ICE para a empresa' })
+    async updateConfig(@CurrentUser('enterpriseId') enterpriseId: string, @Body() dto: UpdateIceConfigDto) {
+        return this.enterpriseService.updateIceConfig(enterpriseId, dto);
+    }
     @Get('user/enterpriseMe')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()

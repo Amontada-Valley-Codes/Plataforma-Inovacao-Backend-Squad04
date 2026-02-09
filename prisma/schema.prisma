@@ -186,6 +186,7 @@ model Enterprise {
   Comments_funnel    Comments_funnel[]
   Match              Match[]
   detailedScreenings DetailedScreening[]
+  IceConfig          IceConfig?    
 }
 
 enum CompanySector {
@@ -275,6 +276,11 @@ model Challenge {
   createdAt  DateTime            @default(now())
   updatedAt  DateTime            @updatedAt
   endDate    DateTime?
+
+  impactScore     Int?     
+  confidenceScore Int?     
+  easeScore       Int?     
+  finalIceScore   Float?   
 
   Ideia               Ideia[]
   Enterprise          Enterprise           @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
@@ -825,4 +831,14 @@ model CompanyDailySequence {
   counter   Int
 
   @@unique([companyId, date])
+}
+model IceConfig {
+  id              String   @id @default(uuid())
+  enterpriseId    String   @unique
+  weightImpact    Float    @default(1.0)
+  weightConfidence Float   @default(1.0)
+  weightEase       Float    @default(1.0)
+  cutoffPoint      Float    @default(10.0)
+  
+  Enterprise      Enterprise @relation(fields: [enterpriseId], references: [id])
 }
