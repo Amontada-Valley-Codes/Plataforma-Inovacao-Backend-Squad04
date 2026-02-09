@@ -52,7 +52,7 @@ export class ChallengeController {
     }
 
     // Rota específica para a tabela com filtros
-    @Get('paginated') 
+    @Get('paginated')
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
     @ApiOperation({ summary: 'Listagem paginada para a tabela de desafios' })
@@ -391,4 +391,18 @@ Retorna todas as informações do desafio, incluindo:
         return this.challengeService.gantt(enterpriseId);
     }
 
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Obter relatório final do funil',
+        description: 'Retorna todas as informações consolidadas do relatório final do funil a partir do seu ID DO DESAFIO.'
+    })
+    @ApiParam({ name: 'id', description: 'ID do DESAFIO utilizado para gerar o relatório final', example: 'b3f2c1a4-9e7d-4c2a-8f1b-123456789abc' })
+    @ApiOkResponse({ description: 'Relatório final do funil retornado com sucesso' })
+    @ApiNotFoundResponse({ description: 'Funil não encontrado' })
+    @ApiForbiddenResponse({ description: 'Usuário não possui permissão para acessar este recurso' })
+    @Get('finalReport/:id')
+    async finalReport(@Param('id') id: string) {
+        return this.challengeService.finalReport(id)
+    }
 }
