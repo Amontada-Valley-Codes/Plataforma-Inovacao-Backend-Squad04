@@ -88,6 +88,15 @@ export class MvpCanvasController {
     return await this.service.update(id, dto);
   }
 
+  
+  @Get(':id/score-details')
+  @ApiParam({ name: 'id', description: 'ID único (UUID) do desafio', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', type: String, })
+  @ApiOperation({ summary: 'Busca detalhes do Score ICE e configuração de corte' })
+  @ApiResponse({ status: 200, description: 'Retorna o score atual e se está acima do corte.' })
+  async getScoreDetails(@Param('id') id: string) {
+    return this.service.findChallengeWithScore(id);
+  }
+
   @Delete(':id')
   @ApiOperation({
     summary: 'Remover MVP Canvas',

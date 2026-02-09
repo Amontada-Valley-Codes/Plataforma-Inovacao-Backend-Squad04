@@ -6,11 +6,12 @@ import { UpdateEnterpriseDto } from './dto/update_enterprise.dto';
 import { InviteService } from 'src/Common/invite/invite.service';
 import { CloudinaryService } from 'src/Common/user/types/cloudinary.service';
 import { ImageObject } from 'src/Common/user/types/image-object';
+import { UpdateIceConfigDto } from './dto/update-ice-config.dto';
 
 @Injectable()
 export class EnterpriseService {
     constructor(private readonly prisma: PrismaService, private inviteService: InviteService, private readonly cloudinaryService: CloudinaryService) { }
-
+    
     async createEnterprise(data: CreateEnterpriseDto) {
         // Verifica se já existe empresa com o mesmo CNPJ
         const existing = await this.prisma.enterprise.findUnique({
@@ -29,32 +30,46 @@ export class EnterpriseService {
 
         if (foundEmail) throw new ConflictException(`ja existe um gestor cadastrado com este email`)
         // Cria a empresa
-        const enterprises = await this.prisma.enterprise.create({
-            data: {
-                name: data.name,
-                companyCode: data.companyCode,
-                numeroGestor: data.numeroGestor,
-                cnpj: data.cnpj,
-                sector: data.sector,
-                description: data.description,
-                address: data.address,
-                email: data.email,
-                gestorEmail: data.gestorEmail,
-                status: 'ACCEPTED',
-            },
-
+    const enterprises = await this.prisma.enterprise.create({
+        data: {
+            name: data.name,
+            companyCode: data.companyCode,
+            numeroGestor: data.numeroGestor,
+            cnpj: data.cnpj,
+            sector: data.sector,
+            description: data.description,
+            address: data.address,
+            email: data.email,
+            gestorEmail: data.gestorEmail,
+            status: 'ACCEPTED',
+        },
+        
         });
-
-
+        
+        
         //! envia convite/email para email do gestor
         const token = await this.inviteService.InviteGestor(enterprises.id, data.gestorEmail, enterprises.name, data.numeroGestor)
-
+        
         return { enterprises, token: token };
     }
-
+    
     //*retorna todas as empresas
     async findMany() { return await this.prisma.enterprise.findMany({ where: { status: 'ACCEPTED' } }) }
-
+    
+    async getIceConfig(enterpriseId: string) {
+        const config = await this.prisma.iceConfig.findUnique({
+            where: { enterpriseId }
+        });
+    
+        if (!config) {
+            throw new NotFoundException(
+                'Nenhuma configuração ICE encontrada. Por favor, defina os pesos iniciais.'
+            );
+        }
+    
+        return config;
+    }
+    
     //*retornar os dados so daquela empresa
     async findEnterprise(id: string, usersId: string) {
         const enterprise = await this.prisma.enterprise.findFirst({
@@ -157,6 +172,32 @@ export class EnterpriseService {
 
     }
 
+    async updateIceConfig(enterpriseId: string, dto: UpdateIceConfigDto) {
+    const enterprise = await this.prisma.enterprise.findUnique({
+      where: { id: enterpriseId },
+    });
+
+    if (!enterprise) {
+      throw new NotFoundException('Empresa não encontrada para configurar o ICE.');
+    }
+
+    return this.prisma.iceConfig.upsert({
+      where: { enterpriseId },
+      update: {
+        weightImpact: dto.weightImpact,
+        weightConfidence: dto.weightConfidence,
+        weightEase: dto.weightEase,
+        cutoffPoint: dto.cutoffPoint,
+      },
+      create: {
+        enterpriseId,
+        weightImpact: dto.weightImpact,
+        weightConfidence: dto.weightConfidence,
+        weightEase: dto.weightEase,
+        cutoffPoint: dto.cutoffPoint,
+      },
+    });
+  }
     //*remove uma empresa
     async remove(id: string): Promise<Enterprise | null> {
         const enterprise = await this.prisma.enterprise.findUnique({ where: { id } })

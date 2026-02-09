@@ -1,10 +1,11 @@
-import { Controller, Param, Post, Get, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Param, Post, Get, Delete, UseGuards, Body, Patch } from '@nestjs/common';
 import { DetailedScreeningService } from './detailed_screening.service';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 import { typeUser } from '@prisma/client';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { UpdateIceScoreDto } from './dto/update-score-ice.dto';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 @Controller('detailed-screening')
@@ -64,6 +65,14 @@ export class DetailedScreeningController {
     return this.detailedScreeningService.findAll(users.enterpriseId, users.type_user)
   }
 
+  @Patch('/:id/scoreICE')
+  @ApiParam({ name: 'id', description: 'ID único (UUID) do desafio', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', type: String, })
+  @ApiOperation({ summary: 'Atualizar Score ICE de um desafio' })
+  @ApiResponse({ status: 200, description: 'Score calculado e atualizado com sucesso.' })
+  async updateScore(@Param('challengeId') challengeId: string, @Body() dto: UpdateIceScoreDto) {
+    return this.detailedScreeningService.calculateIceScore(challengeId, dto);
+  }
+  
   @Delete('/:id')
   @ApiOperation({
     summary: 'Deletar triagem detalhada completa',
@@ -75,6 +84,7 @@ export class DetailedScreeningController {
   async delete(@Param('id') id: string) {
     return this.detailedScreeningService.deleteScreening(id)
   }
+
 
 }
 
