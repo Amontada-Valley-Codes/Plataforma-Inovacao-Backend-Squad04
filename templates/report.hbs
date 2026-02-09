@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Faixa Lateral de Identidade */
+        .sidebar-accent {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            background: #0f172a;
+        }
+
+        .container {
+            padding: 40px 50px;
+        }
+
+        /* Header Executivo */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-meta {
+            font-size: 12px;
+            color: #64748b;
+            text-align: right;
+        }
+
+        /* Seções */
+        .section {
+            margin-bottom: 35px;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-number {
+            background: #0f172a;
+            color: white;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0f172a;
+            text-transform: uppercase;
+        }
+
+        /* Grid de Dados */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .data-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .value {
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .SCALE {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .VALIDATED {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* Árvore de Problemas */
+        .tree-box {
+            border-left: 3px solid #cbd5e1;
+            margin-left: 10px;
+            padding-left: 15px;
+        }
+
+        .tree-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .tree-tag {
+            font-weight: bold;
+            color: #475569;
+            font-size: 11px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            /* Alinha o texto com a base do logo */
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo-container img {
+            max-height: 50px;
+            /* Tamanho padrão empresarial */
+            max-width: 150px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar-accent"></div>
+    <div class="container">
+
+        <div class="header">
+            <div class="header-title">
+                <div class="label">Relatório de Desfecho</div>
+                <h1>{{name}}</h1>
+            </div>
+            <div class="logo-container">
+                {{#if logoBase64}}
+                <img src="data:image/png;base64,{{logoBase64}}" alt="Logo Empresa">
+                {{else}}
+                <div style="font-weight: bold; color: #0f172a;">{{Enterprise.name}}</div>
+                {{/if}}
+            </div>
+            <div class="header-meta">
+                <strong>ID:</strong> {{ideaIdentifier}} <br>
+                <strong>Emissão:</strong> 09/02/2026
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">01</div>
+                <div class="section-title">Contexto e Diagnóstico </div>
+            </div>
+            <div class="data-card">
+                <div class="label">Descrição do Problema </div>
+                <div class="value">{{problemDescription}}</div>
+            </div>
+            <div style="margin-top: 15px;">
+                <div class="label">Análise de Causa Raiz (Problem Tree) </div>
+                <div class="tree-box">
+                    {{#each DetailedScreening.[0].immersionDocument.[0].problemTree}}
+                    <div class="tree-item">
+                        <span class="tree-tag">[{{type}}]</span> {{description}} 
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">02</div>
+                <div class="section-title">Resultados da Experimentação (POC) </div>
+            </div>
+            <div class="grid">
+                <div class="data-card">
+                    <div class="label">Validação de Hipóteses </div>
+                    {{#each experimentation.[0].poc.pocHypotheses}}
+                    <div
+                        style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <span class="value">{{description}} </span>
+                        <span class="badge {{status}}">{{status}}</span>
+                    </div>
+                    {{/each}}
+                </div>
+                <div class="data-card">
+                    <div class="label">Indicadores de Performance </div>
+                    {{#each experimentation.[0].poc.poCIndicators}}
+                    <div class="value"><strong>{{name}}:</strong> {{target}} ({{metric}}) </div>
+                    {{/each}}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-number">03</div>
+                <div class="section-title">Parecer e Recomendação </div>
+            </div>
+            {{#each experimentation.[0].poc.pocResultReports}}
+            <div class="data-card" style="border-left: 5px solid #166534;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span class="label">Decisão Final</span>
+                    <span class="badge {{recommendation}}">{{recommendation}} </span>
+                </div>
+                <div class="value" style="font-weight: bold; margin-bottom: 5px;">{{executiveSummary}} </div>
+                <div class="value" style="color: #475569;">{{recommendationTxt}} </div>
+            </div>
+            {{/each}}
+        </div>
+
+    </div>
+</body>
+
+</html>

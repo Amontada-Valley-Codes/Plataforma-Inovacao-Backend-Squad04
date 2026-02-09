@@ -27,6 +27,7 @@ import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screen
 import { SponsorModule } from './modules/Ideation/sponsor/sponsor.module';
 import { StatusReportModule } from './modules/Experimentation/status-report/status-report.module';
 import { UniqueIdentifierModule } from './Common/unique-identifier/unique-identifier.module';
+import { ReportModule } from './modules/report/report.module';
 
 @Module({
   controllers: [],
@@ -35,6 +36,6 @@ import { UniqueIdentifierModule } from './Common/unique-identifier/unique-identi
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
     FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
-    PreScreeningModule, SponsorModule, StatusReportModule, UniqueIdentifierModule,]
+    PreScreeningModule, SponsorModule, StatusReportModule, UniqueIdentifierModule, ReportModule,]
 })
 export class AppModule { }
