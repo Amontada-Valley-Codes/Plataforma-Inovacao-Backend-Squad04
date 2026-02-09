@@ -55,7 +55,7 @@ export class ChallengeService {
 
         const idUnique = await this.UniqueIdentifierModule.generateCompanyIdentifier(enterpriseId)
 
-        
+
         // cria uma nova data baseada em hoje
         const today = new Date();
         const endDate = new Date(today);
@@ -649,5 +649,42 @@ export class ChallengeService {
             stage: item.status,
             total: item._count.status,
         }));
+    }
+
+    
+    async finalReport(id: string) {
+        const verify = await this.prisma.challenge.findUnique({ where: { id } })
+        if (!verify) throw new NotFoundException("Challenge com esse id não existe")
+
+        const allowedStatus = ['APPROVE', 'DISAPPROVE']
+
+        if (!allowedStatus.includes(verify.status)) {
+            throw new BadRequestException(
+                'O relatório final só pode ser acessado quando o desafio estiver aprovado ou desaprovado'
+            )
+        }
+
+        return this.prisma.challenge.findUnique({
+            where: { id },
+            include: {
+                buyMaterializations: true,
+                MvpCanvas: true, preScreenings: true,
+                experimentation: {
+                    include: {
+                        poc: {
+                            include: {
+                                pocHypotheses: true, poCIndicators: true, pocResultReports: true
+                            }
+                        }
+                    }
+                },
+                DetailedScreening: {
+                    include: {
+                        conceptionDocument: true, immersionDocument: true
+                    }
+                },
+
+            }
+        })
     }
 }
