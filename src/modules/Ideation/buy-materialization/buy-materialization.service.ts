@@ -42,7 +42,11 @@ export class BuyMaterializationService {
       data: {
         challengeId,
         ...dto,
-        editalFileUrl: [upload],
+        editalFileUrl: {
+          files: [upload],
+          provider: 'cloudinary',
+          uploadedAt: new Date(),
+        },
       },
     });
   }
