@@ -744,7 +744,7 @@ model BuyMaterialization {
   hmwProblem        String // HWM  vai vim do model ImmersionDocument 
   selectionCriteria String[] // Critérios de seleção
   challengeRules    String // Regras do desafio
-  editalFileUrl     Json[] // URL do arquivo do edital
+  editalFileUrl     Json // URL do arquivo do edital
 
   status BuyStatus @default(DRAFT)
 
