@@ -617,6 +617,7 @@ export class ChallengeService {
                 endDate: { not: null },
             },
             select: {
+                id:true,
                 ideaIdentifier: true,
                 name: true,
                 problemDescription: true,
