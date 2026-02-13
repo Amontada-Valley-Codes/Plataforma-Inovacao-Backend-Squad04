@@ -47,6 +47,7 @@ model Users {
   passwordReset          PasswordReset?
   sponsor                Sponsor[]                @relation("SponsorUser")
   ReleaseExperimentation ReleaseExperimentation[] @relation("ApprovedByUser")
+  preScreeningDecisions  PreScreeningDecision[]
 }
 
 model Poc {
@@ -186,7 +187,7 @@ model Enterprise {
   Comments_funnel    Comments_funnel[]
   Match              Match[]
   detailedScreenings DetailedScreening[]
-  IceConfig          IceConfig?    
+  IceConfig          IceConfig?
 }
 
 enum CompanySector {
@@ -277,28 +278,29 @@ model Challenge {
   updatedAt  DateTime            @updatedAt
   endDate    DateTime?
 
-  impactScore     Int?     
-  confidenceScore Int?     
-  easeScore       Int?     
-  finalIceScore   Float?   
+  impactScore     Int?
+  confidenceScore Int?
+  easeScore       Int?
+  finalIceScore   Float?
 
-  Ideia               Ideia[]
-  Enterprise          Enterprise           @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
-  enterpriseId        String
-  Users               Users                @relation(fields: [usersId], references: [id], onDelete: Cascade)
-  usersId             String
-  checklist           checklist[]
-  experimentation     experimentation[]
-  Comments_funnel     Comments_funnel[]
-  Match               Match[]
-  Tag                 Tag[]
-  preScreenings       PreScreening[]
-  forms               ChallengeForm[]
-  DetailedScreening   DetailedScreening[]
-  MvpCanvas           MvpCanvas[]
-  buyMaterializations BuyMaterialization[]
-  sponsor             Sponsor?
-  statusReports       StatusReport[]       @relation("StatusReport")
+  Ideia                 Ideia[]
+  Enterprise            Enterprise             @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  enterpriseId          String
+  Users                 Users                  @relation(fields: [usersId], references: [id], onDelete: Cascade)
+  usersId               String
+  checklist             checklist[]
+  experimentation       experimentation[]
+  Comments_funnel       Comments_funnel[]
+  Match                 Match[]
+  Tag                   Tag[]
+  preScreenings         PreScreening[]
+  forms                 ChallengeForm[]
+  DetailedScreening     DetailedScreening[]
+  MvpCanvas             MvpCanvas[]
+  buyMaterializations   BuyMaterialization[]
+  sponsor               Sponsor?
+  statusReports         StatusReport[]         @relation("StatusReport")
+  preScreeningDecisions PreScreeningDecision[]
 }
 
 model checklist {
@@ -555,6 +557,25 @@ model PreScreening {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model PreScreeningDecision {
+  id            String          @id @default(uuid())
+  status        Decision
+  justification String
+
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  userId String
+  users  Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+enum Decision {
+  DISAPPROVE
+  CHANGES_REQUESTED
 }
 
 enum StrategicRelevance {
@@ -832,13 +853,14 @@ model CompanyDailySequence {
 
   @@unique([companyId, date])
 }
+
 model IceConfig {
-  id              String   @id @default(uuid())
-  enterpriseId    String   @unique
-  weightImpact    Float    @default(1.0)
-  weightConfidence Float   @default(1.0)
-  weightEase       Float    @default(1.0)
-  cutoffPoint      Float    @default(10.0)
-  
-  Enterprise      Enterprise @relation(fields: [enterpriseId], references: [id])
+  id               String @id @default(uuid())
+  enterpriseId     String @unique
+  weightImpact     Float  @default(1.0)
+  weightConfidence Float  @default(1.0)
+  weightEase       Float  @default(1.0)
+  cutoffPoint      Float  @default(10.0)
+
+  Enterprise Enterprise @relation(fields: [enterpriseId], references: [id])
 }
