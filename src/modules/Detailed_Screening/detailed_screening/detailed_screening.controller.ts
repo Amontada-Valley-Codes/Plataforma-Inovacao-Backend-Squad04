@@ -39,17 +39,21 @@ export class DetailedScreeningController {
   }
 
   @ApiOperation({
-    summary: 'Buscar triagem detalhada pelo ID',
+    summary: 'Buscar triagem detalhada pelo ID do seu desafio',
     description:
       'Retorna a triagem detalhada associada a um desafio, ' +
       'permitindo o acesso aos módulos já vinculados.'
   })
-  @ApiParam({ name: 'id', description: 'ID da triagem detalhada', example: 'a3f1c9b2-12ab-4d9e-b123-9c2f12345678' })
+   @ApiParam({
+    name: 'challengeId',
+    description: 'ID do desafio',
+    example: 'a3f1c9b2-12ab-4d9e-b123-9c2f12345678'
+  })
   @ApiResponse({ status: 200, description: 'Triagem detalhada retornada com sucesso.' })
   @ApiResponse({ status: 404, description: 'Triagem detalhada não encontrada.' })
-  @Get('/:id')
-  async get(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
-    return this.detailedScreeningService.return(id, users.enterpriseId, users.type_user)
+  @Get('/:challengeId')
+  async get(@Param('challengeId') challengeId: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+    return this.detailedScreeningService.return(challengeId, users.enterpriseId, users.type_user)
   }
 
   @ApiOperation({
