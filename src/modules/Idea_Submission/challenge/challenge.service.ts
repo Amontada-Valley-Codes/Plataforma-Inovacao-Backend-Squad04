@@ -225,15 +225,19 @@ export class ChallengeService {
                 skip: (page - 1) * limit,
                 take: limit,
                 orderBy: { [orderBy]: orderDirection },
-                select: {
-                    id: true,
-                    ideaIdentifier: true,
-                    createdAt: true,
-                    name: true,
-                    proponentName: true,
-                    proponentArea: true,
-                    status: true,
-                },
+                include: {
+                    Users: {
+                        select: {
+                            name: true,
+                            image: true
+                        },
+                    },
+                    strategicObjective: {
+                        include: {
+                            strategicObjective: true
+                        }
+                    }
+                }
             }),
             this.prisma.challenge.count({ where }),
         ]);
