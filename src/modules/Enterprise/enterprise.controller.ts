@@ -77,7 +77,7 @@ export class EnterpriseController {
     }
 
     //*Só gestores podem atualizar as informações de sua empresa
-    @Put(':id')
+    @Put()
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles('MANAGER')
