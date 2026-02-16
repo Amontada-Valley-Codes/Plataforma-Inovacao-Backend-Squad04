@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { EnterpriseModule } from './modules/Enterprise/enterprise.module';
 import { AuthModule } from './Common/auth/auth.module';
 import { ChallengeModule } from './modules/Idea_Submission/challenge/challenge.module';
@@ -27,6 +27,7 @@ import { PreScreeningModule } from './modules/Pre-Screening/Screening/pre_screen
 import { SponsorModule } from './modules/Ideation/sponsor/sponsor.module';
 import { StatusReportModule } from './modules/Experimentation/status-report/status-report.module';
 import { UniqueIdentifierModule } from './Common/unique-identifier/unique-identifier.module';
+import { UserContextMiddleware } from './Common/middlewares/user-context.middleware';
 
 @Module({
   controllers: [],
@@ -37,4 +38,10 @@ import { UniqueIdentifierModule } from './Common/unique-identifier/unique-identi
     FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
     PreScreeningModule, SponsorModule, StatusReportModule, UniqueIdentifierModule,]
 })
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(UserContextMiddleware)
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
+  }
+}

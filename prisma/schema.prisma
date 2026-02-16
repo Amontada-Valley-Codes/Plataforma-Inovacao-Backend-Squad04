@@ -48,6 +48,7 @@ model Users {
   sponsor                Sponsor[]                @relation("SponsorUser")
   ReleaseExperimentation ReleaseExperimentation[] @relation("ApprovedByUser")
   preScreeningDecisions  PreScreeningDecision[]
+  challengeHistory       ChallengeHistory[]
 }
 
 model Poc {
@@ -301,6 +302,7 @@ model Challenge {
   sponsor               Sponsor?
   statusReports         StatusReport[]         @relation("StatusReport")
   preScreeningDecisions PreScreeningDecision[]
+  challengeHistory    ChallengeHistory[]
 }
 
 model checklist {
@@ -863,4 +865,28 @@ model IceConfig {
   cutoffPoint      Float  @default(10.0)
 
   Enterprise Enterprise @relation(fields: [enterpriseId], references: [id])
+}
+
+model ChallengeHistory {
+  id          String   @id @default(uuid())
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  
+  action      AuditAction
+  entity      String      // Nome da tabela (Ex: "MvpCanvas")
+  entityId    String      // ID do registro afetado
+  
+  oldData     Json?       // Estado antes da mudança
+  newData     Json?       // Estado depois da mudança
+  
+  userId      String
+  user        Users      @relation(fields: [userId], references: [id])
+  
+  changedAt   DateTime   @default(now())
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
 }

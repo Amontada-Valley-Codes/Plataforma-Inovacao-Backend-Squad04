@@ -108,7 +108,7 @@ export class ChallengeController {
     @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @ApiResponse({ status: 403, description: 'Usuario não é o criador do desafio.' })
-    @Roles('COLLABORATOR')
+    @Roles('COLLABORATOR','MANAGER')
     @ApiOperation({ summary: 'Atualizar um desafio' })
     async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('userId') userId: string) {
         return this.challengeService.updateChallege(id, data, enterpriseId, userId)
@@ -430,5 +430,16 @@ Retorna todas as informações do desafio, incluindo:
     @Get('finalReport/:id')
     async finalReport(@Param('id') id: string) {
         return this.challengeService.finalReport(id)
+    }
+
+    @Get(':id/history')
+    @ApiOperation({
+        summary: 'Recupera o histórico completo de auditoria do desafio',
+        description: 'Retorna todas as criações, edições e deleções relacionadas a este desafio e seus documentos.'
+    })
+    @ApiParam({ name: 'id', description: 'ID do Desafio' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+    async getChallengeHistory(@Param('id') id: string) {
+        return this.challengeService.getHistory(id);
     }
 }

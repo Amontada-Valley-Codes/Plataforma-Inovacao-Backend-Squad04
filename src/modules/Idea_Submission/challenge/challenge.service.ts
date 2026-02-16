@@ -688,4 +688,67 @@ export class ChallengeService {
             }
         })
     }
+    async getHistory(challengeId: string) {
+        const logs = await this.prisma.challengeHistory.findMany({
+            where: {
+                challengeId: challengeId
+            },
+            include: { user: { select: { name: true } } },
+            orderBy: { changedAt: 'desc' }
+        });
+        
+        return logs.map(log => {
+            let changes:any = null;
+
+            if (log.action === 'DELETE') {
+                changes = this.formatCreateData(log.oldData);
+            } else if (log.action === 'CREATE') {
+                changes = this.formatCreateData(log.newData);
+            } else {
+                changes = this.calculateDiff((this.formatUpdateData(log.oldData)), (this.formatUpdateData(log.newData))) 
+            }
+
+            return {
+                id: log.id,
+                date: log.changedAt,
+                author: log.user?.name || 'Sistema',
+                action: log.action,
+                entity: log.entity,
+                changes: changes
+            };
+        });
+
+    }
+
+    private formatCreateData(newData: any) {
+        if (!newData) return null;
+        const cleanData = { ...newData };
+
+        const fieldsToRemove = ['id', 'createdAt', 'updatedAt', 'challengeId', 'usersId', 'enterpriseId'];
+        fieldsToRemove.forEach(field => delete cleanData[field]);
+
+        Object.keys(cleanData).forEach(key => {
+            if (cleanData[key] === null || cleanData[key] === undefined) {
+                delete cleanData[key];
+            }
+        });
+
+        return cleanData;
+    }
+    private formatUpdateData(newData: any) {
+        if (!newData) return null;
+        const cleanData = { ...newData };
+        delete cleanData.updatedAt;
+        return cleanData;
+    }
+    private calculateDiff(oldData: any, newData: any) {
+        if (!oldData || !newData) return null;
+        const diff = {};
+        Object.keys(newData).forEach(key => {
+            if (JSON.stringify(oldData[key]) !== JSON.stringify(newData[key])) {
+                diff[key] = { from: oldData[key], to: newData[key] };
+            }
+        });
+        return diff;
+    }
 }
