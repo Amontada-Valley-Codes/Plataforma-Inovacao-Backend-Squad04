@@ -65,8 +65,8 @@ export class DetailedScreeningController {
     return this.detailedScreeningService.findAll(users.enterpriseId, users.type_user)
   }
 
-  @Patch('/:id/scoreICE')
-  @ApiParam({ name: 'id', description: 'ID único (UUID) do desafio', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', type: String, })
+  @Patch('/:challengeId/scoreICE')
+  @ApiParam({ name: 'challengeId', description: 'ID único (UUID) do desafio', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', type: String, })
   @ApiOperation({ summary: 'Atualizar Score ICE de um desafio' })
   @ApiResponse({ status: 200, description: 'Score calculado e atualizado com sucesso.' })
   async updateScore(@Param('challengeId') challengeId: string, @Body() dto: UpdateIceScoreDto) {
