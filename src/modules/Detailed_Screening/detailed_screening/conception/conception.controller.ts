@@ -4,13 +4,17 @@ import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse } from "@nestjs/swag
 import { ConceptionDocumentDto, UpdateConceptionDto } from "../dto/ConceptionDocument.dto";
 import { JwtAuthGuard } from "src/Common/auth/guards/jwt.guard";
 import { RolesGuard } from "src/Common/auth/guards/roles.guard";
+import { Roles } from "src/Common/decorators/roles.decorator";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 @Controller('detailed-screening')
 export class ConceptionDocumentController {
     constructor(private readonly ConceptionDocument: ConceptionDocumentService) { }
+
+
     @Post('conception-document/:screeningId')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({
         summary: 'Criar documento de concepção',
         description: 'Cria um novo documento de concepção vinculado a uma triagem detalhada existente.'
@@ -47,6 +51,7 @@ export class ConceptionDocumentController {
     }
 
     @Delete('conception-document/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({
         summary: 'Deletar documento de concepção',
         description: 'Remove permanentemente um documento de concepção pelo seu ID único.'
@@ -59,6 +64,7 @@ export class ConceptionDocumentController {
     }
 
     @Put('/conception-document/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({
         summary: 'Atualizar documento de concepção',
         description: 'Atualiza os dados de um documento de concepção existente.'

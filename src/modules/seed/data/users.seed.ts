@@ -32,10 +32,17 @@ export const USERS_SEED = [
     phone: '5511991111111',
   },
   {
-    name: 'Escritório de Inovação',
+    name: 'Time de Inovação',
     email: 'innovation@io.com',
     sector: CompanySector.TECHNOLOGY,
-    type_user: typeUser.INNOVATION_OFFICE,
+    type_user: typeUser.INNOVATION_TEAM,
+    phone: '5511991111111',
+  },
+  {
+    name: 'Escritório de Trasnformação',
+    email: 'transformation@io.com',
+    sector: CompanySector.TECHNOLOGY,
+    type_user: typeUser.TRANSFORMATION_OFFICE,
     phone: '5511991111111',
   },
   {

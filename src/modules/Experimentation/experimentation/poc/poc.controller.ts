@@ -4,6 +4,7 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse } from "@ne
 import { createPocDto, createPocHypothesesDto, createPocIndicatorDto, UpdatePocDto, UpdatePocHypothesesDto, UpdatePocIndicatorDto } from "../dto/poc.dto";
 import { JwtAuthGuard } from "src/Common/auth/guards/jwt.guard";
 import { RolesGuard } from "src/Common/auth/guards/roles.guard";
+import { Roles } from "src/Common/decorators/roles.decorator";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -13,6 +14,7 @@ export class PocController {
 
   //*Cria Poc com informações iniciais
   @Post('poc/:experimentationId')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({
     summary: 'Criar Canvas da PoC',
     description: 'Cria o Canvas da PoC vinculado a uma experimentação',
@@ -43,6 +45,7 @@ export class PocController {
 
   //*atualiza dados iniciais da poc
   @Put('poc/:id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Atualizar dados iniciais da PoC' })
   @ApiParam({
     name: 'id',
@@ -81,6 +84,7 @@ export class PocController {
 
   //*deleta poc
   @Delete('poc/:id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Excluir Canvas da PoC' })
   @ApiParam({ name: 'id', description: 'ID da PoC' })
   @ApiResponse({ status: 200, description: 'PoC deletada com sucesso.' })
@@ -93,6 +97,7 @@ export class PocController {
 
   //*cria hipótese da poc
   @Post('poc/:pocId/hypotheses')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Criar hipótese da PoC' })
   @ApiParam({ name: 'pocId', description: 'ID da PoC' })
   @ApiBody({ type: createPocHypothesesDto })
@@ -113,6 +118,7 @@ export class PocController {
 
   //*atualiza hipótese da poc
   @Put('poc/:id/hypotheses')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Atualizar hipótese da PoC' })
   @ApiParam({ name: 'id', description: 'ID da hipótese', example: 'aa3b2c10-91e2-4f93-b70f-123456789abc' })
   @ApiBody({ type: UpdatePocHypothesesDto })
@@ -124,6 +130,7 @@ export class PocController {
 
   //*deleta hipótese pelo ID
   @Delete('poc/:id/hypotheses')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Excluir hipótese da PoC' })
   @ApiParam({ name: 'id', description: 'ID da hipótese', example: 'aa3b2c10-91e2-4f93-b70f-123456789abc' })
   @ApiResponse({ status: 200, description: 'Hipótese deletada.' })
@@ -136,6 +143,7 @@ export class PocController {
 
   //*cria indicadores da poc
   @Post('poc/:pocId/indicators')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Adicionar indicador à PoC', description: 'Adiciona indicador próprio ou reutiliza KPI existente' })
   @ApiParam({ name: 'pocId', description: 'ID da PoC', example: '13e43b51-ea36-4a19-b4ee-3c02e66b86d2' })
   @ApiBody({ type: createPocIndicatorDto })
@@ -158,6 +166,7 @@ export class PocController {
 
   //*atualizar indicador
   @Put('poc/:id/indicators')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Atualizar indicador da PoC' })
   @ApiParam({ name: 'id', description: 'ID do indicador', example: 'bb3b2c10-91e2-4f93-b70f-987654321abc' })
   @ApiBody({ type: UpdatePocIndicatorDto })
@@ -169,6 +178,7 @@ export class PocController {
 
   //*deleta indicador pelo ID
   @Delete('poc/:id/indicators')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({ summary: 'Excluir indicador da PoC' })
   @ApiParam({ name: 'id', description: 'ID do indicador', example: 'bb3b2c10-91e2-4f93-b70f-987654321abc' })
   @ApiResponse({ status: 200, description: 'Indicador deletado.' })

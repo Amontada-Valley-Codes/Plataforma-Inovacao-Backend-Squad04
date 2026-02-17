@@ -1,14 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Put, Query, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, UseGuards, Put } from '@nestjs/common';
 import { PreScreeningService } from './pre_screening.service';
 import { CreatePreScreeningDto } from './dto/create-pre_screening.dto';
 import { UpdatePreScreeningDto } from './dto/update-pre_screening.dto';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
-import { Roles } from 'src/Common/decorators/roles.decorator';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
-import { ChallengeArea } from '@prisma/client';
 import { CreatePreScreeningDecisionDto } from './dto/create-pre_screeningDecision.dto';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -18,7 +17,7 @@ export class PreScreeningController {
 
   //*Criar uma pré-triagem para aquele desafio/ideia
   @Post(':challengeId')
-  // @Roles('COLLABORATOR', 'MANAGER')
+  @Roles('TRANSFORMATION_OFFICE', 'MANAGER')
   @ApiOperation({ summary: 'Criar pré-triagem para um desafio' })
   @ApiParam({ name: 'challengeId', example: 'uuid-do-desafio' })
   @ApiBody({ type: CreatePreScreeningDto })
@@ -68,8 +67,7 @@ export class PreScreeningController {
 
   @Put(':id')
   @ApiOperation({ summary: 'Atualizar pré-triagem' })
- 
-  // @Roles('COLLABORATOR', 'MANAGER')
+  @Roles('TRANSFORMATION_OFFICE', 'MANAGER')
   @ApiParam({ name: 'id', example: 'uuid-da-preTriagem-do-desafio' })
   @ApiResponse({
     status: 200,
@@ -89,6 +87,7 @@ export class PreScreeningController {
   }
 
   @Delete(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'MANAGER')
   @ApiOperation({ summary: 'Remover pré-triagem' })
   @ApiParam({ name: 'id', example: 'uuid-da-preTriagem-do-desafio' })
   @ApiResponse({
@@ -112,6 +111,7 @@ export class PreScreeningController {
   }
 
   @Post(':id/pre-screening/decision')
+  @Roles('TRANSFORMATION_OFFICE', 'MANAGER')
   @ApiOperation({
     summary: 'Registrar decisão da pré-triagem', description: `
 Registra a decisão do Escritório de Transformação durante a etapa de Pré-Triagem
@@ -133,8 +133,9 @@ Regras de negócio:
   @ApiResponse({ status: 200, description: 'Decisão registrada e status do desafio atualizado' })
   @ApiResponse({ status: 400, description: 'Regra de negócio violada' })
   @ApiResponse({ status: 404, description: 'Desafio não encontrado' })
-  async preScreeningDecision(@Param('id') challengeId: string, @Body() dto: CreatePreScreeningDecisionDto, @CurrentUser() users: { userId: string }) {
-    return this.preScreeningService.preScreeningDecision(challengeId, dto, users.userId)
+  async preScreeningDecision(@Param('id') challengeId: string, @Body() dto: CreatePreScreeningDecisionDto, @CurrentUser() users: { userId: string, enterpriseId: string }) {
+    // console.log(users)
+    return this.preScreeningService.preScreeningDecision(challengeId, dto, users.userId, users.enterpriseId)
   }
 
 

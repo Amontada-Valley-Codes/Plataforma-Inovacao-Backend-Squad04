@@ -8,11 +8,12 @@ import {
   Post,
   Put,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
-  ParseUUIDPipe,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiOkResponse,
@@ -28,6 +29,9 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { extname } from 'path';
 import { CreateBuyMaterializationBodyDto } from './dto/create-buy-materialization-body.dto';
 import { UpdateBuyMaterializationBodyDto } from './dto/update-buy-materialization-Body.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 const pdfFileInterceptor = FilesInterceptor('edital', 1, {
   limits: {
@@ -50,11 +54,14 @@ const pdfFileInterceptor = FilesInterceptor('edital', 1, {
 });
 
 @ApiTags('Buy Materialization')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('buy-materialization')
 export class BuyMaterializationController {
   constructor(private readonly service: BuyMaterializationService) { }
 
   @Post(':challengeId')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @UseInterceptors(pdfFileInterceptor)
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Criar edital de materialização Buy' })
@@ -89,18 +96,26 @@ export class BuyMaterializationController {
 
   @Get()
   @ApiOperation({ summary: 'Listar todos os editais Buy' })
-  findAll() {
-    return this.service.findAll();
+  async findAll() {
+    return await this.service.findAll();
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Buscar edital Buy por ID' })
   @ApiParam({ name: 'id', type: String })
-  findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+  async findOne(@Param('id') id: string) {
+    return await this.service.findOne(id);
+  }
+
+  @Get("challenge:challengerId")
+  @ApiOperation({ summary: "buscar materialização de um desafio especifico!" })
+  @ApiParam({ name: "challengerId", type: String })
+  async findChallenge(@Param("challengerId") challengerId: string) {
+    return await this.service.findChallenge(challengerId)
   }
 
   @Put(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @UseInterceptors(pdfFileInterceptor)
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Atualizar edital Buy' })
@@ -117,18 +132,19 @@ export class BuyMaterializationController {
     description: 'Dados inválidos ou arquivo fora do padrão',
   })
   @ApiBody({ type: UpdateBuyMaterializationBodyDto })
-  update(
+  async update(
     @Param('id') id: string,
     @Body() dto: UpdateBuyMaterializationDto,
     @UploadedFiles() files?: Express.Multer.File[],
   ) {
-    return this.service.update(id, dto, files?.[0]);
+    return await this.service.update(id, dto, files?.[0]);
   }
 
   @Delete(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({ summary: 'Excluir edital Buy' })
   @ApiOkResponse({ description: 'Edital removido com sucesso' })
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+  async remove(@Param('id') id: string) {
+    return await this.service.remove(id);
   }
 }

@@ -6,12 +6,14 @@ import { typeUser } from '@prisma/client';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
 import { UpdateIceScoreDto } from './dto/update-score-ice.dto';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 @Controller('detailed-screening')
 export class DetailedScreeningController {
   constructor(private readonly detailedScreeningService: DetailedScreeningService) { }
 
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Inicializar triagem detalhada',
     description:
@@ -69,8 +71,10 @@ export class DetailedScreeningController {
     return this.detailedScreeningService.findAll(users.enterpriseId, users.type_user)
   }
 
-  @Patch('/:id/scoreICE')
-  @ApiParam({ name: 'id', description: 'ID único (UUID) do desafio', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', type: String, })
+  
+  @Patch('/:challengeId/scoreICE')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
+  @ApiParam({ name: 'challengeId', description: 'ID único (UUID) do desafio', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', type: String, })
   @ApiOperation({ summary: 'Atualizar Score ICE de um desafio' })
   @ApiResponse({ status: 200, description: 'Score calculado e atualizado com sucesso.' })
   async updateScore(@Param('challengeId') challengeId: string, @Body() dto: UpdateIceScoreDto) {
@@ -78,6 +82,7 @@ export class DetailedScreeningController {
   }
   
   @Delete('/:id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Deletar triagem detalhada completa',
     description: 'Remove permanentemente uma triagem detalhada pelo seu ID único.'
