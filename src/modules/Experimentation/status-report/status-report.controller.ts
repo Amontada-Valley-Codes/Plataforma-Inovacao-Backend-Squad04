@@ -7,6 +7,7 @@ import {
   Delete,
   Put,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,18 +15,26 @@ import {
   ApiParam,
   ApiResponse,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { StatusReportService } from './status-report.service';
 import { CreateStatusReportDto } from './dto/create-status-report.dto';
 import { UpdateStatusReportDto } from './dto/update-status-report.dto';
 import { SendEmailDto } from './dto/send-email.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
+import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 
 @ApiTags('Status Report')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('status-report')
 export class StatusReportController {
   constructor(private readonly statusReportService: StatusReportService) { }
 
   @Post(':challengeId')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({
     summary: 'Criar Status Report',
     description: 'Cria um status report semanal vinculado a um desafio (challenge)',
@@ -86,6 +95,7 @@ export class StatusReportController {
   }
 
   @Put(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({
     summary: 'Atualizar Status Report',
     description: 'Atualiza parcialmente os dados de um status report',
@@ -111,6 +121,7 @@ export class StatusReportController {
   }
 
   @Delete(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({
     summary: 'Remover Status Report',
     description: 'Remove um status report pelo ID',
@@ -131,7 +142,10 @@ export class StatusReportController {
   remove(@Param('id') id: string) {
     return this.statusReportService.remove(id);
   }
+
+
   @Post(':id/send-email')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
   @ApiOperation({
     summary: 'Enviar status report por e-mail',
     description: `
@@ -174,12 +188,12 @@ O envio fica registrado em histórico para auditoria.
   async sendEmail(
     @Param('id') statusReportId: string,
     @Body() dto: SendEmailDto,
-    @Req() req,
+    @CurrentUser('userId') userId: string
   ) {
     return this.statusReportService.sendEmail(
       statusReportId,
       dto,
-      req.user?.id,
+      userId
     );
   }
 }

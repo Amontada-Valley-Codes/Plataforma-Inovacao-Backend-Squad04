@@ -152,4 +152,18 @@ export class BuyMaterializationService {
       where: { id },
     });
   }
+
+  async findChallenge(challengeId: string) {
+    const challenge = await this.prisma.challenge.findUnique({where: {id: challengeId}})
+    if(!challenge) throw new NotFoundException("Desafio não encotrado!")
+
+    const materialization = await this.prisma.buyMaterialization.findMany({
+      where: {
+        challengeId
+      }
+    })
+    if(!materialization) throw new NotFoundException("Materialização não encontrada!")
+
+    return materialization;
+  }
 }

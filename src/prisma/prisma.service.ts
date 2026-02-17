@@ -7,7 +7,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private readonly auditedModels = [
     'Challenge', 'Ideia', 'checklist', 'experimentation', 'Comments_funnel',
     'Match', 'Tag', 'PreScreening', 'ChallengeForm', 'DetailedScreening',
-    'MvpCanvas', 'BuyMaterialization', 'Sponsor', 'StatusReport',
+    'MvpCanvas', 'BuyMaterialization', 'Sponsor', 'StatusReport', 'FormResponse',
+    'QuestionResponse',
   ];
 
   private readonly logClient = new PrismaClient();

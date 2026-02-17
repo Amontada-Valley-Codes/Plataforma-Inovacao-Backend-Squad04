@@ -4,6 +4,7 @@ import { createResultto, UpdateResult } from "../dto/result.dto";
 import { ApiBadRequestResponse, ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam } from "@nestjs/swagger";
 import { JwtAuthGuard } from "src/Common/auth/guards/jwt.guard";
 import { RolesGuard } from "src/Common/auth/guards/roles.guard";
+import { Roles } from "src/Common/decorators/roles.decorator";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -12,6 +13,7 @@ export class ResultController {
     constructor(private readonly service: ResultService) { }
 
     @Post('poc/result/:pocId')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
     @ApiBody({ type: createResultto })
     @ApiOperation({
         summary: 'Criar relatório de resultados da PoC',
@@ -58,6 +60,7 @@ export class ResultController {
     }
 
     @Patch('poc/result/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
     @ApiOperation({
         summary: 'Atualizar relatório de resultados da PoC',
         description:
@@ -71,6 +74,7 @@ export class ResultController {
     }
 
     @Delete('poc/result/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
     @ApiOperation({
         summary: 'Deletar relatório de resultados da PoC',
         description:

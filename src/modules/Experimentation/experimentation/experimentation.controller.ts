@@ -12,7 +12,7 @@ export class ExperimentationController {
     constructor(private readonly service: ExperimentationService) { }
 
     @Post('/:challengeId')
-    //@Roles('MANAGER',)
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'MANAGER')
     @ApiOperation({ summary: 'Cria uma nova Experimentação para um Desafio.', description: 'Associa os detalhes de Experimentação (Objetivo, Escopo, Prioridade) a um Challenge ID existente.', })
     @ApiParam({ name: 'challengeId', description: 'O ID do Desafio (challengeId) ao qual a Experimentação será vinculada.', type: String })
     @ApiResponse({
@@ -29,7 +29,6 @@ export class ExperimentationController {
     }
 
     @Get('/:challengeId')
-    //@Roles('MANAGER',)
     @ApiOperation({ summary: 'Busca a Experimentação pelo Challenge ID.', description: 'Retorna os detalhes da Experimentação e seus vinculos, utilizando o ID do Desafio.', })
     @ApiParam({ name: 'challengeId', description: 'O ID do Desafio (challengeId) para buscar a Experimentação.', type: String, })
     @ApiResponse({

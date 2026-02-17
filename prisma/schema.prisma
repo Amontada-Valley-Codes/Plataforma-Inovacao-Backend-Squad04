@@ -11,7 +11,9 @@ enum typeUser {
   ORGANIZER // Organizador
   COLLABORATOR // Colaborador
   OBSERVER // Observador
-  INNOVATION_OFFICE // Escritório de Transformação / Inovação
+  // INNOVATION_OFFICE // Escritório de Transformação / Inovação
+  TRANSFORMATION_OFFICE // Escritório de Transformação
+  INNOVATION_TEAM // Time de inovação
   STEERING_COMMITTEE // Comitê
   ADMINISTRATOR // Administrador
   MANAGER // Gestor
@@ -302,7 +304,7 @@ model Challenge {
   sponsor               Sponsor?
   statusReports         StatusReport[]         @relation("StatusReport")
   preScreeningDecisions PreScreeningDecision[]
-  challengeHistory    ChallengeHistory[]
+  challengeHistory      ChallengeHistory[]
 }
 
 model checklist {
@@ -562,7 +564,7 @@ model PreScreening {
 }
 
 model PreScreeningDecision {
-  id            String          @id @default(uuid())
+  id            String   @id @default(uuid())
   status        Decision
   justification String
 
@@ -868,21 +870,21 @@ model IceConfig {
 }
 
 model ChallengeHistory {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   challengeId String
   challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  
-  action      AuditAction
-  entity      String      // Nome da tabela (Ex: "MvpCanvas")
-  entityId    String      // ID do registro afetado
-  
-  oldData     Json?       // Estado antes da mudança
-  newData     Json?       // Estado depois da mudança
-  
-  userId      String
-  user        Users      @relation(fields: [userId], references: [id])
-  
-  changedAt   DateTime   @default(now())
+
+  action   AuditAction
+  entity   String // Nome da tabela (Ex: "MvpCanvas")
+  entityId String // ID do registro afetado
+
+  oldData Json? // Estado antes da mudança
+  newData Json? // Estado depois da mudança
+
+  userId String
+  user   Users  @relation(fields: [userId], references: [id])
+
+  changedAt DateTime @default(now())
 }
 
 enum AuditAction {

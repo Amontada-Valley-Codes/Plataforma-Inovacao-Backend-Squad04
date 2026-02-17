@@ -6,25 +6,32 @@ import {
   Param,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOperation,
   ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-
 import { MvpCanvasService } from './mvp_canvas.service';
 import { CreateMvpCanvasDto } from './dto/create-mvp_canva.dto';
 import { UpdateMvpCanvasDto } from './dto/update-mvp_canva.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @ApiTags('MVP Canvas')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('mvp-canvas')
 export class MvpCanvasController {
   constructor(private readonly service: MvpCanvasService) { }
 
   @Post(':challengeId')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Criar MVP Canvas',
     description: 'Cria um MVP Canvas com seus KPIs vinculados ao desafio',
@@ -71,6 +78,7 @@ export class MvpCanvasController {
   }
 
   @Put(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Atualizar MVP Canvas',
     description: 'Atualiza os dados de um MVP Canvas existente',
@@ -98,6 +106,7 @@ export class MvpCanvasController {
   }
 
   @Delete(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Remover MVP Canvas',
     description: 'Remove um MVP Canvas pelo ID',
