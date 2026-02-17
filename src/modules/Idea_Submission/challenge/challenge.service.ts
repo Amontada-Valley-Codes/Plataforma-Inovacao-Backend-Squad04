@@ -137,6 +137,7 @@ export class ChallengeService {
                 visibility: true,
                 Enterprise: {
                     select: {
+                        id: true,
                         name: true
                     }
                 }
@@ -617,7 +618,7 @@ export class ChallengeService {
                 endDate: { not: null },
             },
             select: {
-                id:true,
+                id: true,
                 ideaIdentifier: true,
                 name: true,
                 problemDescription: true,
@@ -652,7 +653,7 @@ export class ChallengeService {
         }));
     }
 
-    
+
     async finalReport(id: string) {
         const verify = await this.prisma.challenge.findUnique({ where: { id } })
         if (!verify) throw new NotFoundException("Challenge com esse id não existe")
