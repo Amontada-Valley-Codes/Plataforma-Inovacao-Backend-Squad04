@@ -44,12 +44,20 @@ export class StartupMatchController {
     }
 
 
-    //*Lista todos os convites para participar de desafio
+    //* Lista todas as solicitações enviadas pela startup para participar de desafios (ainda pendentes de aprovação)
     @Get('/pending')
     @Roles('STARTUP')
-    @ApiOperation({ summary: 'Retorna todas as solicitações pendentes para participar de desafio.' })
+    @ApiOperation({ summary: 'Retorna todas as solicitações enviadas pela startup para participar de desafios que ainda estão pendentes de análise.' })
     async pending(@CurrentUser() users: { startupId: string }) {
         return this.matchService.pendingByStartup(users.startupId)
+    }
+
+    //* Lista todos os convites recebidos pela startup para participar de desafios (ainda pendentes de resposta)
+    @Get('/pending/invitation')
+    @Roles('STARTUP')
+    @ApiOperation({ summary: 'Retorna todos os convites recebidos pela startup para participar de desafios que ainda aguardam resposta.' })
+    async invitePendingStartup(@CurrentUser() users: { startupId: string }) {
+        return this.matchService.invitePendingStartup(users.startupId)
     }
 
     //*Retorna todos os matchs
