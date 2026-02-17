@@ -582,7 +582,15 @@ export class ChallengeService {
                             },
                         },
 
-                        responses: true,
+                        responses: {
+                            include: {
+                                answers: {
+                                    select:{
+                                        value:true
+                                    }
+                                }
+                            },
+                        }
                     },
                 },
             },
