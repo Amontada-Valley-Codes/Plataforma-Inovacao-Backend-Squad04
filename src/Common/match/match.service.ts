@@ -238,14 +238,55 @@ export class MatchService {
         };
     }
 
+    //*retorna todas os convites que foram enviados e aguardam resposta
+    async pendingInviteEnterprise(enterpriseId: string) {
+
+        const pendings = await this.prisma.match.findMany({
+            where: {
+                enterpriseId,
+                statusMatch: 'PENDING',
+                acceptStartup: 'PENDING', // startup já se candidatou
+                acceptEnterprise: 'ACCEPTED'   // empresa ainda não aceitou
+            },
+            include: {
+                Startup: {
+                    select: {
+                        id: true,
+                        name: true,
+                        liderEmail: true
+                    }
+                },
+                Challenge: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                }
+            }
+        });
+        const count = await this.prisma.match.count({
+            where: {
+                enterpriseId,
+                statusMatch: 'PENDING',
+                acceptStartup: 'PENDING', // startup já se candidatou
+                acceptEnterprise: 'ACCEPTED'
+            },
+        });
+
+        return {
+            pendings, total: count,
+        };
+    }
+
+
     //*Lista as solicitações pendentes de startups
     async pendingByStartup(startupId: string) {
         const pendings = await this.prisma.match.findMany({
             where: {
                 startupId,
                 statusMatch: 'PENDING',
-                acceptStartup: 'PENDING', // startup já se candidatou
-                acceptEnterprise: 'ACCEPTED'   // empresa ainda não aceitou
+                acceptStartup: 'ACCEPTED', // startup já se candidatou
+                acceptEnterprise: 'PENDING'   // empresa ainda não aceitou
             },
             include: {
                 Enterprise: {
@@ -267,7 +308,45 @@ export class MatchService {
             where: {
                 startupId,
                 statusMatch: 'PENDING',
+                acceptStartup: 'ACCEPTED', // startup já se candidatou
+                acceptEnterprise: 'PENDING'
+            },
+        });
+
+        return {
+            pendings, total: count,
+        };
+    }
+
+    async invitePendingStartup(startupId: string) {
+        const pendings = await this.prisma.match.findMany({
+            where: {
+                startupId,
+                statusMatch: 'PENDING',
                 acceptStartup: 'PENDING', // startup já se candidatou
+                acceptEnterprise: 'ACCEPTED'
+            },
+            include: {
+                Enterprise: {
+                    select: {
+                        id: true,
+                        name: true,
+                        gestorEmail: true
+                    }
+                },
+                Challenge: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                }
+            }
+        });
+        const count = await this.prisma.match.count({
+            where: {
+                startupId,
+                statusMatch: 'PENDING',
+                acceptStartup: 'PENDING',
                 acceptEnterprise: 'ACCEPTED'
             },
         });
