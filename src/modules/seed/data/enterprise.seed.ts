@@ -8,7 +8,7 @@ export const ENTERPRISE_SEED = {
   description: 'Empresa padrão criada via seed',
   address: 'Av. Inovação, 123',
   email: 'contato@empresademo.com',
-  gestorEmail: 'gestor@empresademo.com',
+  gestorEmail: 'gestorX@gmail.com',
   numeroGestor: '11999999999',
   status: request_status.ACCEPTED,
 };

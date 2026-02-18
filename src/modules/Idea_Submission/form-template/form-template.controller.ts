@@ -6,6 +6,7 @@ import {
   Body,
   Param,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -13,17 +14,24 @@ import {
   ApiParam,
   ApiBody,
   ApiResponse,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { FormTemplateService } from './form-template.service';
 import { UpdateFormTemplateDto } from './dto/update-form-template.dto';
 import { CreateFormTemplateDto } from 'src/modules/Idea_Submission/form-template/dto/create-form-template.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @ApiTags('Form Template')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('form-templates')
 export class FormTemplateController {
   constructor(private readonly service: FormTemplateService) { }
 
   @Post()
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Criar template de formulário',
     description:
@@ -74,6 +82,7 @@ export class FormTemplateController {
   }
 
   @Put(':id')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Atualizar template de formulário',
     description:
@@ -109,6 +118,7 @@ export class FormTemplateController {
 
   // Não deve ser usado depois de um desafio ser criado
   @Delete(':id')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Excluir template de formulário',
     description:

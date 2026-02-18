@@ -7,6 +7,7 @@ import {
   Param,
   Put,
   Patch,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,17 +15,24 @@ import {
   ApiParam,
   ApiResponse,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { QuestionFormService } from './question_form.service';
 import { CreateQuestionFormDto } from './dto/create-question_form.dto';
 import { ReorderQuestionsDto } from './dto/reorder_question_form.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @ApiTags('Question Form')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('question-forms')
 export class QuestionFormController {
   constructor(private readonly service: QuestionFormService) { }
 
   @Post(':id')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Criar uma pergunta do formulário',
     description:
@@ -62,6 +70,7 @@ export class QuestionFormController {
   }
 
   @Put(':id')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Atualizar uma pergunta',
     description:
@@ -94,6 +103,7 @@ export class QuestionFormController {
   }
 
   @Delete(':id')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Excluir uma pergunta',
     description: 'Remove uma pergunta do formulário pelo ID.',
@@ -113,6 +123,7 @@ export class QuestionFormController {
 
 
   @Patch('questions/reorder')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   reorder(@Body() dto: ReorderQuestionsDto) {
     return this.service.reorderQuestions(dto);
   }

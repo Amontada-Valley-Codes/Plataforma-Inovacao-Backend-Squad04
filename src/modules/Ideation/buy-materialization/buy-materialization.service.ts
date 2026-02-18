@@ -1,52 +1,67 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateBuyMaterializationDto } from './dto/create-buy-materialization.dto';
 import { UpdateBuyMaterializationDto } from './dto/update-buy-materialization.dto';
 import { Prisma } from '@prisma/client';
-import { SelectionCriteriaDto } from './dto/selection-criteria.dto';
+import { CloudinaryServiceEvidence } from 'src/modules/Detailed_Screening/detailed_screening/types/evidence.service';
 
 @Injectable()
 export class BuyMaterializationService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cloudinary: CloudinaryServiceEvidence,
+  ) { }
 
-  private mapSelectionCriteria(
-    criteria: SelectionCriteriaDto[],
-  ): Prisma.InputJsonValue {
-    return criteria.map(c => ({
-      criterio: c.criterio,
-      peso: c.peso,
-    }));
-  }
+  async create(
+    challengeId: string,
+    dto: CreateBuyMaterializationDto,
+    file: Express.Multer.File,
+  ) {
+    if (!challengeId) {
+      throw new BadRequestException('challengeId é obrigatório');
+    }
 
+    if (!file) {
+      throw new BadRequestException('Arquivo do edital é obrigatório');
+    }
 
-  async create(id: string, dto: CreateBuyMaterializationDto) {
-    const challenge = await this.prisma.challenge.findUnique({
-      where: { id },
-    });
+    const upload = await this.cloudinary.uploadFile(
+      file.buffer,
+      file.originalname,
+    );
 
-    if (!challenge) {
-      throw new NotFoundException('Desafio não encontrado!');
+    if (!upload) {
+      throw new BadRequestException('Falha ao realizar upload do arquivo');
     }
 
     return this.prisma.buyMaterialization.create({
       data: {
-        challengeId: id,
-        selectionCriteria: this.mapSelectionCriteria(dto.selectionCriteria),
-        hmwProblem: dto.hmwProblem,
-        challengeRules: dto.challengeRules,
-        editalFileUrl: dto.editalFileUrl,
-        status: dto.status,
+        challengeId,
+        ...dto,
+        editalFileUrl: {
+          files: [upload],
+          provider: 'cloudinary',
+          uploadedAt: new Date(),
+        },
       },
     });
   }
 
   async findAll() {
-    return await this.prisma.buyMaterialization.findMany({
+    return this.prisma.buyMaterialization.findMany({
       orderBy: { createdAt: 'desc' },
     });
   }
 
   async findOne(id: string) {
+    if (!id) {
+      throw new BadRequestException('ID inválido');
+    }
+
     const item = await this.prisma.buyMaterialization.findUnique({
       where: { id },
     });
@@ -58,29 +73,97 @@ export class BuyMaterializationService {
     return item;
   }
 
-  async update(id: string, dto: UpdateBuyMaterializationDto) {
-    await this.findOne(id);
+  async update(
+    id: string,
+    dto: UpdateBuyMaterializationDto,
+    file?: Express.Multer.File,
+  ) {
+    if (!id) {
+      throw new BadRequestException('ID inválido');
+    }
+
+    const existing = await this.prisma.buyMaterialization.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Materialização Buy não encontrada');
+    }
+
+    let editalFileUrl: Prisma.InputJsonValue[] =
+      (existing.editalFileUrl as Prisma.InputJsonValue[]) ?? [];
+
+    if (file) {
+      if (Array.isArray(existing.editalFileUrl)) {
+        await Promise.all(
+          existing.editalFileUrl.map((f: any) => {
+            if (!f?.public_id || !f?.type) return;
+            return this.cloudinary.deleteFile(f.public_id, f.type);
+          }),
+        );
+      }
+
+      const upload = await this.cloudinary.uploadFile(
+        file.buffer,
+        file.originalname,
+      );
+
+      if (!upload) {
+        throw new BadRequestException(
+          'Erro ao realizar upload do novo arquivo',
+        );
+      }
+
+      editalFileUrl = [upload];
+    }
 
     return this.prisma.buyMaterialization.update({
       where: { id },
       data: {
-        ...(dto.hmwProblem && { hmwProblem: dto.hmwProblem }),
-        ...(dto.challengeRules && { challengeRules: dto.challengeRules }),
-        ...(dto.editalFileUrl && { editalFileUrl: dto.editalFileUrl }),
-        ...(dto.status && { status: dto.status }),
-        ...(dto.selectionCriteria && {
-          selectionCriteria: this.mapSelectionCriteria(dto.selectionCriteria),
-        }),
+        ...dto,
+        editalFileUrl,
       },
     });
   }
 
-
   async remove(id: string) {
-    await this.findOne(id);
+    if (!id) {
+      throw new BadRequestException('ID inválido');
+    }
+
+    const existing = await this.prisma.buyMaterialization.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Materialização Buy não encontrada!');
+    }
+
+    if (Array.isArray(existing.editalFileUrl)) {
+      await Promise.all(
+        existing.editalFileUrl.map((f: any) => {
+          if (!f?.public_id || !f?.type) return;
+          return this.cloudinary.deleteFile(f.public_id, f.type);
+        }),
+      );
+    }
 
     return this.prisma.buyMaterialization.delete({
       where: { id },
     });
+  }
+
+  async findChallenge(challengeId: string) {
+    const challenge = await this.prisma.challenge.findUnique({where: {id: challengeId}})
+    if(!challenge) throw new NotFoundException("Desafio não encotrado!")
+
+    const materialization = await this.prisma.buyMaterialization.findMany({
+      where: {
+        challengeId
+      }
+    })
+    if(!materialization) throw new NotFoundException("Materialização não encontrada!")
+
+    return materialization;
   }
 }

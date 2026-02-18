@@ -56,6 +56,10 @@ export class ChallengeService {
         const idUnique = await this.UniqueIdentifierModule.generateCompanyIdentifier(enterpriseId)
 
 
+        // cria uma nova data baseada em hoje
+        const today = new Date();
+        const endDate = new Date(today);
+        endDate.setMonth(endDate.getMonth() + 3);
 
         const challenge = await this.prisma.challenge.create({
             data: {
@@ -66,6 +70,7 @@ export class ChallengeService {
                 proponentArea: user.sector,
                 enterpriseId,
                 usersId,
+                endDate,
                 strategicObjective: {
                     create: strategicObjectiveIds.map((id) => ({
                         strategicObjective: {
@@ -132,6 +137,7 @@ export class ChallengeService {
                 visibility: true,
                 Enterprise: {
                     select: {
+                        id: true,
                         name: true
                     }
                 }
@@ -220,15 +226,19 @@ export class ChallengeService {
                 skip: (page - 1) * limit,
                 take: limit,
                 orderBy: { [orderBy]: orderDirection },
-                select: {
-                    id: true,
-                    ideaIdentifier:true,
-                    createdAt: true,
-                    name: true,
-                    proponentName: true,
-                    proponentArea: true,
-                    status: true,
-                },
+                include: {
+                    Users: {
+                        select: {
+                            name: true,
+                            image: true
+                        },
+                    },
+                    strategicObjective: {
+                        include: {
+                            strategicObjective: true
+                        }
+                    }
+                }
             }),
             this.prisma.challenge.count({ where }),
         ]);
@@ -572,7 +582,15 @@ export class ChallengeService {
                             },
                         },
 
-                        responses: true,
+                        responses: {
+                            include: {
+                                answers: {
+                                    select:{
+                                        value:true
+                                    }
+                                }
+                            },
+                        }
                     },
                 },
             },
@@ -612,9 +630,11 @@ export class ChallengeService {
                 endDate: { not: null },
             },
             select: {
+                id: true,
                 ideaIdentifier: true,
                 name: true,
                 problemDescription: true,
+                status: true,
                 createdAt: true,
                 endDate: true
             },
@@ -623,5 +643,125 @@ export class ChallengeService {
             },
         })
         return challenge
+    }
+
+    async getChallengesCountByStage(enterpriseId: string) {
+        const data = await this.prisma.challenge.groupBy({
+            by: ['status'],
+            where: {
+                enterpriseId,
+            },
+            _count: {
+                status: true,
+            },
+            orderBy: {
+                status: 'asc',
+            },
+        });
+
+        return data.map(item => ({
+            stage: item.status,
+            total: item._count.status,
+        }));
+    }
+
+
+    async finalReport(id: string) {
+        const verify = await this.prisma.challenge.findUnique({ where: { id } })
+        if (!verify) throw new NotFoundException("Challenge com esse id não existe")
+
+        const allowedStatus = ['APPROVE', 'DISAPPROVE']
+
+        if (!allowedStatus.includes(verify.status)) {
+            throw new BadRequestException(
+                'O relatório final só pode ser acessado quando o desafio estiver aprovado ou desaprovado'
+            )
+        }
+
+        return this.prisma.challenge.findUnique({
+            where: { id },
+            include: {
+                buyMaterializations: true,
+                MvpCanvas: true, preScreenings: true,
+                experimentation: {
+                    include: {
+                        poc: {
+                            include: {
+                                pocHypotheses: true, poCIndicators: true, pocResultReports: true
+                            }
+                        }
+                    }
+                },
+                DetailedScreening: {
+                    include: {
+                        conceptionDocument: true, immersionDocument: true
+                    }
+                },
+
+            }
+        })
+    }
+    async getHistory(challengeId: string) {
+        const logs = await this.prisma.challengeHistory.findMany({
+            where: {
+                challengeId: challengeId
+            },
+            include: { user: { select: { name: true } } },
+            orderBy: { changedAt: 'desc' }
+        });
+        
+        return logs.map(log => {
+            let changes:any = null;
+
+            if (log.action === 'DELETE') {
+                changes = this.formatCreateData(log.oldData);
+            } else if (log.action === 'CREATE') {
+                changes = this.formatCreateData(log.newData);
+            } else {
+                changes = this.calculateDiff((this.formatUpdateData(log.oldData)), (this.formatUpdateData(log.newData))) 
+            }
+
+            return {
+                id: log.id,
+                date: log.changedAt,
+                author: log.user?.name || 'Sistema',
+                action: log.action,
+                entity: log.entity,
+                changes: changes
+            };
+        });
+
+    }
+
+    private formatCreateData(newData: any) {
+        if (!newData) return null;
+        const cleanData = { ...newData };
+
+        const fieldsToRemove = ['id', 'createdAt', 'updatedAt', 'challengeId', 'usersId', 'enterpriseId'];
+        fieldsToRemove.forEach(field => delete cleanData[field]);
+
+        Object.keys(cleanData).forEach(key => {
+            if (cleanData[key] === null || cleanData[key] === undefined) {
+                delete cleanData[key];
+            }
+        });
+
+        return cleanData;
+    }
+    private formatUpdateData(newData: any) {
+        if (!newData) return null;
+        const cleanData = { ...newData };
+        delete cleanData.updatedAt;
+        return cleanData;
+    }
+    private calculateDiff(oldData: any, newData: any) {
+        if (!oldData || !newData) return null;
+        const diff = {};
+        Object.keys(newData).forEach(key => {
+            if (JSON.stringify(oldData[key]) !== JSON.stringify(newData[key])) {
+                diff[key] = { from: oldData[key], to: newData[key] };
+            }
+        });
+        return diff;
     }
 }

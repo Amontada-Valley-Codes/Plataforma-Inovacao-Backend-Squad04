@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -13,18 +14,25 @@ import {
   ApiResponse,
   ApiParam,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { SponsorService } from './sponsor.service';
 import { CreateSponsorDto } from './dto/create-sponsor.dto';
 import { UpdateSponsorDto } from './dto/update-sponsor.dto';
 import { ApproveExperimentationDto } from './dto/approve-experimentation.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @ApiTags('Sponsors')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('sponsors')
 export class SponsorController {
   constructor(private readonly sponsorService: SponsorService) {}
 
   @Post()
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Criar sponsor',
     description: 'Vincula um usuário como sponsor de um desafio',
@@ -55,6 +63,7 @@ export class SponsorController {
   }
 
   @Patch(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Atualizar sponsor',
     description: 'Atualiza o vínculo de sponsor com desafio e usuário',
@@ -93,6 +102,7 @@ export class SponsorController {
   }
 
   @Delete(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Remover sponsor',
     description: 'Remove um sponsor pelo ID',

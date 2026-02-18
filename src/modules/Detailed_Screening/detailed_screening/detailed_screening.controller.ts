@@ -1,16 +1,19 @@
-import { Controller, Param, Post, Get, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Param, Post, Get, Delete, UseGuards, Body, Patch } from '@nestjs/common';
 import { DetailedScreeningService } from './detailed_screening.service';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { CurrentUser } from 'src/Common/decorators/current-user.decorator';
 import { typeUser } from '@prisma/client';
 import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { UpdateIceScoreDto } from './dto/update-score-ice.dto';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 @Controller('detailed-screening')
 export class DetailedScreeningController {
   constructor(private readonly detailedScreeningService: DetailedScreeningService) { }
 
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Inicializar triagem detalhada',
     description:
@@ -38,17 +41,21 @@ export class DetailedScreeningController {
   }
 
   @ApiOperation({
-    summary: 'Buscar triagem detalhada pelo ID',
+    summary: 'Buscar triagem detalhada pelo ID do seu desafio',
     description:
       'Retorna a triagem detalhada associada a um desafio, ' +
       'permitindo o acesso aos módulos já vinculados.'
   })
-  @ApiParam({ name: 'id', description: 'ID da triagem detalhada', example: 'a3f1c9b2-12ab-4d9e-b123-9c2f12345678' })
+   @ApiParam({
+    name: 'challengeId',
+    description: 'ID do desafio',
+    example: 'a3f1c9b2-12ab-4d9e-b123-9c2f12345678'
+  })
   @ApiResponse({ status: 200, description: 'Triagem detalhada retornada com sucesso.' })
   @ApiResponse({ status: 404, description: 'Triagem detalhada não encontrada.' })
-  @Get('/:id')
-  async get(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
-    return this.detailedScreeningService.return(id, users.enterpriseId, users.type_user)
+  @Get('/:challengeId')
+  async get(@Param('challengeId') challengeId: string, @CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
+    return this.detailedScreeningService.return(challengeId, users.enterpriseId, users.type_user)
   }
 
   @ApiOperation({
@@ -64,7 +71,18 @@ export class DetailedScreeningController {
     return this.detailedScreeningService.findAll(users.enterpriseId, users.type_user)
   }
 
+  
+  @Patch('/:challengeId/scoreICE')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
+  @ApiParam({ name: 'challengeId', description: 'ID único (UUID) do desafio', example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', type: String, })
+  @ApiOperation({ summary: 'Atualizar Score ICE de um desafio' })
+  @ApiResponse({ status: 200, description: 'Score calculado e atualizado com sucesso.' })
+  async updateScore(@Param('challengeId') challengeId: string, @Body() dto: UpdateIceScoreDto) {
+    return this.detailedScreeningService.calculateIceScore(challengeId, dto);
+  }
+  
   @Delete('/:id')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Deletar triagem detalhada completa',
     description: 'Remove permanentemente uma triagem detalhada pelo seu ID único.'
@@ -75,6 +93,7 @@ export class DetailedScreeningController {
   async delete(@Param('id') id: string) {
     return this.detailedScreeningService.deleteScreening(id)
   }
+
 
 }
 

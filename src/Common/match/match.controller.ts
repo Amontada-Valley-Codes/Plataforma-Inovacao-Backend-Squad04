@@ -13,13 +13,13 @@ export class MatchController {
     constructor(private readonly matchService: MatchService) { }
 
     //*sugestões das startups que mais são aderentes a resolverem aquele desafio
-    @Get('startup/:id/suggestions')
-    @Roles('MANAGER')
-    @ApiParam({ name: 'id', description: 'ID do desafio (Challenge) do qual as startups serão indicadas.', example: '1e5b7c9a-1234-4f67-8d90-abcdef123456', })
-    @ApiOperation({ summary: ' Lista com as 5 startups mais aderentes ao desafio.' })
-    async getSuggestions(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string }) {
-        return this.matchService.suggestStartups(id, users.enterpriseId);
-    }
+    // @Get('startup/:id/suggestions')
+    // @Roles('MANAGER')
+    // @ApiParam({ name: 'id', description: 'ID do desafio (Challenge) do qual as startups serão indicadas.', example: '1e5b7c9a-1234-4f67-8d90-abcdef123456', })
+    // @ApiOperation({ summary: ' Lista com as 5 startups mais aderentes ao desafio.' })
+    // async getSuggestions(@Param('id') id: string, @CurrentUser() users: { enterpriseId: string }) {
+    //     return this.matchService.suggestStartups(id, users.enterpriseId);
+    // }
 
     //*Cria um convite da empresa para a startup
     @Post(':idStartup/challenge/:challengeId')
@@ -63,9 +63,17 @@ export class MatchController {
     //*Lista as solicitações para participar de desafio da empresa
     @Get('pending')
     @Roles('MANAGER')
-    @ApiOperation({ summary: 'Retorna todas as solicitações pendentes para participar de desafio na empresa.' })
+    @ApiOperation({ summary: 'Retorna todas as solicitações pendentes enviadas por startups para participar dos desafios da empresa logada.' })
     async pending(@CurrentUser() users: { enterpriseId: string }) {
         return this.matchService.pendingByEnterprise(users.enterpriseId)
+    }
+
+    //*Retorna todas as solicitações pendentes enviadas pela empresa para startups participarem de seus desafios.
+    @Get('pending/enterprise/invite')
+    @Roles('MANAGER')
+    @ApiOperation({ summary: 'Retorna todas as solicitações pendentes enviadas pela empresa para startups participarem de seus desafios.' })
+    async pendingInviteEnterprise(@CurrentUser() users: { enterpriseId: string }) {
+        return this.matchService.pendingInviteEnterprise(users.enterpriseId)
     }
 
 }

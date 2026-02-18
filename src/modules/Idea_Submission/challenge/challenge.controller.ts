@@ -22,7 +22,7 @@ export class ChallengeController {
     @Post()
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('COLLABORATOR', 'MANAGER',)
+    @Roles('COLLABORATOR', 'MANAGER', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE')
     @ApiBody({ type: createChallengeDto })
     @ApiOperation({ summary: 'Criar novo desafio', description: 'Cria um desafio vinculado à empresa do usuário logado.' })
     @ApiResponse({ status: 201, description: 'Desafio criado com sucesso.' })
@@ -52,7 +52,7 @@ export class ChallengeController {
     }
 
     // Rota específica para a tabela com filtros
-    @Get('paginated') 
+    @Get('paginated')
     @UseGuards(JwtAuthGuard)
     @ApiBearerAuth()
     @ApiOperation({ summary: 'Listagem paginada para a tabela de desafios' })
@@ -68,7 +68,7 @@ export class ChallengeController {
     @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @Roles('COLLABORATOR', 'MANAGER', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE', 'ADMINISTRATOR')
     @Get()
     async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findAll(enterpriseId, typeUser)
@@ -78,7 +78,7 @@ export class ChallengeController {
     @Get('/historical')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'ADMINISTRATOR',)
+    @Roles('MANAGER', 'ADMINISTRATOR', 'COLLABORATOR')
     @ApiOperation({
         summary: 'Lista Histórico de desafios da Empresa(Gestor tem acesso apenas ao histórico de sua empresa e administrador ao histórico de todas as empresa)',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
@@ -94,7 +94,7 @@ export class ChallengeController {
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR', 'INNOVATION_TEAM')
     @ApiOperation({ summary: 'Retornar um desafio pelo ID' })
     async findUnique(@Param('id') id: string, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findChallenge(id, enterpriseId, typeUser)
@@ -108,7 +108,7 @@ export class ChallengeController {
     @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     @ApiResponse({ status: 403, description: 'Usuario não é o criador do desafio.' })
-    @Roles('COLLABORATOR')
+    @Roles('COLLABORATOR', 'MANAGER', 'INNOVATION_TEAM')
     @ApiOperation({ summary: 'Atualizar um desafio' })
     async UpdateChallenge(@Param('id') id: string, @Body() data: UpdateChallengeDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('userId') userId: string) {
         return this.challengeService.updateChallege(id, data, enterpriseId, userId)
@@ -126,7 +126,7 @@ export class ChallengeController {
     })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR', 'INNOVATION_TEAM')
     @ApiOperation({ summary: 'Filtrar desafios por status', description: 'Lista os desafios filtrando pelo status informado.' })
     @ApiResponse({ status: 200, description: 'Desafios filtrados retornados com sucesso.' })
     async statusChallenge(@Query('status') status: ChallengeStatus, @CurrentUser('enterpriseId') enterpriseId: string,
@@ -138,7 +138,7 @@ export class ChallengeController {
     @Patch('/:id/status')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER',)
+    @Roles('MANAGER', 'COLLABORATOR', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE',)
     @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE,FUTURE_BACKLOG' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
@@ -150,7 +150,7 @@ export class ChallengeController {
     @Patch('/:id/visibility')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER')
+    @Roles('MANAGER', 'INNOVATION_TEAM', 'TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE')
     @ApiOperation({ summary: 'Alterar visibilidade do desafio', description: 'Permite atualizar a visibilidade de um desafio (PUBLIC ou INTERNAL).' })
     @ApiResponse({ status: 200, description: 'Visibilidade do desafio alterada com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
@@ -181,7 +181,7 @@ export class ChallengeController {
     @Get('filter/area')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('COLLABORATOR', 'MANAGER', 'ADMINISTRATOR')
+    @Roles('COLLABORATOR', 'MANAGER', 'ADMINISTRATOR', 'INNOVATION_TEAM', 'TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE')
     @ApiOperation({
         summary: 'Filtrar desafios por área envolvida',
         description:
@@ -207,7 +207,7 @@ export class ChallengeController {
     @Get('filters/start-date')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR', 'INNOVATION_TEAM', 'TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE')
     @ApiOperation({
         summary: 'Filtrar desafios por data',
         description:
@@ -234,7 +234,7 @@ export class ChallengeController {
     @Get('filter/search')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR', 'INNOVATION_TEAM', 'TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE')
     @ApiOperation({
         summary: 'Buscar desafios por palavra-chave',
         description:
@@ -255,7 +255,7 @@ export class ChallengeController {
     @Get('filter/strategic-objective')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'COLLABORATOR', 'ADMINISTRATOR', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE')
     @ApiOperation({
         summary: 'Filtrar desafios por objetivo estratégico',
         description:
@@ -281,7 +281,7 @@ export class ChallengeController {
     @Patch(':id/strategic-objectives')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER')
+    @Roles('MANAGER', 'INNOVATION_TEAM', 'TRANSFORMATION_OFFICE')
     @ApiOperation({
         summary: 'Atualizar objetivos estratégicos do desafio',
         description: 'Atualiza a lista de objetivos estratégicos vinculados a um desafio específico.',
@@ -297,7 +297,7 @@ export class ChallengeController {
     @Get(':id/full')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR')
+    @Roles('MANAGER', 'COLLABORATOR', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE')
     @ApiOperation({
         summary: 'Buscar desafio completo',
         description: `
@@ -334,7 +334,7 @@ Retorna todas as informações do desafio, incluindo:
     @Patch(':id/end-date')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_OFFICE')
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_TEAM', 'COLLABORATOR')
     @ApiOperation({
         summary: 'Definir ou atualizar a data final do desafio',
     })
@@ -366,7 +366,7 @@ Retorna todas as informações do desafio, incluindo:
     @Get('graph/gantt')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_OFFICE')
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_TEAM', 'ADMINISTRATOR')
     @ApiOperation({
         summary: 'Listar desafios para visualização em Gantt',
         description:
@@ -391,4 +391,58 @@ Retorna todas as informações do desafio, incluindo:
         return this.challengeService.gantt(enterpriseId);
     }
 
+
+    @Get('enterprise/enterpriseId/challenges-by-stage')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_TEAM', 'ADMINISTRATOR')
+    @ApiOperation({
+        summary: 'Retorna quantos desafios existem em cada etapa do funil por empresa',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Quantidade de desafios por etapa',
+        example: [
+            { stage: 'GENERATION', total: 12 },
+            { stage: 'PRE_SCREENING', total: 5 },
+            { stage: 'DETAILED_SCREENING', total: 3 },
+            { stage: 'MATERIALIZATION', total: 4 },
+            { stage: 'EXPERIMENTATION', total: 2 }
+        ],
+    })
+    async getChallengesByStage(
+        @CurrentUser('enterpriseId') enterpriseId: string,
+    ) {
+        return await this.challengeService.getChallengesCountByStage(enterpriseId);
+    }
+
+
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @ApiOperation({
+        summary: 'Obter relatório final do funil',
+        description: 'Retorna todas as informações consolidadas do relatório final do funil a partir do seu ID DO DESAFIO.'
+    })
+    @ApiParam({ name: 'id', description: 'ID do DESAFIO utilizado para gerar o relatório final', example: 'b3f2c1a4-9e7d-4c2a-8f1b-123456789abc' })
+    @ApiOkResponse({ description: 'Relatório final do funil retornado com sucesso' })
+    @ApiNotFoundResponse({ description: 'Funil não encontrado' })
+    @ApiForbiddenResponse({ description: 'Usuário não possui permissão para acessar este recurso' })
+    @Get('finalReport/:id')
+    async finalReport(@Param('id') id: string) {
+        return this.challengeService.finalReport(id)
+    }
+
+    @Get(':id/history')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'STEERING_COMMITTEE')
+    @ApiOperation({
+        summary: 'Recupera o histórico completo de auditoria do desafio',
+        description: 'Retorna todas as criações, edições e deleções relacionadas a este desafio e seus documentos.'
+    })
+    @ApiParam({ name: 'id', description: 'ID do Desafio' })
+    @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+    async getChallengeHistory(@Param('id') id: string) {
+        return this.challengeService.getHistory(id);
+    }
 }

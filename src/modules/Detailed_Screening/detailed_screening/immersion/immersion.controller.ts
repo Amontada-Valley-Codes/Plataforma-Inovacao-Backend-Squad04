@@ -9,6 +9,7 @@ import { evidenceObject } from "../types/evidence-object";
 import { CloudinaryServiceEvidence } from "../types/evidence.service";
 import { JwtAuthGuard } from "src/Common/auth/guards/jwt.guard";
 import { RolesGuard } from "src/Common/auth/guards/roles.guard";
+import { Roles } from "src/Common/decorators/roles.decorator";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
@@ -17,6 +18,7 @@ export class immersionDocumentController {
     constructor(private readonly immersionDocument: immersionDocumentService, private readonly CloudinaryService: CloudinaryServiceEvidence) { }
 
     //* Cria os dados iniciais do documento de imersão
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @UseInterceptors(
         FilesInterceptor('evidence', 5, {
             limits: {
@@ -126,6 +128,7 @@ export class immersionDocumentController {
 
     //*atualiza documento de imersão
     @Put('immersion-document/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiConsumes('multipart/form-data')
     @ApiResponse({
         status: 200, description: 'Documento de Imersão atualizado com sucesso!',
@@ -210,6 +213,7 @@ export class immersionDocumentController {
 
     //*deleta um documento de imersão
     @Delete('immersion-document/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({ summary: 'Remover Documento de Imersão' })
     @ApiParam({ name: 'id', description: 'ID do documento de imersão', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
     @ApiOkResponse({ description: 'Documento de imersão removido com sucesso.' })
@@ -253,6 +257,7 @@ export class immersionDocumentController {
 
     //------------------------Crud de arvore dos problemas---------------------
     //*cria arvore de problemas vinculada a um documento de imersão
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({
         summary: 'Criar árvore de problemas',
         description: 'Cria a árvore de problemas vinculada a um documento de imersão.'
@@ -310,6 +315,7 @@ export class immersionDocumentController {
 
     //*deleta arvore ou no
     @Delete('immersion-document/problemTreen/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({
         summary: 'Excluir nó da árvore de problemas', description: `- Se o ID for do tipo **PROBLEM**, toda a árvore será removida  
 - Se o ID for do tipo **CAUSE** ou **EFFECT**, apenas o nó será removido`})
@@ -321,6 +327,7 @@ export class immersionDocumentController {
 
     //*atualiza no da arvore
     @Put('immersion-document/problemTreen/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({ summary: 'Atualizar nó da árvore de problemas' })
     @ApiParam({ name: 'id', description: 'ID do nó da árvore', example: 'c8b4cd35-2141-4baa-94cb-ac6bf565a15d' })
     @ApiBody({
@@ -361,6 +368,7 @@ export class immersionDocumentController {
 
     //------------------------Crud de mapa da empatia ---------------------
     @Post('immersion-document/mapEmpathy/:immersionId')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({ summary: 'Criar mapa de empatia', description: 'Cria um mapa de empatia vinculado a um documento de imersão.' })
     @ApiParam({ name: 'immersionId', description: 'ID do documento de imersão', example: '14cd0ed8-2d57-42cd-9120-b08246d9ebc1' })
     @ApiResponse({
@@ -383,6 +391,7 @@ export class immersionDocumentController {
     }
 
     @Put('immersion-document/mapEmpathy/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({ summary: 'Atualizar mapa de empatia', description: 'Atualiza os dados de um mapa de empatia existente.' })
     @ApiParam({ name: 'id', description: 'ID do mapa de empatia', example: 'a12e3b51-ea36-4a19-b4ee-3c02e66b86d2' })
     @ApiResponse({ status: 200, description: 'Mapa de empatia atualizado com sucesso' })
@@ -393,6 +402,7 @@ export class immersionDocumentController {
     }
 
     @Delete('immersion-document/mapEmpathy/:id')
+    @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
     @ApiOperation({ summary: 'Excluir mapa de empatia', description: 'Remove o mapa de empatia vinculado ao documento de imersão.' })
     @ApiParam({ name: 'id', description: 'ID do mapa de empatia', example: 'a12e3b51-ea36-4a19-b4ee-3c02e66b86d2' })
     @ApiResponse({ status: 200, description: 'Mapa de empatia removido com sucesso' })

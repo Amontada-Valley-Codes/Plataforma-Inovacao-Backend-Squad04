@@ -1,56 +1,48 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsArray,
-  IsEnum,
   IsNotEmpty,
-  IsOptional,
   IsString,
-  IsUrl,
-  ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import { BuyStatus } from '@prisma/client';
-import { SelectionCriteriaDto } from './selection-criteria.dto';
 
 export class CreateBuyMaterializationDto {
   @ApiProperty({
-    description: 'Problema descrito no formato HMW',
-    example: 'Como podemos reduzir o tempo de atendimento ao cliente?',
+    description: 'Descrição do problema no formato HMW (How Might We)',
+    example: 'Como podemos melhorar a experiência do cliente no processo de compras?',
   })
   @IsString()
   @IsNotEmpty()
   hmwProblem: string;
 
   @ApiProperty({
-    description: 'Critérios de seleção do edital',
-    type: [SelectionCriteriaDto],
+    description: 'Critérios utilizados para seleção das propostas',
+    example: [
+      'Viabilidade técnica',
+      'Custo-benefício',
+      'Impacto estratégico',
+      'Prazo de implementação',
+    ],
+    isArray: true,
   })
+  @Transform(({ value }) => {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string') {
+    return value.split(',').map((v) => v.trim());
+  }
+  return [];
+})
   @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => SelectionCriteriaDto)
-  selectionCriteria: SelectionCriteriaDto[];
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  selectionCriteria: string[];
 
   @ApiProperty({
-    description: 'Regras do desafio',
-    example: 'Empresas devem possuir CNPJ ativo e atuar no Brasil.',
+    description: 'Regras do desafio de compras e contratação',
+    example:
+      'O fornecedor deve apresentar proposta técnica e comercial em até 15 dias corridos.',
   })
   @IsString()
   @IsNotEmpty()
   challengeRules: string;
-
-  @ApiProperty({
-    description: 'URL do arquivo do edital (PDF)',
-    example: 'https://storage.meusistema.com/editais/edital.pdf',
-  })
-  @IsUrl()
-  editalFileUrl: string;
-
-  @ApiProperty({
-    enum: BuyStatus,
-    default: BuyStatus.DRAFT,
-    required: false,
-  })
-  @IsEnum(BuyStatus)
-  @IsOptional()
-  status?: BuyStatus;
 }

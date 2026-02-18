@@ -2,29 +2,33 @@ import {
   Controller,
   Post,
   Get,
-  Patch,
   Delete,
-  Body,
   Param,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
   ApiParam,
-  ApiBody,
   ApiResponse,
   ApiOkResponse,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { FormTemplateVersionService } from './form-template-version.service';
-import { CreateFormTemplateVersionDto } from './dto/create-form-template-version.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @ApiTags('Form Template Version')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('form-template-versions')
 export class FormTemplateVersionController {
   constructor(private readonly service: FormTemplateVersionService) { }
 
   @Post(':templateId')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Criar uma versão do formulário',
     description:
@@ -103,6 +107,7 @@ A versão retornada é aquela com o maior número de versão.
   }
 
   @Put(':id/deactivate')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Desativar versão do formulário',
     description:
@@ -122,6 +127,7 @@ A versão retornada é aquela com o maior número de versão.
   }
 
   @Delete(':id')
+  @Roles('MANAGER', 'INNOVATION_TEAM')
   @ApiOperation({
     summary: 'Excluir versão do formulário',
     description:

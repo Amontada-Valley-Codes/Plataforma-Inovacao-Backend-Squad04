@@ -4,18 +4,25 @@ import {
   ApiResponse,
   ApiParam,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Put, UseGuards } from '@nestjs/common';
 import { StrategicObjectivesService } from './strategic_objectives.service';
 import { CreateStrategicObjectiveDto } from './dto/create-strategic-objective.dto';
 import { UpdateStrategicObjectiveDto } from './dto/update-strategic-objective.dto';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @ApiTags('Strategic Objectives')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 @Controller('strategic-objectives')
 export class StrategicObjectivesController {
   constructor(private readonly service: StrategicObjectivesService) { }
 
   @Post()
+  @Roles('TRANSFORMATION_OFFICE', 'MANAGER')
   @ApiOperation({
     summary: 'Criar um objetivo estratégico',
     description: 'Cria um novo objetivo estratégico baseado em texto.',
@@ -65,6 +72,7 @@ export class StrategicObjectivesController {
   }
 
   @Put(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'MANAGER')
   @ApiOperation({
     summary: 'Atualizar objetivo estratégico',
     description: 'Atualiza os dados de um objetivo estratégico.',
@@ -86,6 +94,7 @@ export class StrategicObjectivesController {
   }
 
   @Delete(':id')
+  @Roles('TRANSFORMATION_OFFICE', 'MANAGER')
   @ApiOperation({
     summary: 'Remover objetivo estratégico',
     description: 'Remove um objetivo estratégico pelo ID.',
