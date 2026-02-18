@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/Common/auth/guards/jwt.guard";
 import { RolesGuard } from "src/Common/auth/guards/roles.guard";
-import { ApiBearerAuth, ApiOperation, ApiParam } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse } from "@nestjs/swagger";
 import { CurrentUser } from "src/Common/decorators/current-user.decorator";
 import { MatchService } from "./match.service";
 import { Roles } from "src/Common/decorators/roles.decorator";
@@ -26,7 +26,24 @@ export class StartupMatchController {
     @Roles('STARTUP')
     @ApiParam({ name: 'challengeId', description: 'ID do desafio', example: '123e34357-e89b-12d3-a346-42663434174000', })
     @ApiParam({ name: 'enterpriseId', description: 'ID da empresa responsavel pelo desafio.', example: '123e4567-e89b-12d3-a456-426614174000', })
-    @ApiOperation({ summary: 'startup solicita participar do desafio.' })
+    @ApiOperation({
+        summary: 'startup solicita participar do desafio.', description: `
+Regras de negócio:
+
+- Caso NÃO exista Match para o desafio e startup, a candidatura será criada com status PENDING.
+- Caso exista Match com status CANCELED, uma nova candidatura poderá ser criada.
+- Caso exista Match com status PENDING, será retornado erro informando que já existe solicitação pendente.
+- Caso exista Match com status ACCEPTED, será retornado erro informando que já existe vínculo ativo.
+`
+    })
+    @ApiResponse({
+        status: 201,
+        description: 'Candidatura criada com sucesso.'
+    })
+    @ApiResponse({
+        status: 400,
+        description: 'Já existe uma solicitação pendente ou vínculo ativo para este desafio.'
+    })
     async inviteStartup(@Param('challengeId') challengeId: string, @Param('enterpriseId') enterpriseId: string, @CurrentUser() users: { startupId: string }) {
         return this.matchService.candidate(challengeId, users.startupId, enterpriseId)
     }
