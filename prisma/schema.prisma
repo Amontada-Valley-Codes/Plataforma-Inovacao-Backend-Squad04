@@ -37,20 +37,21 @@ model Users {
   Startup      Startup?      @relation(fields: [startupId], references: [id], onDelete: Cascade)
   startupId    String?
 
-  ideia                  Ideia[]
-  IdeaLike               IdeaLike[]
-  challenge              Challenge[]
-  Comment_ideia          Comment_ideia[]
-  checklist              checklist[]
-  Comments_funnel        Comments_funnel[]
-  Comments_funnel_Like   Comments_funnel_Like[]
-  Tag                    Tag[]
+  ideia                     Ideia[]
+  IdeaLike                  IdeaLike[]
+  challenge                 Challenge[]
+  Comment_ideia             Comment_ideia[]
+  checklist                 checklist[]
+  Comments_funnel           Comments_funnel[]
+  Comments_funnel_Like      Comments_funnel_Like[]
+  Tag                       Tag[]
   // experimentation      experimentation[]
-  passwordReset          PasswordReset?
-  sponsor                Sponsor[]                @relation("SponsorUser")
-  ReleaseExperimentation ReleaseExperimentation[] @relation("ApprovedByUser")
-  preScreeningDecisions  PreScreeningDecision[]
-  challengeHistory       ChallengeHistory[]
+  passwordReset             PasswordReset?
+  sponsor                   Sponsor[]                @relation("SponsorUser")
+  ReleaseExperimentation    ReleaseExperimentation[] @relation("ApprovedByUser")
+  preScreeningDecisions     PreScreeningDecision[]
+  challengeHistory          ChallengeHistory[]
+  solutionScalesStakeholder SolutionScale[]          @relation("SolutionScaleStakeholders")
 }
 
 model Poc {
@@ -302,6 +303,7 @@ model Challenge {
   statusReports         StatusReport[]         @relation("StatusReport")
   preScreeningDecisions PreScreeningDecision[]
   challengeHistory      ChallengeHistory[]
+  solutionScales        SolutionScale?
 }
 
 model checklist {
@@ -888,4 +890,29 @@ enum AuditAction {
   CREATE
   UPDATE
   DELETE
+}
+
+//****************************************************************************************************
+//Solution Scale
+model SolutionScale {
+  id String @id @default(uuid())
+
+  // Business Case
+  totalCost                Int /// Custo total da solução (obrigatório, valor >= 0)
+  expectedFinancialBenefit Int /// Benefícios financeiros esperados
+  benefitDescription       String /// Descrição detalhada dos benefícios (máx. 500 caracteres)
+
+  risksAndMitigations String[] /// Lista de riscos com respectivas ações mitigadoras
+
+  // Rollout
+  rolloutScope String? /// Escopo detalhado da escala (máx. 2000 caracteres)
+
+  executiveSummary String? /// Resumo executivo final da escala
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  challengeId  String    @unique
+  challenge    Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  stakeholders Users[]   @relation("SolutionScaleStakeholders")
 }
