@@ -46,10 +46,20 @@ export class MatchService {
         const challenge = await this.prisma.challenge.findUnique({ where: { id: challengeId } })
         if (!challenge) throw new NotFoundException("Challenge não encontrado!")
 
-        const existing = await this.prisma.match.findFirst({
-            where: { challengeId, startupId }
+            const existing = await this.prisma.match.findFirst({
+            where: {
+                challengeId, startupId, statusMatch: {
+                    in: ['PENDING', 'ACCEPTED']
+                }
+            }
         });
-        if (existing) throw new BadRequestException('Já existe convite ou candidatura entre esta startup e este desafio');
+
+        if (existing) {
+            throw new BadRequestException(
+                'Já existe uma solicitação ou vínculo ativo para este desafio.'
+            )
+        }
+
 
         return this.prisma.match.create({
             data: {
@@ -194,9 +204,19 @@ export class MatchService {
         if (!challenge) throw new NotFoundException("Challenge não encontrado!")
 
         const existing = await this.prisma.match.findFirst({
-            where: { challengeId, startupId }
+            where: {
+                challengeId, startupId, statusMatch: {
+                    in: ['PENDING', 'ACCEPTED']
+                }
+            }
         });
-        if (existing) throw new BadRequestException('Já existe convite ou candidatura entre esta startup e este desafio');
+
+        if (existing) {
+            throw new BadRequestException(
+                'Já existe uma solicitação ou vínculo ativo para este desafio.'
+            )
+        }
+
 
         return this.prisma.match.create({
             data: {
