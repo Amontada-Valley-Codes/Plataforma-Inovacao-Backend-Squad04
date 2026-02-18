@@ -694,7 +694,7 @@ export class ChallengeService {
                 },
                 DetailedScreening: {
                     include: {
-                        conceptionDocument: true, immersionDocument: true
+                        conceptionDocument: true, immersionDocument: { include: { mapEmpathies: true, problemTree: true } }
                     }
                 },
 
