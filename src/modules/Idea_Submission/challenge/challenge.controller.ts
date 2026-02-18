@@ -138,7 +138,7 @@ export class ChallengeController {
     @Patch('/:id/status')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE',)
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE','INNOVATION_TEAM')
     @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE,FUTURE_BACKLOG' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
