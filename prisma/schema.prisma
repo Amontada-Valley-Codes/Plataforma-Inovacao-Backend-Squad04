@@ -160,9 +160,6 @@ model Match {
   Challenge  Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   Enterprise Enterprise? @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   Startup    Startup?    @relation(fields: [startupId], references: [id], onDelete: Cascade)
-
-  // Evita candidatura duplicada da mesma startup no mesmo desafio
-  @@unique([challengeId, startupId])
 }
 
 model Enterprise {
