@@ -312,7 +312,25 @@ export class ChallengeService {
     }
 
     //*atualizar o status (quando o user arrastar o card)
-    async putStatus(id: string, updateStatusDto: UpdateStatusDto, enterpriseId: string, users) {
+    async putStatus(id: string, updateStatusDto: UpdateStatusDto, enterpriseId: string) {
+        const challenge = await this.prisma.challenge.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            }
+        });
+
+        if (challenge === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
+
+        return await this.prisma.challenge.update({
+            where: { id },
+            data: {
+                status: updateStatusDto.status
+            }
+        })
+    }
+
+    async advanceChallengeStage(id: string, updateStatusDto: UpdateStatusDto, enterpriseId: string, users) {
         const challenge = await this.prisma.challenge.findFirst({
             where: {
                 id,
@@ -343,7 +361,7 @@ export class ChallengeService {
 
         if (challenge === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
 
-        console.log(challenge)
+        // console.log(challenge)
 
         await this.ChallengeFunnelService.validateTransition(
             challenge,

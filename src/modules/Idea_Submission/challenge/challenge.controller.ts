@@ -142,8 +142,52 @@ export class ChallengeController {
     @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE,FUTURE_BACKLOG' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
-    async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser() users: string) {
-        return this.challengeService.putStatus(id, status, enterpriseId, users)
+    async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
+        return this.challengeService.putStatus(id, status, enterpriseId)
+    }
+
+    @Put(':id/advance-stage')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE', 'INNOVATION_TEAM')
+    @ApiOperation({
+        summary: 'Avançar etapa do desafio',
+        description:
+            'Avança o status do desafio respeitando as regras do funil e validando permissões do usuário.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID do desafio',
+        example: 'a3f1c8c9-2e12-4a7b-98df-91d9fa6f99bb',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Etapa do desafio atualizada com sucesso',
+    })
+    @ApiResponse({
+        status: 400,
+        description: 'Transição inválida de etapa',
+    })
+    @ApiResponse({
+        status: 403,
+        description: 'Usuário sem permissão para avançar a etapa',
+    })
+    @ApiResponse({
+        status: 404,
+        description: 'Desafio não encontrado',
+    })
+    async advanceChallengeStage(
+        @Param('id') id: string,
+        @Body() updateStatusDto: UpdateStatusDto,
+        @CurrentUser('enterpriseId') enterpriseId: string,
+        @CurrentUser() users: string,
+    ) {
+        return this.challengeService.advanceChallengeStage(
+            id,
+            updateStatusDto,
+            enterpriseId,
+            users,
+        );
     }
 
 
