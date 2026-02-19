@@ -7,7 +7,8 @@ import { UniqueIdentifierService } from 'src/Common/unique-identifier/unique-ide
 
 @Module({
   providers: [ChallengeService, PrismaService, MailerService, UniqueIdentifierService],
-  controllers: [ChallengeController]
+  controllers: [ChallengeController],
+  exports:[ChallengeService]
 })
 export class ChallengeModule { }
 
