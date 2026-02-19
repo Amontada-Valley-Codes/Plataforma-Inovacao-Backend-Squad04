@@ -26,7 +26,6 @@ export class PdfController {
   @ApiResponse({ status: 404, description: 'Desafio não encontrado ou erro ao buscar arquivo no Cloudinary.' })
   @ApiResponse({ status: 400, description: 'Erro no processamento do PDF.' })
   async downloadReport(@Param('id') id: string, @Res() res: Response) {
-    try {
       const reportUrl = await this.pdfService.generateFinalReport(id);
       const response = await fetch(reportUrl);
 
@@ -44,8 +43,5 @@ export class PdfController {
       });
 
       res.end(buffer);
-    } catch (error) {
-      return res.status(400).json({ message: 'Erro ao processar o download do PDF' });
-    }
   }
 }
