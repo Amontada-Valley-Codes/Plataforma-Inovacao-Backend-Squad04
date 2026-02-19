@@ -10,13 +10,13 @@ export const USERS_SEED = [
     type_user: typeUser.MANAGER,
     phone: '5511991111111',
   },
-  {
-    name: 'Organizador',
-    email: 'organizador@io.com',
-    sector: CompanySector.TECHNOLOGY,
-    type_user: typeUser.ORGANIZER,
-    phone: '5511991111111',
-  },
+  // {
+  //   name: 'Organizador',
+  //   email: 'organizador@io.com',
+  //   sector: CompanySector.TECHNOLOGY,
+  //   type_user: typeUser.ORGANIZER,
+  //   phone: '5511991111111',
+  // },
   {
     name: 'Colaborador',
     email: 'colaborador@io.com',

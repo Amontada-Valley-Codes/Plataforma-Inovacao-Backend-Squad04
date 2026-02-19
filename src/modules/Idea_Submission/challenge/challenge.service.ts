@@ -9,6 +9,7 @@ import { MailerService } from 'src/Common/mail/MailerService.service';
 import { UpdateChallengeStrategicObjectiveDto } from './dto/update_strategicObjective';
 import { paginatedChallengesDto } from './dto/paginated-challenges.dto';
 import { UniqueIdentifierService } from 'src/Common/unique-identifier/unique-identifier.service';
+import { ChallengeFunnelService } from './challenge-funnel.service';
 
 @Injectable()
 export class ChallengeService {
@@ -16,6 +17,7 @@ export class ChallengeService {
         private readonly prisma: PrismaService,
         private readonly mailerService: MailerService,
         private readonly UniqueIdentifierModule: UniqueIdentifierService,
+        private readonly ChallengeFunnelService: ChallengeFunnelService,
     ) { }
 
     //*cria um novo desafio
@@ -310,20 +312,72 @@ export class ChallengeService {
     }
 
     //*atualizar o status (quando o user arrastar o card)
-    async putStatus(id: string, updateStatusDto: UpdateStatusDto, enterpriseId: string) {
-        const exist = await this.prisma.challenge.findFirst({
+    async putStatus(id: string, updateStatusDto: UpdateStatusDto, enterpriseId: string, users) {
+        const challenge = await this.prisma.challenge.findFirst({
             where: {
                 id,
                 enterpriseId,
             },
-        })
-        if (exist === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
+            include: {
+                strategicObjective: true,
+                Ideia: true,
+                checklist: true,
+                experimentation: true,
+                Comments_funnel: true,
+                Match: true,
+                Tag: true,
+                preScreenings: true,
+                forms: true,
+                DetailedScreening: true,
+                MvpCanvas: true,
+                buyMaterializations: true,
+                sponsor: true,
+                statusReports: true,
+                preScreeningDecisions: true,
+                challengeHistory: true,
+                solutionScales: true,
+                Enterprise: true,
+                Users: true,
+            },
+        });
+
+        if (challenge === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
+
+        console.log(challenge)
+
+        await this.ChallengeFunnelService.validateTransition(
+            challenge,
+            challenge.status,
+            updateStatusDto.status,
+            users,
+        );
+
         return await this.prisma.challenge.update({
             where: { id },
             data: {
                 status: updateStatusDto.status
             }
         })
+    }
+
+
+    async returnChallengeStep(id: string, dto: UpdateStatusDto, enterpriseId: string) {
+        const challenge = await this.prisma.challenge.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+        })
+        if (challenge === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
+
+
+        return await this.prisma.challenge.update({
+            where: { id },
+            data: {
+                status: dto.status
+            }
+        })
+
     }
 
     //*altera a visibilidade do desafio
@@ -585,8 +639,8 @@ export class ChallengeService {
                         responses: {
                             include: {
                                 answers: {
-                                    select:{
-                                        value:true
+                                    select: {
+                                        value: true
                                     }
                                 }
                             },
@@ -709,16 +763,16 @@ export class ChallengeService {
             include: { user: { select: { name: true } } },
             orderBy: { changedAt: 'desc' }
         });
-        
+
         return logs.map(log => {
-            let changes:any = null;
+            let changes: any = null;
 
             if (log.action === 'DELETE') {
                 changes = this.formatCreateData(log.oldData);
             } else if (log.action === 'CREATE') {
                 changes = this.formatCreateData(log.newData);
             } else {
-                changes = this.calculateDiff((this.formatUpdateData(log.oldData)), (this.formatUpdateData(log.newData))) 
+                changes = this.calculateDiff((this.formatUpdateData(log.oldData)), (this.formatUpdateData(log.newData)))
             }
 
             return {

@@ -143,7 +143,39 @@ export class ChallengeController {
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
     async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser() users: string) {
-        return this.challengeService.putStatus(id, status, enterpriseId)
+        return this.challengeService.putStatus(id, status, enterpriseId, users)
+    }
+
+
+    @Patch(':id/return-step')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE', 'INNOVATION_TEAM')
+    @ApiOperation({
+        summary: 'Retornar desafio para etapa anterior',
+        description:
+            'Permite retroceder o desafio para uma etapa anterior do funil, alterando apenas o status.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID do desafio',
+        example: '550e8400-e29b-41d4-a716-446655440000',
+    })
+    @ApiBody({ type: UpdateStatusDto })
+    @ApiResponse({
+        status: 200,
+        description: 'Status do desafio atualizado com sucesso.',
+    })
+    @ApiResponse({
+        status: 404,
+        description: 'Sua empresa não tem um desafio com este ID.',
+    })
+    async returnChallengeStep(
+        @Param('id') id: string,
+        @Body() dto: UpdateStatusDto,
+        @CurrentUser('enterpriseId') enterpriseId: string,
+    ) {
+        return this.challengeService.returnChallengeStep(id, dto, enterpriseId);
     }
 
     //*Alterar visibilidade do desafio
@@ -334,7 +366,7 @@ Retorna todas as informações do desafio, incluindo:
     @Patch(':id/end-date')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_TEAM', 'COLLABORATOR')
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'COLLABORATOR')
     @ApiOperation({
         summary: 'Definir ou atualizar a data final do desafio',
     })
@@ -366,7 +398,7 @@ Retorna todas as informações do desafio, incluindo:
     @Get('graph/gantt')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_TEAM', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'ADMINISTRATOR')
     @ApiOperation({
         summary: 'Listar desafios para visualização em Gantt',
         description:
@@ -395,7 +427,7 @@ Retorna todas as informações do desafio, incluindo:
     @Get('enterprise/enterpriseId/challenges-by-stage')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'STEERING_COMMITTEE', 'ORGANIZER', 'INNOVATION_TEAM', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'ADMINISTRATOR')
     @ApiOperation({
         summary: 'Retorna quantos desafios existem em cada etapa do funil por empresa',
     })

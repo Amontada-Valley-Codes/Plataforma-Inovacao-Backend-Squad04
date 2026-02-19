@@ -4,9 +4,10 @@ import { ChallengeController } from './challenge.controller';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { MailerService } from 'src/Common/mail/MailerService.service';
 import { UniqueIdentifierService } from 'src/Common/unique-identifier/unique-identifier.service';
+import { ChallengeFunnelService } from './challenge-funnel.service';
 
 @Module({
-  providers: [ChallengeService, PrismaService, MailerService, UniqueIdentifierService],
+  providers: [ChallengeService, PrismaService, MailerService, UniqueIdentifierService, ChallengeFunnelService],
   controllers: [ChallengeController]
 })
 export class ChallengeModule { }
