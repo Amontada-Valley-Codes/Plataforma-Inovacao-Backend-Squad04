@@ -1,6 +1,8 @@
 [phases.setup]
 nixPkgs = ["...", "chromium", "glib", "nss", "fontconfig"]
 
+[phases.build]
+cmds = ["npm install", "npx puppeteer install", "npm run build"]
+
 [variables]
-PUPPETEER_SKIP_CHROMIUM_DOWNLOAD = "true"
 PUPPETEER_EXECUTABLE_PATH = "/usr/bin/chromium"
