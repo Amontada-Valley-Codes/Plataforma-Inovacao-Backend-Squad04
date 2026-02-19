@@ -8,7 +8,8 @@ import { ChallengeFunnelService } from './challenge-funnel.service';
 
 @Module({
   providers: [ChallengeService, PrismaService, MailerService, UniqueIdentifierService, ChallengeFunnelService],
-  controllers: [ChallengeController]
+  controllers: [ChallengeController],
+  exports:[ChallengeService]
 })
 export class ChallengeModule { }
 

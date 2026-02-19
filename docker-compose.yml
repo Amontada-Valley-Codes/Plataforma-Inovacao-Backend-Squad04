@@ -16,6 +16,10 @@ services:
      dockerfile: Dockerfile.api 
     container_name: PIAC_API
     env_file: .env
+    deploy:
+      resources:
+        limits:
+          memory: 512M
     ports:
       - "${PORT_API}:${PORT_API}"
          #{lado de dentro} #{lado de fora(onde vai realmente acessar apartir do pc)}

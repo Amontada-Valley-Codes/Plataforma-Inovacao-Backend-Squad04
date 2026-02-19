@@ -78,4 +78,34 @@ export class CloudinaryServiceEvidence {
       // Não lançamos erro aqui para não travar a deleção do registro no banco
     }
   }
+
+  async uploadReport(buffer: Buffer, fileName: string): Promise<evidenceObject> {
+    const cleanFileName = fileName
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9.\-_]/g, '_');
+
+    return new Promise((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: 'Plataforma-De-Inovacao-Aberta-Corporativa',
+          resource_type: 'raw',
+          public_id: cleanFileName.split('.')[0],
+        },
+        (error, result) => {
+          if (error || !result) {
+            return reject(new BadRequestException(error?.message || 'Erro no upload do relatório'));
+          }
+
+          resolve({
+            url: result.secure_url,
+            public_id: result.public_id,
+            type: 'document',
+          });
+        },
+      );
+
+      uploadStream.end(buffer);
+    });
+  }
 }
