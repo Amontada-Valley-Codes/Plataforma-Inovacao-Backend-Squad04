@@ -1,13 +1,19 @@
-import { Controller, Get, Param, Res } from '@nestjs/common';
+import { Controller, Get, Param, Res, UseGuards } from '@nestjs/common';
 import { PdfService } from './report.service';
 import { type Response } from 'express';
-import { ApiTags, ApiOperation, ApiResponse, ApiProduces, ApiParam } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiProduces, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from 'src/Common/auth/guards/jwt.guard';
+import { RolesGuard } from 'src/Common/auth/guards/roles.guard';
+import { Roles } from 'src/Common/decorators/roles.decorator';
 
 @ApiTags('Reports') // Agrupa os endpoints de relatório no Swagger
 @Controller('report')
 export class PdfController {
   constructor(private readonly pdfService: PdfService) { }
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles('MANAGER', 'STEERING_COMMITTEE', 'INNOVATION_TEAM','TRANSFORMATION_OFFICE')
   @Get('challenge/:id')
   @ApiOperation({ 
     summary: 'Faz o download do relatório final do desafio em PDF',
