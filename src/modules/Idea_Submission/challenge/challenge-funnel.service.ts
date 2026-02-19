@@ -45,7 +45,7 @@ export class ChallengeFunnelService {
     }
 
 
-    private validateGenerationToPreScreening(challenge, user: Users) {
+    private validateGenerationToPreScreening(challenge, user: Users) { // GENERATION->PRE_SCREENING
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Apenas o Time de Inovação pode avançar');
 
@@ -79,51 +79,29 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente inovação pode avançar');
 
-        // const screening = challenge.DetailedScreening?.[0];
+        const screening = challenge.DetailedScreening?.[0];
 
-        // if (!screening) throw new BadRequestException('Triagem detalhada incompleta');
+        if (!screening) throw new BadRequestException('Triagem detalhada incompleta');
 
-        // if (!screening.immersionDocument?.length)
-        //     throw new BadRequestException('Documento de imersão obrigatório');
+        if (!screening.immersionDocument?.length)
+            throw new BadRequestException('Documento de imersão obrigatório');
 
-        // if (!screening.conceptionDocument?.length)
-        //     throw new BadRequestException('Documento de concepção obrigatório');
-
-        const mvp = challenge.MvpCanvas?.[0];
-
-        if (!mvp) {
-            throw new BadRequestException('Canvas MVP é obrigatório para avançar');
-        }
-
-        if (!mvp.targetAudience?.trim()) {
-            throw new BadRequestException('Público-alvo é obrigatório');
-        }
-
-        if (!mvp.valueProposal?.trim()) {
-            throw new BadRequestException('Proposta de valor é obrigatória');
-        }
-
-        if (!Array.isArray(mvp.features) || mvp.features.length === 0) {
-            throw new BadRequestException('Funcionalidades são obrigatórias');
-        }
-
-        if (!mvp.resources || Object.keys(mvp.resources).length === 0) {
-            throw new BadRequestException('Recursos são obrigatórios');
-        }
+        if (!screening.conceptionDocument?.length)
+            throw new BadRequestException('Documento de concepção obrigatório');
     }
 
     private validateMaterializationToExperimentation(challenge, user: Users) {
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente inovação pode liberar PoC');
 
-        if (!challenge.sponsor)
-            throw new BadRequestException('Sponsor obrigatório');
+        // if (!challenge.sponsor)
+        //     throw new BadRequestException('Sponsor obrigatório');
 
         const hasMvp = challenge.MvpCanvas?.length;
-        const hasBuy = challenge.buyMaterializations?.length;
+        // const hasBuy = challenge.buyMaterializations?.length;
 
-        if (!hasMvp && !hasBuy)
-            throw new BadRequestException('MVP ou Edital obrigatório');
+        if (!hasMvp)
+            throw new BadRequestException('MVP obrigatório');
 
         if (hasMvp) {
             const mvp = challenge.MvpCanvas[0];
@@ -132,7 +110,6 @@ export class ChallengeFunnelService {
                 !mvp.targetAudience ||
                 !mvp.valueProposal ||
                 !mvp.features?.length ||
-                !mvp.kpis?.length ||
                 !mvp.resources
             ) {
                 throw new BadRequestException('Canvas MVP incompleto');
