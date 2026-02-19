@@ -5,6 +5,9 @@ import {
   ApiParam,
   ApiBody,
   ApiBearerAuth,
+  ApiOkResponse,
+  ApiBadRequestResponse,
+  ApiNotFoundResponse,
 } from '@nestjs/swagger';
 import { Controller, Get, Post, Body, Patch, Param, Delete, Put, UseGuards } from '@nestjs/common';
 import { StrategicObjectivesService } from './strategic_objectives.service';
@@ -69,6 +72,40 @@ export class StrategicObjectivesController {
   })
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);
+  }
+
+
+  @Get('challenge/:id')
+  @ApiOperation({
+    summary: 'Buscar objetivo estratégico vinculado a um desafio',
+    description:
+      'Retorna o objetivo estratégico associado ao desafio informado pelo ID.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do desafio',
+    example: 'baf8c6b4-9db1-4c58-bdc1-9a69dc1b0f22',
+  })
+  @ApiOkResponse({
+    description: 'Objetivo estratégico retornado com sucesso.',
+    schema: {
+      example: {
+        strategicObjective: {
+          id: 'uuid',
+          name: 'Aumentar eficiência operacional',
+          description: 'Melhorar processos internos e reduzir custos',
+        },
+      },
+    },
+  })
+  @ApiBadRequestResponse({
+    description: 'ID inválido ou não informado.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Desafio não encontrado.',
+  })
+  async challegerObjetives(@Param('id') id: string) {
+    return this.service.challegerObjetives(id);
   }
 
   @Put(':id')

@@ -78,7 +78,7 @@ export class ChallengeController {
     @Get('/historical')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'ADMINISTRATOR', 'COLLABORATOR')
+    @Roles('MANAGER', 'ADMINISTRATOR', 'COLLABORATOR', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE')
     @ApiOperation({
         summary: 'Lista Histórico de desafios da Empresa(Gestor tem acesso apenas ao histórico de sua empresa e administrador ao histórico de todas as empresa)',
         description: 'Retorna todos os desafios da empresa do usuário autenticado que possuem status de conclusão ( APPROVE ou DISAPPROVE)',
@@ -138,11 +138,11 @@ export class ChallengeController {
     @Patch('/:id/status')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'COLLABORATOR', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE',)
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE', 'INNOVATION_TEAM')
     @ApiOperation({ summary: 'Alterar status do desafio', description: 'Atualiza apenas o status de um desafio específico.(GENERATION, PRE_SCREENING, MATERIALIZATION, DETAILED_SCREENING, EXPERIMENTATION ,SCALE, APPROVE, DISAPPROVE,FUTURE_BACKLOG' })
     @ApiResponse({ status: 200, description: 'Status do desafio atualizado com sucesso.' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
-    async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string) {
+    async putChallenge(@Param('id') id: string, @Body() status: UpdateStatusDto, @CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser() users: string) {
         return this.challengeService.putStatus(id, status, enterpriseId)
     }
 
