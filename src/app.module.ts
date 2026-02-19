@@ -29,6 +29,8 @@ import { StatusReportModule } from './modules/Experimentation/status-report/stat
 import { UniqueIdentifierModule } from './Common/unique-identifier/unique-identifier.module';
 import { UserContextMiddleware } from './Common/middlewares/user-context.middleware';
 import { SolutionScaleModule } from './modules/solution-scale/solution-scale.module';
+import { ReportModule } from './modules/report/report.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   controllers: [],
@@ -37,7 +39,7 @@ import { SolutionScaleModule } from './modules/solution-scale/solution-scale.mod
     CommentIdeiaModule, ExperimentationModule, EnterpriseModule, startupModule, DashboardModule, AdminDashboardModule,
     CommentsFunnelModule, MatchModule, DetailedScreeningModule, TagsModule, StrategicObjectivesModule, FormResponseModule,
     FormTemplateModule, FormTemplateVersionModule, QuestionFormModule, SeedModule, MvpCanvasModule, BuyMaterializationModule,
-    PreScreeningModule, SponsorModule, StatusReportModule, UniqueIdentifierModule, SolutionScaleModule,]
+    PreScreeningModule, SponsorModule, StatusReportModule, UniqueIdentifierModule,SolutionScaleModule, ReportModule,ScheduleModule.forRoot()]
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

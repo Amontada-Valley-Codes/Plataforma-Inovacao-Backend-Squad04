@@ -283,6 +283,8 @@ model Challenge {
   confidenceScore Int?
   easeScore       Int?
   finalIceScore   Float?
+  reportUrl       String?
+  reportDate      DateTime?
 
   Ideia                 Ideia[]
   Enterprise            Enterprise             @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)

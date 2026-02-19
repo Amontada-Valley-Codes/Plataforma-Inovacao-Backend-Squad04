@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            line-height: 1.4;
+            font-size: 10px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .section-container,
+        .data-block,
+        table,
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .container {
+            padding: 0 10px;
+        }
+
+        .header {
+            /* Mantido sem a linha horizontal do topo */
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            margin: 5px 0;
+            font-size: 18px;
+            color: #0f172a;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .section-title {
+            background: #f1f5f9;
+            padding: 8px 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 4px;
+            margin: 15px 0 10px 0;
+            font-size: 9px;
+            color: #0f172a;
+            /* REATIVADO: A pequena linha vertical no título */
+            border-left: 3px solid #0f172a;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .data-block {
+            margin-bottom: 8px;
+        }
+
+        .label {
+            font-size: 8px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .value {
+            color: #1e293b;
+            margin-top: 2px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 5px;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            font-size: 8px;
+            padding: 5px;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        td {
+            padding: 5px;
+            border: 1px solid #e2e8f0;
+            font-size: 9px;
+            vertical-align: top;
+        }
+
+        .badge {
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 7px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .VALIDATED {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .INVALIDATED {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .PENDING {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display:flex; align-items:center; margin:0; padding:0;">
+                {{#if logoBase64}}
+                <img src="{{logoBase64}}" alt="Logo do Sistema"
+                    style="height:40px; margin:0; padding:0; vertical-align:middle;">
+                {{/if}}
+                <div style="margin-left:5px;">
+                    <div class="label">Relatório Completo de Desafio</div>
+                    <h1>{{name}}</h1>
+                    <div class="value">
+                        <strong>Proponente:</strong> {{proponentName}} |
+                        <strong>Setor:</strong> {{proponentArea}}
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align:right">
+                <div class="label">ID Único</div>
+                <div class="value">#{{ideaIdentifier}}</div>
+                <div class="label" style="margin-top:5px">Status</div>
+                <div class="value" style="font-weight:bold">{{status}}</div>
+            </div>
+        </div>
+
+
+        <div class="section-container">
+            <div class="section-title">01. Submissão e Problema</div>
+            <div class="data-block">
+                <div class="label">Descrição do Problema</div>
+                <div class="value">{{problemDescription}}</div>
+            </div>
+            <div class="grid">
+                <div class="data-block">
+                    <div class="label">Duração</div>
+                    <div class="value">{{problemDuration}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Solução Atual</div>
+                    <div class="value">{{currentSolution}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Relevância</div>
+                    <div class="value">{{problemRelevance}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Participação Desejada</div>
+                    <div class="value">{{proponentParticipation}}</div>
+                </div>
+            </div>
+        </div>
+
+        {{#if preScreenings}}
+        <div class="section-container">
+            <div class="section-title">02. Pré-Triagem</div>
+            {{#each preScreenings}}
+            <div class="grid">
+                <div class="data-block">
+                    <div class="label">Relevância Estratégica</div>
+                    <div class="value">{{strategicRelevance}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Justificativa</div>
+                    <div class="value">{{alignmentJustification}}</div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+        {{/if}}
+
+        {{#if DetailedScreening}}
+        <div class="section-container">
+            <div class="section-title">03. Triagem Detalhada (Imersão e Concepção)</div>
+            {{#each DetailedScreening}}
+            {{#each immersionDocument}}
+            <div class="grid" style="background: #f8fafc; padding: 5px; border-radius: 4px;">
+                <div class="data-block">
+                    <div class="label">POV</div>
+                    <div class="value">{{POV}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">HMW</div>
+                    <div class="value">{{HMW}}</div>
+                </div>
+            </div>
+            {{/each}}
+
+            {{#each conceptionDocument}}
+            <div class="grid" style="margin-top: 10px;">
+                <div class="data-block">
+                    <div class="label">Alternativas</div>
+                    <div class="value">{{SolutionAlternatives}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Riscos Iniciais</div>
+                    <div class="value">{{InitialRisks}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Capac. Técnica</div>
+                    <div class="value">{{TechnicalCapability}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Capac. Financeira</div>
+                    <div class="value">{{FinancialCapacity}}</div>
+                </div>
+            </div>
+            {{/each}}
+            {{/each}}
+        </div>
+        {{/if}}
+
+        <div class="section-container">
+            <div class="section-title">04. Estratégia de Materialização</div>
+
+            {{#if MvpCanvas}}
+            <div class="label" style="color: #0f172a; margin-bottom: 5px;">Canvas de MVP Interno</div>
+            {{#each MvpCanvas}}
+            <div class="grid">
+                <div class="data-block">
+                    <div class="label">Público</div>
+                    <div class="value">{{targetAudience}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Proposta de Valor</div>
+                    <div class="value">{{valueProposal}}</div>
+                </div>
+            </div>
+            <div class="data-block">
+                <div class="label">Funcionalidades</div>
+                <div class="value">{{#each features}} • {{this}}{{/each}}</div>
+            </div>
+            {{/each}}
+            {{/if}}
+
+            {{#if buyMaterializations}}
+            <div class="label" style="color: #0f172a; margin: 10px 0 5px 0;">Aquisição Externa (Edital)</div>
+            {{#each buyMaterializations}}
+            <div class="grid">
+                <div class="data-block">
+                    <div class="label">Status Edital</div>
+                    <div class="value">{{status}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Regras</div>
+                    <div class="value">{{challengeRules}}</div>
+                </div>
+            </div>
+            <div class="data-block">
+                <div class="label">Critérios de Seleção</div>
+                <div class="value">{{#each selectionCriteria}} • {{this}}{{/each}}</div>
+            </div>
+            {{/each}}
+            {{/if}}
+        </div>
+
+        {{#if experimentation}}
+        <div class="section-container">
+            <div class="section-title">05. Experimentação (POC)</div>
+            {{#each experimentation}}
+            <div class="grid">
+                <div class="data-block">
+                    <div class="label">Objetivo</div>
+                    <div class="value">{{poc.objective}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Escopo</div>
+                    <div class="value">{{poc.scope}}</div>
+                </div>
+            </div>
+
+            <div class="label" style="margin-top: 10px;">Validação de Hipóteses</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 15%">Status</th>
+                        <th>Descrição da Hipótese</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each poc.pocHypotheses}}
+                    <tr>
+                        <td><span class="badge {{status}}">{{status}}</span></td>
+                        <td>{{description}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+
+            <div class="label" style="margin-top: 10px;">Indicadores (KPIs)</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Meta</th>
+                        <th>Métrica</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each poc.poCIndicators}}
+                    <tr>
+                        <td>{{name}}</td>
+                        <td>{{target}}</td>
+                        <td>{{metric}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+            {{/each}}
+        </div>
+        {{/if}}
+
+        {{#if experimentation.[0].poc.pocResultReports}}
+        <div class="section-container">
+            <div class="section-title">06. Relatório de Resultados e Recomendação</div>
+            {{#each experimentation.[0].poc.pocResultReports}}
+            <div class="data-block">
+                <div class="label">Sumário Executivo</div>
+                <div class="value">{{executiveSummary}}</div>
+            </div>
+            <div class="grid">
+                <div class="data-block">
+                    <div class="label">Recomendação</div>
+                    <div class="value" style="font-weight: bold">{{recommendation}}</div>
+                </div>
+                <div class="data-block">
+                    <div class="label">Justificativa</div>
+                    <div class="value">{{recommendationTxt}}</div>
+                </div>
+            </div>
+            <div class="data-block">
+                <div class="label">Aprendizados</div>
+                <div class="value">{{#each learnings}} • {{this}}{{/each}}</div>
+            </div>
+            {{/each}}
+        </div>
+        {{/if}}
+    </div>
+</body>
+
+</html>

@@ -10,6 +10,7 @@ import { immersionDocumentController } from './immersion/immersion.controller';
 
 @Module({
   providers: [DetailedScreeningService, PrismaService, immersionDocumentService, CloudinaryServiceEvidence, ConceptionDocumentService],
-  controllers: [DetailedScreeningController, ConceptionDocumentController,immersionDocumentController]
+  controllers: [DetailedScreeningController, ConceptionDocumentController,immersionDocumentController],
+  exports: [CloudinaryServiceEvidence]
 })
 export class DetailedScreeningModule { }
