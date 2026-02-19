@@ -9,7 +9,7 @@ export class createPocDto {
         maxLength: 300,
     })
     @IsString()
-    @IsNotEmpty()
+    // @IsNotEmpty()
     @MaxLength(300)
     objective: string;
 
@@ -19,7 +19,7 @@ export class createPocDto {
         maxLength: 1500,
     })
     @IsString()
-    @IsNotEmpty()
+    // @IsNotEmpty()
     @MaxLength(1500)
     scope: string;
 }
@@ -33,7 +33,7 @@ export class createPocHypothesesDto {
         maxLength: 1000,
     })
     @IsString()
-    @IsNotEmpty()
+    // @IsNotEmpty()
     @MaxLength(1000)
     description: string;
 

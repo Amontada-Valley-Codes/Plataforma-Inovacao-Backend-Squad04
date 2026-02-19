@@ -616,7 +616,7 @@ export class ChallengeService {
         })
     }
 
-    async findChallengeFull(
+    async findDetails(
         challengeId: string,
         enterpriseId: string | null,
         userType: typeUser,
@@ -674,6 +674,242 @@ export class ChallengeService {
         }
 
         return challenge;
+    }
+
+    async findChallengeFull(id: string, enterpriseId: string, TypeUser: typeUser) {
+
+        if (!enterpriseId) {
+            if (TypeUser !== typeUser.ADMINISTRATOR) {
+                throw new ForbiddenException('Acesso negado');
+            }
+            return this.prisma.challenge.findUnique({ where: { id }, include: { Users: { select: { name: true } } } });
+        }
+
+        const exist = await this.prisma.challenge.findFirst({
+            where: {
+                id,
+                enterpriseId,
+            },
+            include: {
+                // Usuário criador / proponente
+                Users: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        type_user: true,
+                    },
+                },
+
+                // Empresa
+                Enterprise: true,
+
+                // Objetivos estratégicos
+                strategicObjective: {
+                    include: {
+                        strategicObjective: true,
+                    },
+                },
+
+                // Ideias + likes + comentários
+                // Ideia: {
+                //     include: {
+                //         users: {
+                //             select: { id: true, name: true },
+                //         },
+                //         IdeaLike: {
+                //             include: {
+                //                 Users: {
+                //                     select: { id: true, name: true },
+                //                 },
+                //             },
+                //         },
+                //         Comment_ideia: {
+                //             include: {
+                //                 users: {
+                //                     select: { id: true, name: true },
+                //                 },
+                //             },
+                //         },
+                //     },
+                // },
+
+                // Checklist
+                // checklist: {
+                //     include: {
+                //         Users: {
+                //             select: { id: true, name: true },
+                //         },
+                //     },
+                // },
+
+                // Comentários do funil + likes
+                Comments_funnel: {
+                    include: {
+                        users: {
+                            select: { id: true, name: true },
+                        },
+                        enterprise: true,
+                        Comments_funnel_Like: {
+                            include: {
+                                Users: {
+                                    select: { id: true, name: true },
+                                },
+                            },
+                        },
+                    },
+                    orderBy: { timestap: 'desc' },
+                },
+
+                // Match + Startup + Enterprise
+                Match: {
+                    include: {
+                        Startup: true,
+                        Enterprise: true,
+                    },
+                },
+
+                // Tags
+                // Tag: {
+                //     include: {
+                //         users: {
+                //             select: { id: true, name: true },
+                //         },
+                //     },
+                // },
+
+                // Pré-triagem
+                preScreenings: true,
+
+                // Decisões da pré-triagem
+                preScreeningDecisions: {
+                    include: {
+                        users: {
+                            select: { id: true, name: true },
+                        },
+                    },
+                },
+
+                // Triagem detalhada
+                DetailedScreening: {
+                    include: {
+                        immersionDocument: {
+                            include: {
+                                problemTree: {
+                                    include: {
+                                        children: true,
+                                    },
+                                },
+                                mapEmpathies: true,
+                            },
+                        },
+                        conceptionDocument: true,
+                        Enterprise: true,
+                    },
+                },
+
+                // Formulários
+                forms: {
+                    include: {
+                        formTemplate: true,
+                        version: {
+                            include: {
+                                questions: {
+                                    include: {
+                                        responses: true,
+                                    },
+                                },
+                            },
+                        },
+                        responses: {
+                            include: {
+                                answers: {
+                                    include: {
+                                        question: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+
+                // MVP Canvas + KPIs + liberações
+                MvpCanvas: {
+                    include: {
+                        kpis: {
+                            include: {
+                                poCIndicators: true,
+                            },
+                        },
+                        ReleaseExperimentation: {
+                            include: {
+                                user: {
+                                    select: { id: true, name: true },
+                                },
+                            },
+                        },
+                    },
+                },
+
+                // Experimentação + PoC + hipóteses + indicadores + relatório
+                experimentation: {
+                    include: {
+                        poc: {
+                            include: {
+                                pocHypotheses: true,
+                                poCIndicators: {
+                                    include: {
+                                        kpi: true,
+                                    },
+                                },
+                                pocResultReports: true,
+                            },
+                        },
+                    },
+                },
+
+                // Materialização
+                buyMaterializations: true,
+
+                // Sponsor
+                sponsor: {
+                    include: {
+                        sponsor: {
+                            select: { id: true, name: true, email: true },
+                        },
+                    },
+                },
+
+                // Status Reports + histórico de email
+                statusReports: {
+                    include: {
+                        StatusReportEmailHistory: true,
+                    },
+                    orderBy: { createdAt: 'desc' },
+                },
+
+                // Histórico completo do desafio (auditoria)
+                // challengeHistory: {
+                //     include: {
+                //         user: {
+                //             select: { id: true, name: true },
+                //         },
+                //     },
+                //     orderBy: { changedAt: 'desc' },
+                // },
+
+                // Escala da solução
+                solutionScales: {
+                    include: {
+                        stakeholders: {
+                            select: { id: true, name: true, email: true },
+                        },
+                    },
+                },
+            },
+        });
+        if (!exist) throw new NotFoundException('Desafio não encontrados!')
+        return exist
     }
 
     async createEndDate(challengeId: string, endDate: Date) {

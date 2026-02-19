@@ -370,7 +370,7 @@ export class ChallengeController {
         return this.challengeService.updateStrategicObjectives(challengeId, dto.strategicObjectiveIds)
     }
 
-    @Get(':id/full')
+    @Get(':id/details')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
     @Roles('MANAGER', 'COLLABORATOR', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE')
@@ -378,7 +378,6 @@ export class ChallengeController {
         summary: 'Buscar desafio completo',
         description: `
 Retorna todas as informações do desafio, incluindo:
-- Dados do desafio
 - Formulário vinculado
 - Template do formulário
 - Perguntas do formulário
@@ -399,12 +398,63 @@ Retorna todas as informações do desafio, incluindo:
     @ApiNotFoundResponse({
         description: 'Desafio não encontrado',
     })
+    async getDetails(
+        @CurrentUser() user: { enterpriseId: string; type_user: typeUser },
+        @Param('id') id: string,
+    ) {
+        return this.challengeService.findDetails(id, user.enterpriseId, user.type_user,);
+    }
+
+    @Get(':id/full-challenger')
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @ApiBearerAuth()
+    @Roles('MANAGER', 'COLLABORATOR', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE')
+    @ApiOperation({
+        summary: 'Retorna o desafio com todas as suas relações e dados vinculados',
+        description: `
+Retorna o **desafio completo**, incluindo **todas as entidades, vínculos e históricos relacionados**, abrangendo todo o ciclo de vida do desafio.
+
+Inclui, mas não se limita a:
+- Dados principais do desafio
+- Proponente, empresa e usuários relacionados
+- Objetivos estratégicos
+- Ideias, curtidas e comentários
+- Checklist e histórico de alterações
+- Formulários, templates, versões, perguntas, respostas e respostas por pergunta
+- Pré-triagem, decisões e triagem detalhada
+- Documentos de imersão, concepção, árvore de problemas e mapa de empatia
+- MVP Canvas, KPIs e liberações de experimentação
+- Fase de experimentação (PoC, hipóteses, indicadores e relatórios)
+- Materialização (compra), sponsor e status reports
+- Match com startups e dados da startup
+- Escala da solução (Solution Scale)
+- Comentários do funil e curtidas
+- Histórico completo de auditoria do desafio
+
+Essa rota fornece uma **visão 360º do desafio**, consolidando **todo o ecossistema de dados vinculado a ele**.
+`,
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'Identificador único do desafio',
+        example: 'f333f169-4d32-4058-bfc4-545d0fb4d2d9',
+    })
+        @ApiOkResponse({
+        description: 'Desafio encontrado com formulário, perguntas e respostas',
+    })
+    @ApiForbiddenResponse({
+        description: 'Usuário não possui permissão para acessar este desafio',
+    })
+    @ApiNotFoundResponse({
+        description: 'Desafio não encontrado',
+    })
     async getFullChallenge(
         @CurrentUser() user: { enterpriseId: string; type_user: typeUser },
         @Param('id') id: string,
     ) {
         return this.challengeService.findChallengeFull(id, user.enterpriseId, user.type_user,);
     }
+
 
 
     @Patch(':id/end-date')
