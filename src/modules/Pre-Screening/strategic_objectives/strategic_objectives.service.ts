@@ -85,9 +85,20 @@ export class StrategicObjectivesService {
     const challenge = await this.prisma.challenge.findUnique({
       where: { id },
       select: {
-        strategicObjective: true,
+        strategicObjective: {
+          select: {
+            strategicObjective: {
+              select: {
+                id: true,
+                title: true,
+                description: true,
+              },
+            },
+          },
+        },
       },
     });
+
 
     if (!challenge) {
       throw new NotFoundException('Desafio não encontrado.');
