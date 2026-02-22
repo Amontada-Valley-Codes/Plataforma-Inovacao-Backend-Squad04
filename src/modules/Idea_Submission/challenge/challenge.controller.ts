@@ -68,7 +68,7 @@ export class ChallengeController {
     @ApiResponse({ status: 401, description: 'Usuário não autorizado.' })
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('COLLABORATOR', 'MANAGER', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE', 'ADMINISTRATOR')
+    @Roles('COLLABORATOR', 'MANAGER', 'INNOVATION_TEAM', 'STEERING_COMMITTEE', 'TRANSFORMATION_OFFICE', 'ADMINISTRATOR', 'OBSERVER')
     @Get()
     async getChallenge(@CurrentUser('enterpriseId') enterpriseId: string, @CurrentUser('type_user') typeUser: typeUser) {
         return this.challengeService.findAll(enterpriseId, typeUser)
