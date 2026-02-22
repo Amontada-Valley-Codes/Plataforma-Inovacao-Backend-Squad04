@@ -492,7 +492,7 @@ Essa rota fornece uma **visão 360º do desafio**, consolidando **todo o ecossis
     @Get('graph/gantt')
     @UseGuards(JwtAuthGuard, RolesGuard)
     @ApiBearerAuth()
-    @Roles('MANAGER', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'ADMINISTRATOR')
+    @Roles('MANAGER', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'ADMINISTRATOR', 'TRANSFORMATION_OFFICE')
     @ApiOperation({
         summary: 'Listar desafios para visualização em Gantt',
         description:
