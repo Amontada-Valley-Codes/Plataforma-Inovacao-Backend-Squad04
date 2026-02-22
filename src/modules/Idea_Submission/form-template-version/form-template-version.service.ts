@@ -6,34 +6,41 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class FormTemplateVersionService {
   constructor(private prisma: PrismaService) { }
 
-  async create(templateId: string) {
-    return this.prisma.$transaction(async (tx) => {
-      // 1️⃣ Busca a última versão do template
-      const lastVersion = await tx.formTemplateVersion.findFirst({
-        where: { templateId },
-        orderBy: { version: 'desc' },
-        select: { version: true },
-      });
+async create(templateId: string) {
+  return this.prisma.$transaction(async (tx) => {
+    const template = await tx.formTemplate.findUnique({
+      where: { id: templateId },
+    });
 
-      // 2️⃣ Calcula a próxima versão
-      const nextVersion = lastVersion ? lastVersion.version + 1 : 1;
+    if (!template) {
+      throw new NotFoundException('Template não encontrado!');
+    }
 
-      // 3️⃣ (Opcional) desativa versões anteriores
-      await tx.formTemplateVersion.updateMany({
-        where: { templateId, isActive: true },
+    const lastVersion = await tx.formTemplateVersion.findFirst({
+      where: { templateId, isActive: true },
+      orderBy: { version: 'desc' },
+      select: { id: true, version: true },
+    });
+
+    const nextVersion = lastVersion ? lastVersion.version + 1 : 1;
+
+    if (lastVersion) {
+      await tx.formTemplateVersion.update({
+        where: { id: lastVersion.id },
         data: { isActive: false },
       });
+    }
 
-      // 4️⃣ Cria a nova versão
-      return tx.formTemplateVersion.create({
-        data: {
-          templateId,
-          version: nextVersion,
-          isActive: true,
-        },
-      });
+    return tx.formTemplateVersion.create({
+      data: {
+        templateId,
+        version: nextVersion,
+        isActive: true,
+      },
     });
-  }
+  });
+}
+
 
   async findByTemplate(templateId: string) {
     return this.prisma.formTemplateVersion.findMany({
@@ -85,7 +92,7 @@ export class FormTemplateVersionService {
       orderBy: {
         version: 'desc',
       },
-      include:{
+      include: {
         questions: true,
       }
     });
@@ -93,7 +100,7 @@ export class FormTemplateVersionService {
     if (!latestVersion) {
       throw new NotFoundException('Nenhuma versão ativa encontrada');
     }
-    
+
     return latestVersion;
   }
 
