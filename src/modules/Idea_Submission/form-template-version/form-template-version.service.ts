@@ -6,17 +6,9 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class FormTemplateVersionService {
   constructor(private prisma: PrismaService) { }
 
-async create(templateId: string) {
-  return this.prisma.$transaction(async (tx) => {
-    const template = await tx.formTemplate.findUnique({
-      where: { id: templateId },
-    });
-
-    if (!template) {
-      throw new NotFoundException('Template não encontrado!');
-    }
-
-    const lastVersion = await tx.formTemplateVersion.findFirst({
+async create(templateId: string, retries = 3) {
+  try {
+    const lastVersion = await this.prisma.formTemplateVersion.findFirst({
       where: { templateId, isActive: true },
       orderBy: { version: 'desc' },
       select: { id: true, version: true },
@@ -25,20 +17,25 @@ async create(templateId: string) {
     const nextVersion = lastVersion ? lastVersion.version + 1 : 1;
 
     if (lastVersion) {
-      await tx.formTemplateVersion.update({
+      await this.prisma.formTemplateVersion.update({
         where: { id: lastVersion.id },
         data: { isActive: false },
       });
     }
 
-    return tx.formTemplateVersion.create({
+    return await this.prisma.formTemplateVersion.create({
       data: {
         templateId,
         version: nextVersion,
         isActive: true,
       },
     });
-  });
+  } catch (error) {
+    if (error?.code === 'P2002' && retries > 0) {
+      return this.create(templateId, retries - 1);
+    }
+    throw error;
+  }
 }
 
 
