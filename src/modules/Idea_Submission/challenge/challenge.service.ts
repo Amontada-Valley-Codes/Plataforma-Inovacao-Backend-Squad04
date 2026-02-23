@@ -360,7 +360,11 @@ export class ChallengeService {
                 strategicObjective: true,
                 Ideia: true,
                 checklist: true,
-                experimentation: true,
+                experimentation: {
+                    include: {
+                        poc: true,
+                    }
+                },
                 Comments_funnel: true,
                 Match: true,
                 Tag: true,

@@ -109,7 +109,7 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'STEERING_COMMITTEE' && !this.isManager(user))
             throw new ForbiddenException('Somente sponsor pode aprovar');
 
-        const exp = challenge.experimentation;
+        const exp = challenge.experimentation[0];
 
         if (!exp.poc)
             throw new BadRequestException('PoC não registrada');
