@@ -96,13 +96,20 @@ export class ChallengeService {
             }
         });
 
-        const challengeForm = await this.prisma.challengeForm.create({
-            data: {
+        await this.prisma.challengeForm.upsert({
+            where: {
+                challengeId_versionId: {
+                    challengeId: challenge.id,
+                    versionId: form.id,
+                },
+            },
+            create: {
                 challengeId: challenge.id,
                 versionId: form.id,
-                formTemplateId: form.templateId
-            }
-        })
+                formTemplateId: form.templateId,
+            },
+            update: {}, // não faz nada se já existir
+        });
 
 
         // Busca todos os usuários da empresa
@@ -289,7 +296,20 @@ export class ChallengeService {
         })
         if (!exist) throw new ForbiddenException('Apenas o usuário que criou o desafio pode atualizá-lo!');
 
-        const updateData: any = { ...data };
+        const {
+            strategicObjectiveIds,
+            ...rest
+        } = data;
+
+        const updateData: Prisma.ChallengeUpdateInput = {
+            ...rest,
+        };
+
+        if (strategicObjectiveIds?.length) {
+            updateData.strategicObjective = {
+                set: strategicObjectiveIds.map(id => ({ id })),
+            };
+        }
 
         // if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
         // if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
