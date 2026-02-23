@@ -98,9 +98,9 @@ export class PreScreeningService {
     const decisionStatusMap = { DISAPPROVE: 'DISAPPROVE', CHANGES_REQUESTED: 'GENERATION' } as const
     const nextChallengeStatus = decisionStatusMap[dto.decision]
 
-    if (dto.decision == 'CHANGES_REQUESTED') {
-      await this.notifyInnovationTeamByEmail(challengeId, userId, enterpriseId, dto.justification)
-    }
+    //if (dto.decision == 'CHANGES_REQUESTED') {
+      //await this.notifyInnovationTeamByEmail(challengeId, userId, enterpriseId, dto.justification)
+    //}
 
     return await this.prisma.$transaction([
       // cria decisão
