@@ -50,7 +50,7 @@ export class ChallengeFunnelService {
             throw new ForbiddenException('Apenas o Time de Inovação pode avançar');
 
         if (!challenge.strategicObjective?.length)
-            throw new BadRequestException('Defina pelo menos um objetivo estratégico');
+            throw new BadRequestException('Defina um objetivo estratégico');
 
         if (!challenge.problemDescription)
             throw new BadRequestException('Descrição do problema obrigatória');
@@ -62,72 +62,60 @@ export class ChallengeFunnelService {
             throw new BadRequestException('Informe áreas envolvidas');
     }
 
-    private validatePreScreeningToDetailed(challenge, user: Users) {
+    private validatePreScreeningToDetailed(challenge, user: Users) {    //'PRE_SCREENING->DETAILED_SCREENING'
         if (user.type_user !== 'TRANSFORMATION_OFFICE' && !this.isManager(user))
             throw new ForbiddenException('Somente Escritório de Transformação pode validar pré-triagem');
+        const pre_screening = challenge.preScreening
+
+        if (!pre_screening) throw new BadRequestException("Match não realizada!")
 
         const decision = challenge.preScreeningDecisions?.[0];
 
-        if (!decision)
-            throw new BadRequestException('Pré-triagem não realizada');
-
         if (decision.status === 'DISAPPROVE')
             throw new BadRequestException('Desafio reprovado');
+        if (decision.status === 'CHANGES_REQUESTED')
+            throw new BadRequestException('Desafio em reajuste');
+
     }
 
-    private validateDetailedToMaterialization(challenge, user: Users) {
+    private validateDetailedToMaterialization(challenge, user: Users) { //'DETAILED_SCREENING->MATERIALIZATION'
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
-            throw new ForbiddenException('Somente inovação pode avançar');
+            throw new ForbiddenException('Somente o Time de inovação pode avançar');
 
-        const screening = challenge.DetailedScreening?.[0];
+        const immersionDocument = challenge.ImmersionDocument
+        if (!immersionDocument) throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
 
-        if (!screening) throw new BadRequestException('Triagem detalhada incompleta');
+        const mvpCanvas = challenge.ConceptionDocument
+        if (!mvpCanvas) throw new BadRequestException('Conception incompleta');
 
-        if (!screening.immersionDocument?.length)
-            throw new BadRequestException('Documento de imersão obrigatório');
-
-        if (!screening.conceptionDocument?.length)
-            throw new BadRequestException('Documento de concepção obrigatório');
     }
 
-    private validateMaterializationToExperimentation(challenge, user: Users) {
+    private validateMaterializationToExperimentation(challenge, user: Users) { //'MATERIALIZATION->EXPERIMENTATION'
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente inovação pode liberar PoC');
 
-        // if (!challenge.sponsor)
-        //     throw new BadRequestException('Sponsor obrigatório');
+        if (!challenge.sponsor)
+            throw new BadRequestException('Sponsor obrigatório');
 
-        const hasMvp = challenge.MvpCanvas?.length;
-        // const hasBuy = challenge.buyMaterializations?.length;
+        const hasMvp = challenge.MvpCanvas
 
         if (!hasMvp)
             throw new BadRequestException('MVP obrigatório');
 
-        if (hasMvp) {
-            const mvp = challenge.MvpCanvas[0];
-
-            if (
-                !mvp.targetAudience ||
-                !mvp.valueProposal ||
-                !mvp.features?.length ||
-                !mvp.resources
-            ) {
-                throw new BadRequestException('Canvas MVP incompleto');
-            }
-        }
     }
 
-    private validateExperimentationToScale(challenge, user: Users) {
+
+    private validateExperimentationToScale(challenge, user: Users) { //'EXPERIMENTATION->SCALE'
         if (user.type_user !== 'STEERING_COMMITTEE' && !this.isManager(user))
             throw new ForbiddenException('Somente sponsor pode aprovar');
 
-        const exp = challenge.experimentation?.[0];
+        const exp = challenge.experimentation;
 
-        if (!exp?.poc)
+        if (!exp.poc)
             throw new BadRequestException('PoC não registrada');
     }
 
-    private validateScaleToApprove(challenge, user: Users) {
+    private validateScaleToApprove(challenge, user: Users) { //'SCALE->APPROVE'
         if (user.type_user !== 'STEERING_COMMITTEE' && !this.isManager(user))
             throw new ForbiddenException('Somente comitê pode aprovar');
 
@@ -141,7 +129,6 @@ export class ChallengeFunnelService {
             !scale.expectedFinancialBenefit ||
             !scale.risksAndMitigations?.length ||
             !scale.rolloutScope ||
-            !scale.executiveSummary ||
             !scale.stakeholders?.length
         ) {
             throw new BadRequestException('Plano de escala incompleto');
