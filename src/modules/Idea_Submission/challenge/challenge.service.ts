@@ -403,7 +403,7 @@ export class ChallengeService {
             updateStatusDto.status,
             users,
         );
-        console.log(challenge)
+        // console.log(challenge)
 
         return await this.prisma.challenge.update({
             where: { id },
