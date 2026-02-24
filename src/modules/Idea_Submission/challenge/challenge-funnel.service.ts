@@ -132,8 +132,6 @@ export class ChallengeFunnelService {
 
         const exp = challenge.experimentation[0];
 
-        console.log('exp.poc', exp.poc)
-
         if (!exp.poc)
             throw new BadRequestException('PoC não registrada');
 
@@ -153,6 +151,9 @@ export class ChallengeFunnelService {
             throw new ForbiddenException('Somente comitê pode aprovar');
 
         const scale = challenge.solutionScales;
+
+        console.log(scale);
+        
 
         if (!scale)
             throw new BadRequestException('Business case obrigatório');
