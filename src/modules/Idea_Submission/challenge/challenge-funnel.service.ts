@@ -125,16 +125,6 @@ export class ChallengeFunnelService {
         if (!hasMvp.length)
             throw new BadRequestException('Para salvar o MVP, clique no botão SALVAR.');
 
-        if (
-            !hasMvp.targetAudience?.trim() ||
-            !hasMvp.valueProposal?.trim() ||
-            !hasMvp.features?.length
-        ) {
-            throw new BadRequestException(
-                'Todos os campos do MVP devem ser preenchidos, e Para salvar o MVP, clique no botão SALVAR.'
-            );
-        }
-
     }
 
 
