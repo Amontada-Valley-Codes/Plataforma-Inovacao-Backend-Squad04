@@ -76,12 +76,6 @@ export class ChallengeFunnelService {
 
         const decision = challenge.preScreeningDecisions?.[0];
 
-        if (!decision) {
-            throw new BadRequestException(
-                'A decisão da pré-triagem ainda não foi registrada',
-            );
-        }
-
         if (decision.status === 'DISAPPROVE') {
             throw new BadRequestException('Desafio reprovado na pré-triagem');
         }
