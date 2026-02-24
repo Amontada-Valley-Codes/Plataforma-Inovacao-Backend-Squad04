@@ -93,6 +93,9 @@ export class ChallengeFunnelService {
 
         const detailedScreening = challenge.DetailedScreening[0]
 
+        console.log(detailedScreening);
+        
+
         if (!detailedScreening) {
             throw new BadRequestException(
                 'Triagem detalhada ainda não foi realizada',
