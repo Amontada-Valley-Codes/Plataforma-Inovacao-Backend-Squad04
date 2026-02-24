@@ -91,7 +91,7 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente o Time de inovação pode avançar');
 
-        console.log('immersionDocument', challenge.ImmersionDocument)
+        console.log('immersionDocument', challenge)
 
         const immersionDocument = challenge.ImmersionDocument
         if (!immersionDocument) throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
