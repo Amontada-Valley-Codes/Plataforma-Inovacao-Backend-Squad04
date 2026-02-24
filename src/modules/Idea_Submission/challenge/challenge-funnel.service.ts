@@ -123,7 +123,19 @@ export class ChallengeFunnelService {
         const hasMvp = challenge.MvpCanvas
         console.log(hasMvp)
         if (!hasMvp.length)
-            throw new BadRequestException('MVP obrigatório');
+            throw new BadRequestException('Para salvar o MVP, clique no botão SALVAR.');
+
+        if (
+            !hasMvp.targetAudience?.trim() ||
+            !hasMvp.valueProposal?.trim() ||
+            !hasMvp.features?.length ||
+            !hasMvp.resources ||
+            (typeof hasMvp.resources === 'object' && Object.keys(hasMvp.resources).length === 0)
+        ) {
+            throw new BadRequestException(
+                'Todos os campos do MVP devem ser preenchidos.'
+            );
+        }
 
     }
 
@@ -132,12 +144,9 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'STEERING_COMMITTEE' && !this.isManager(user))
             throw new ForbiddenException('Somente sponsor pode aprovar');
 
-        console.log(challenge.experimentation)
-        console.log("---------------------------------------------------")
-
         const exp = challenge.experimentation[0];
 
-        console.log(exp)
+        console.log(exp.poc)
 
         if (!exp.poc)
             throw new BadRequestException('PoC não registrada');
