@@ -94,7 +94,7 @@ export class ChallengeFunnelService {
         const detailedScreening = challenge.DetailedScreening[0]
 
         console.log(detailedScreening);
-        
+
 
         if (!detailedScreening) {
             throw new BadRequestException(
@@ -104,7 +104,7 @@ export class ChallengeFunnelService {
 
         const immersionDocument = detailedScreening.immersionDocument
         console.log(immersionDocument);
-        
+
         if (!immersionDocument.length) throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
 
         const conception = detailedScreening.conceptionDocument
@@ -116,13 +116,13 @@ export class ChallengeFunnelService {
     private validateMaterializationToExperimentation(challenge, user: Users) { //'MATERIALIZATION->EXPERIMENTATION'
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente inovação pode liberar PoC');
-        console.log(challenge)
+        console.log(challenge.sponsor)
         if (!challenge.sponsor)
             throw new BadRequestException('Sponsor obrigatório');
 
         const hasMvp = challenge.MvpCanvas
-
-        if (!hasMvp)
+        console.log(hasMvp)
+        if (!hasMvp.length)
             throw new BadRequestException('MVP obrigatório');
 
     }
