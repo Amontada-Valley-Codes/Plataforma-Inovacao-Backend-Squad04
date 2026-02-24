@@ -49,8 +49,7 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Apenas o Time de Inovação pode avançar');
 
-        console.log(challenge)
-        if (!challenge.strategicObjective?.length)
+        if (!challenge.strategicObjective.length)
             throw new BadRequestException('Defina um objetivo estratégico');
 
         if (!challenge.problemDescription)
@@ -66,8 +65,10 @@ export class ChallengeFunnelService {
     private validatePreScreeningToDetailed(challenge, user: Users) {    //'PRE_SCREENING->DETAILED_SCREENING'
         if (user.type_user !== 'TRANSFORMATION_OFFICE' && !this.isManager(user))
             throw new ForbiddenException('Somente Escritório de Transformação pode validar pré-triagem');
-        const pre_screening = challenge.preScreening
+        const pre_screening = challenge.preScreenings
+
         console.log(challenge)
+
         if (!pre_screening) throw new BadRequestException("Match não realizada!")
 
         const decision = challenge.preScreeningDecisions?.[0];
