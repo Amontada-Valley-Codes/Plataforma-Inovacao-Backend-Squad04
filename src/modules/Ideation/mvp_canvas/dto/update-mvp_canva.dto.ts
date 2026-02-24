@@ -1,7 +1,9 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMinSize,
   IsArray,
   IsEnum,
+  IsNotEmpty,
   IsOptional,
   IsString,
   ValidateNested,
@@ -23,6 +25,7 @@ export class UpdateResourceDto {
   })
   @IsOptional()
   @IsEnum(ResourceType)
+  @IsNotEmpty()
   type?: ResourceType;
 
   @ApiPropertyOptional({
@@ -31,6 +34,7 @@ export class UpdateResourceDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   description?: string;
 }
 
@@ -41,6 +45,7 @@ export class UpdateKpiDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   name?: string;
 
   @ApiPropertyOptional({
@@ -49,6 +54,7 @@ export class UpdateKpiDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   metric?: string;
 
   @ApiPropertyOptional({
@@ -57,6 +63,7 @@ export class UpdateKpiDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   target?: string;
 }
 
@@ -67,6 +74,7 @@ export class UpdateMvpCanvasDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   targetAudience?: string;
 
   @ApiPropertyOptional({
@@ -75,6 +83,7 @@ export class UpdateMvpCanvasDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   valueProposal?: string;
 
   @ApiPropertyOptional({
@@ -83,6 +92,7 @@ export class UpdateMvpCanvasDto {
   })
   @IsOptional()
   @IsArray()
+  @ArrayMinSize(1)
   @IsString({ each: true })
   features?: string[];
 
@@ -92,6 +102,7 @@ export class UpdateMvpCanvasDto {
   })
   @IsOptional()
   @IsArray()
+  @ArrayMinSize(1)
   @ValidateNested({ each: true })
   @Type(() => UpdateResourceDto)
   resources?: UpdateResourceDto[];
@@ -102,6 +113,7 @@ export class UpdateMvpCanvasDto {
   })
   @IsOptional()
   @IsArray()
+  @ArrayMinSize(1)
   @ValidateNested({ each: true })
   @Type(() => UpdateKpiDto)
   kpis?: UpdateKpiDto[];
