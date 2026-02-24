@@ -69,10 +69,9 @@ export class ChallengeFunnelService {
 
         if (!challenge.preScreenings?.length) {
             throw new BadRequestException(
-                'Pré-triagem ainda não foi realizada para este desafio',
+                'Match ainda não foi realizada para este desafio',
             );
         }
-        console.log(challenge.preScreeningDecisions?.[0])
 
         const decision = challenge.preScreeningDecisions?.[0];
 
@@ -91,7 +90,9 @@ export class ChallengeFunnelService {
     private validateDetailedToMaterialization(challenge, user: Users) { //'DETAILED_SCREENING->MATERIALIZATION'
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente o Time de inovação pode avançar');
-        console.log(challenge)
+
+        console.log('immersionDocument', challenge.ImmersionDocument)
+
         const immersionDocument = challenge.ImmersionDocument
         if (!immersionDocument) throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
 

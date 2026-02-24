@@ -383,7 +383,6 @@ export class ChallengeService {
                 sponsor: true,
                 statusReports: true,
                 preScreeningDecisions: true,
-                challengeHistory: true,
                 solutionScales: true,
                 Enterprise: true,
                 Users: true,
