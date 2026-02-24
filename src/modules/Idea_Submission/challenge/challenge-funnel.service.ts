@@ -91,13 +91,19 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente o Time de inovação pode avançar');
 
-        console.log('immersionDocument', challenge)
+        const detailedScreening = challenge.DetailedScreening[0]
 
-        const immersionDocument = challenge.ImmersionDocument
-        if (!immersionDocument) throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
+        if (!detailedScreening) {
+            throw new BadRequestException(
+                'Triagem detalhada ainda não foi realizada',
+            );
+        }
 
-        const mvpCanvas = challenge.ConceptionDocument
-        if (!mvpCanvas) throw new BadRequestException('Conception incompleta');
+        const immersionDocument = detailedScreening.immersionDocument
+        if (!immersionDocument.length) throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
+
+        const conception = detailedScreening.conceptionDocument
+        if (!conception.length) throw new BadRequestException('Conception incompleta');
 
     }
 

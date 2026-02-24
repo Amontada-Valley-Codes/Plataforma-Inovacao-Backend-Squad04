@@ -377,7 +377,12 @@ export class ChallengeService {
                 Tag: true,
                 preScreenings: true,
                 forms: true,
-                DetailedScreening: true,
+                DetailedScreening: {
+                    include:{
+                        immersionDocument: true,
+                        conceptionDocument: true,
+                    }
+                },
                 MvpCanvas: true,
                 buyMaterializations: true,
                 sponsor: true,
