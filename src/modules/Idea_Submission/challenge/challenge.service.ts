@@ -301,22 +301,29 @@ export class ChallengeService {
             ...rest
         } = data;
 
-        const updateData: Prisma.ChallengeUpdateInput = {
-            ...rest,
-        };
+        return await this.prisma.$transaction(async (tx) => {
 
-        if (strategicObjectiveIds?.length) {
-            updateData.strategicObjective = {
-                set: strategicObjectiveIds.map(id => ({ id })),
+            const updateData: Prisma.ChallengeUpdateInput = {
+                ...rest,
             };
-        }
 
-        // if (data.startDate) updateData.startDate = new Date(data.startDate + 'T23:59:59Z');
-        // if (data.endDate) updateData.endDate = new Date(data.endDate + 'T23:59:59Z');
+            if (strategicObjectiveIds !== undefined) {
+                updateData.strategicObjective = {
+                    // 1. Removemos todos os vínculos atuais para este desafio
+                    deleteMany: {},
+                    // 2. Criamos os novos vínculos apontando para os IDs dos objetivos
+                    create: strategicObjectiveIds.map(objId => ({
+                        strategicObjective: {
+                            connect: { id: objId }
+                        }
+                    })),
+                };
+            }
 
-        return await this.prisma.challenge.update({
-            where: { id },
-            data: updateData,
+            return await tx.challenge.update({
+                where: { id },
+                data: updateData,
+            });
         });
     }
 
