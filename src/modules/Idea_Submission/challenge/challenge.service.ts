@@ -378,7 +378,7 @@ export class ChallengeService {
                 preScreenings: true,
                 forms: true,
                 DetailedScreening: {
-                    include:{
+                    include: {
                         immersionDocument: true,
                         conceptionDocument: true,
                     }
@@ -396,7 +396,6 @@ export class ChallengeService {
 
         if (challenge === null) throw new NotFoundException('Sua empresa não tem um desafio com este ID!')
 
-        // console.log(challenge)
 
         await this.ChallengeFunnelService.validateTransition(
             challenge,
@@ -404,6 +403,7 @@ export class ChallengeService {
             updateStatusDto.status,
             users,
         );
+        console.log(challenge)
 
         return await this.prisma.challenge.update({
             where: { id },
