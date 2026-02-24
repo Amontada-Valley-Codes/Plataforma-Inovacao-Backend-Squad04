@@ -66,14 +66,14 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'TRANSFORMATION_OFFICE' && !this.isManager(user))
             throw new ForbiddenException('Somente Escritório de Transformação pode validar pré-triagem');
 
-        console.log(challenge)
-
+        
         if (!challenge.preScreenings?.length) {
             throw new BadRequestException(
                 'Pré-triagem ainda não foi realizada para este desafio',
             );
         }
-
+        console.log(challenge.preScreeningDecisions?.[0])
+        
         const decision = challenge.preScreeningDecisions?.[0];
 
         if (decision.status === 'DISAPPROVE') {
