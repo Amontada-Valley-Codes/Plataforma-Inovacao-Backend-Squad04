@@ -49,6 +49,7 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Apenas o Time de Inovação pode avançar');
 
+        console.log(challenge)
         if (!challenge.strategicObjective?.length)
             throw new BadRequestException('Defina um objetivo estratégico');
 
@@ -66,7 +67,7 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'TRANSFORMATION_OFFICE' && !this.isManager(user))
             throw new ForbiddenException('Somente Escritório de Transformação pode validar pré-triagem');
         const pre_screening = challenge.preScreening
-
+        console.log(challenge)
         if (!pre_screening) throw new BadRequestException("Match não realizada!")
 
         const decision = challenge.preScreeningDecisions?.[0];
@@ -81,7 +82,7 @@ export class ChallengeFunnelService {
     private validateDetailedToMaterialization(challenge, user: Users) { //'DETAILED_SCREENING->MATERIALIZATION'
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente o Time de inovação pode avançar');
-
+        console.log(challenge)
         const immersionDocument = challenge.ImmersionDocument
         if (!immersionDocument) throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
 
@@ -93,7 +94,7 @@ export class ChallengeFunnelService {
     private validateMaterializationToExperimentation(challenge, user: Users) { //'MATERIALIZATION->EXPERIMENTATION'
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente inovação pode liberar PoC');
-
+        console.log(challenge)
         if (!challenge.sponsor)
             throw new BadRequestException('Sponsor obrigatório');
 
