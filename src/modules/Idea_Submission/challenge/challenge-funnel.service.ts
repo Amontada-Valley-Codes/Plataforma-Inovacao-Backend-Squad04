@@ -116,12 +116,10 @@ export class ChallengeFunnelService {
     private validateMaterializationToExperimentation(challenge, user: Users) { //'MATERIALIZATION->EXPERIMENTATION'
         if (user.type_user !== 'INNOVATION_TEAM' && !this.isManager(user))
             throw new ForbiddenException('Somente inovação pode liberar PoC');
-        console.log(challenge.sponsor)
         if (!challenge.sponsor)
             throw new BadRequestException('Sponsor obrigatório');
 
         const hasMvp = challenge.MvpCanvas
-        console.log(hasMvp)
         if (!hasMvp.length)
             throw new BadRequestException('Para salvar o MVP, clique no botão SALVAR.');
 
@@ -134,7 +132,7 @@ export class ChallengeFunnelService {
 
         const exp = challenge.experimentation[0];
 
-        console.log(exp.poc)
+        console.log('exp.poc', exp.poc)
 
         if (!exp.poc)
             throw new BadRequestException('PoC não registrada');
