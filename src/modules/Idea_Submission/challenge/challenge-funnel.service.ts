@@ -58,25 +58,37 @@ export class ChallengeFunnelService {
         if (!challenge.expectedImpacts)
             throw new BadRequestException('Impactos esperados obrigatórios');
 
-        if (!challenge.involvedAreas?.length)
+        if (!challenge.involvedAreas.length)
             throw new BadRequestException('Informe áreas envolvidas');
     }
 
     private validatePreScreeningToDetailed(challenge, user: Users) {    //'PRE_SCREENING->DETAILED_SCREENING'
         if (user.type_user !== 'TRANSFORMATION_OFFICE' && !this.isManager(user))
             throw new ForbiddenException('Somente Escritório de Transformação pode validar pré-triagem');
-        const pre_screening = challenge.preScreenings
 
         console.log(challenge)
 
-        if (!pre_screening) throw new BadRequestException("Match não realizada!")
+        if (!challenge.preScreenings?.length) {
+            throw new BadRequestException(
+                'Pré-triagem ainda não foi realizada para este desafio',
+            );
+        }
 
         const decision = challenge.preScreeningDecisions?.[0];
 
-        if (decision.status === 'DISAPPROVE')
-            throw new BadRequestException('Desafio reprovado');
-        if (decision.status === 'CHANGES_REQUESTED')
-            throw new BadRequestException('Desafio em reajuste');
+        if (!decision) {
+            throw new BadRequestException(
+                'A decisão da pré-triagem ainda não foi registrada',
+            );
+        }
+
+        if (decision.status === 'DISAPPROVE') {
+            throw new BadRequestException('Desafio reprovado na pré-triagem');
+        }
+
+        if (decision.status === 'CHANGES_REQUESTED') {
+            throw new BadRequestException('Desafio em ajustes pela pré-triagem');
+        }
 
     }
 
