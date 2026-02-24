@@ -136,6 +136,16 @@ export class ChallengeFunnelService {
 
         if (!exp.poc)
             throw new BadRequestException('PoC não registrada');
+
+        const poc = exp.poc;
+
+        if (!poc.objective?.trim()) {
+            throw new BadRequestException('O objetivo da PoC deve ser preenchido.');
+        }
+
+        if (!poc.scope?.trim()) {
+            throw new BadRequestException('O escopo da PoC deve ser preenchido.');
+        }
     }
 
     private validateScaleToApprove(challenge, user: Users) { //'SCALE->APPROVE'
