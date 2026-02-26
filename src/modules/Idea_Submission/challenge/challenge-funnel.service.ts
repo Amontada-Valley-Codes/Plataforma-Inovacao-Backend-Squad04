@@ -108,8 +108,8 @@ export class ChallengeFunnelService {
 
         const { immersionDocument, conceptionDocument } = detailedScreening;
 
-        if (!immersionDocument?.length)
-            throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
+        // if (!immersionDocument?.length)
+        //     throw new BadRequestException('Contexto da ideia e/ou Triagem incompleta');
 
         if (!conceptionDocument?.length)
             throw new BadRequestException('Conception incompleta');
