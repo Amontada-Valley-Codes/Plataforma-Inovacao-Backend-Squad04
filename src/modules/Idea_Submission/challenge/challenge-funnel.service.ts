@@ -153,7 +153,7 @@ export class ChallengeFunnelService {
         if (user.type_user !== 'STEERING_COMMITTEE' && !this.isManager(user))
             throw new ForbiddenException('Somente comitê pode aprovar');
 
-        const scale = challenge.SolutionScale;
+        const scale = challenge.SolutionScales;
 
         console.log('scale', scale);
         console.log('challenge', challenge);
