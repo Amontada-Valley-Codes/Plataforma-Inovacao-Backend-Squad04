@@ -73,17 +73,17 @@ export class ChallengeFunnelService {
             );
         }
 
-        const decision = challenge.preScreeningDecisions?.[0];
+        // const decision = challenge.preScreeningDecisions?.[0];
 
-        if (!decision) return;
+        // if (!decision) return;
 
-        if (decision.status === 'DISAPPROVE') {
-            throw new BadRequestException('Desafio reprovado na pré-triagem');
-        }
+        // if (decision.status === 'DISAPPROVE') {
+        //     throw new BadRequestException('Desafio reprovado na pré-triagem');
+        // }
 
-        if (decision.status === 'CHANGES_REQUESTED') {
-            throw new BadRequestException('Desafio em ajustes pela pré-triagem');
-        }
+        // if (decision.status === 'CHANGES_REQUESTED') {
+        //     throw new BadRequestException('Desafio em ajustes pela pré-triagem');
+        // }
 
     }
 
