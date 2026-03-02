@@ -279,7 +279,7 @@ export class ChallengeService {
                 id,
                 enterpriseId,
 
-            }, include: { Users: { select: { name: true } } }
+            }, include: { Users: { select: { name: true } }, Enterprise: { select: { name: true } } }
         })
         if (exist === null) throw new NotFoundException('detalhes de desafio não foram encontrados!')
         return exist
