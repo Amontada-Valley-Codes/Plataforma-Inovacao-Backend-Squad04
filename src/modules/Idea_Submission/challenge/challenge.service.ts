@@ -246,6 +246,11 @@ export class ChallengeService {
                         include: {
                             strategicObjective: true
                         }
+                    },
+                    Enterprise: {
+                        select: {
+                            name: true,
+                        }
                     }
                 }
             }),
