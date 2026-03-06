@@ -50,6 +50,7 @@ export class SponsorController {
   }
 
   @Get()
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({
     summary: 'Listar sponsors',
     description: 'Retorna a lista de todos os sponsors cadastrados',
@@ -89,6 +90,7 @@ export class SponsorController {
   }
 
   @Patch('evaluate-experimentation')
+  @Roles('TRANSFORMATION_OFFICE', 'STEERING_COMMITTEE', 'INNOVATION_TEAM', 'MANAGER')
   @ApiOperation({ 
     summary: 'Avaliação de Experimentação pelo Sponsor',
     description: 'Permite que o Sponsor aprove ou reprove a ida de um desafio para a fase de escala após a análise do MVP.' 
