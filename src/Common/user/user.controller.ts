@@ -76,14 +76,14 @@ export class UserController {
 
     //* retorna todos os usuarios (admin tem acesso a todos e gestores apenas os de sua empresa)
     @Get()
-    @Roles('ADMINISTRATOR', 'MANAGER',)
+    @Roles('ADMINISTRATOR', 'MANAGER','INNOVATION_TEAM','STEERING_COMMITTEE')
     @ApiOperation({ summary: 'Listar todos os usuários' })
     async findAll(@CurrentUser() users: { enterpriseId: string, type_user: typeUser }) {
         return await this.UserService.findAll(users.enterpriseId, users.type_user);
     }
     //* retorna todos os usuarios em pagianação (admin tem acesso a todos e gestores apenas os de sua empresa)
     @Get('pagination')
-    @Roles('ADMINISTRATOR', 'MANAGER',)
+    @Roles('ADMINISTRATOR', 'MANAGER','INNOVATION_TEAM','STEERING_COMMITTEE')
     @ApiOperation({ summary: 'Listar todos os usuários' })
     @ApiQuery({ name: 'page', required: true, description: 'Número da página a ser retornada.', type: Number, example: '1' })
     @ApiQuery({ name: 'limit', required: true, description: 'Número de itens por página.', type: Number, example: '10' })
